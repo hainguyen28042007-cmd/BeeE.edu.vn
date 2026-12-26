@@ -6,8 +6,12 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Clock,
+  Eraser,
+  Flag,
+  Highlighter,
   Send,
   ShieldAlert,
+  Type,
 } from "lucide-react";
 
 interface QuestionGroup {
@@ -47,6 +51,9 @@ export default function TakeTestPage() {
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [test, setTest] = useState<TestData | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
+  const [highlights, setHighlights] = useState<Record<string, string[]>>({});
+  const [textSize, setTextSize] = useState<"sm" | "base" | "lg">("base");
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [warningModal, setWarningModal] = useState<string | null>(null);
@@ -92,7 +99,6 @@ export default function TakeTestPage() {
     [router]
   );
 
-  // Start or resume test
   useEffect(() => {
     let active = true;
     async function init() {
@@ -120,9 +126,10 @@ export default function TakeTestPage() {
         setRemainingSeconds(data.attempt.remainingSeconds);
         setTabSwitchCount(data.attempt.tabSwitchCount);
 
-        // Merge server savedAnswers with localStorage backup if any
         const localRaw = localStorage.getItem(`eduassign_draft_${aId}`);
-        const localDraft = localRaw ? (JSON.parse(localRaw) as Record<string, string>) : {};
+        const localDraft = localRaw
+          ? (JSON.parse(localRaw) as Record<string, string>)
+          : {};
         setAnswers({ ...data.attempt.savedAnswers, ...localDraft });
         setLoading(false);
       } catch {
@@ -138,7 +145,6 @@ export default function TakeTestPage() {
     };
   }, [testId, router]);
 
-  // Countdown timer
   useEffect(() => {
     if (loading || !attemptId || isFinalizingRef.current) return;
     if (remainingSeconds <= 0) {
@@ -160,7 +166,6 @@ export default function TakeTestPage() {
     return () => clearInterval(timer);
   }, [loading, attemptId, remainingSeconds, submitTest]);
 
-  // Auto-save progress every 10 seconds
   useEffect(() => {
     if (loading || !attemptId) return;
     const saver = setInterval(async () => {
@@ -177,14 +182,13 @@ export default function TakeTestPage() {
           router.replace(`/student/attempts/${attemptId}`);
         }
       } catch {
-        // silent retry next interval
+        // silent retry
       }
     }, 10000);
 
     return () => clearInterval(saver);
   }, [loading, attemptId, router]);
 
-  // Anti-tab-switch & window blur monitor
   useEffect(() => {
     if (loading || !attemptId || !test) return;
 
@@ -215,16 +219,13 @@ export default function TakeTestPage() {
           );
         }
       } catch {
-        // ignore network hiccup
+        // ignore
       }
     }
 
     function handleVisibility() {
-      if (document.hidden) {
-        recordTabViolation();
-      }
+      if (document.hidden) recordTabViolation();
     }
-
     function handleBlur() {
       recordTabViolation();
     }
@@ -247,6 +248,41 @@ export default function TakeTestPage() {
     });
   }
 
+  function toggleFlag(questionId: string) {
+    setFlaggedIds((prev) => ({ ...prev, [questionId]: !prev[questionId] }));
+  }
+
+  function handleHighlightSelection(groupId: string) {
+    const selected = window.getSelection()?.toString().trim();
+    if (!selected || selected.length < 2) {
+      alert("Hãy bôi đen một đoạn chữ trong bài đọc trước khi bấm Highlight.");
+      return;
+    }
+    setHighlights((prev) => {
+      const list = prev[groupId] ?? [];
+      if (list.includes(selected)) return prev;
+      return { ...prev, [groupId]: [...list, selected] };
+    });
+    window.getSelection()?.removeAllRanges();
+  }
+
+  function renderHighlightedText(text: string, groupId: string) {
+    const terms = highlights[groupId] ?? [];
+    if (terms.length === 0) return text;
+    const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const regex = new RegExp(`(${escaped.join("|")})`, "g");
+    const parts = text.split(regex);
+    return parts.map((part, i) =>
+      terms.includes(part) ? (
+        <mark key={i} className="rounded bg-amber-200 px-0.5 text-slate-900">
+          {part}
+        </mark>
+      ) : (
+        part
+      )
+    );
+  }
+
   function formatTime(secs: number): string {
     const m = Math.floor(secs / 60);
     const s = secs % 60;
@@ -255,7 +291,7 @@ export default function TakeTestPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
+      <div className="flex min-h-screen items-center justify-center bg-sky-50/40 text-sm text-slate-600">
         Đang chuẩn bị phòng thi...
       </div>
     );
@@ -263,7 +299,7 @@ export default function TakeTestPage() {
 
   if (error || !test) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-sky-50/40 p-4">
         <div className="max-w-md rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
           <AlertTriangle className="mx-auto h-10 w-10 text-red-500" />
           <h1 className="mt-3 text-lg font-bold text-slate-900">
@@ -282,8 +318,6 @@ export default function TakeTestPage() {
   }
 
   const groupMap = new Map(test.questionGroups.map((g) => [g.id, g]));
-
-  // Segment questions into consecutive blocks (grouped vs standalone) for Bluebook-style split-screen
   const blocks: {
     group: QuestionGroup | null;
     items: { q: Question; idx: number }[];
@@ -299,18 +333,46 @@ export default function TakeTestPage() {
     }
   });
 
+  const textSizeClass =
+    textSize === "sm"
+      ? "text-xs leading-relaxed"
+      : textSize === "lg"
+        ? "text-base leading-loose"
+        : "text-sm leading-relaxed";
+
   function renderQuestionCard(q: Question, idx: number) {
+    const isFlagged = Boolean(flaggedIds[q.id]);
     return (
       <div
         key={q.id}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        id={`question-card-${idx}`}
+        className="scroll-mt-24 rounded-2xl border border-sky-100 bg-white p-6 shadow-xs"
       >
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-700">
             Câu {idx + 1} ({q.points} điểm)
           </span>
+          <button
+            type="button"
+            onClick={() => toggleFlag(q.id)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+              isFlagged
+                ? "border-amber-400 bg-amber-50 text-amber-800"
+                : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+            }`}
+          >
+            <Flag className="h-3.5 w-3.5" />
+            {isFlagged ? "Đã đánh dấu" : "Đánh dấu"}
+          </button>
         </div>
-        <p className="text-base font-medium text-slate-900">{q.prompt}</p>
+
+        <p
+          className={`font-medium text-slate-900 ${
+            textSize === "lg" ? "text-lg" : textSize === "sm" ? "text-sm" : "text-base"
+          }`}
+        >
+          {q.prompt}
+        </p>
 
         {q.type === "MULTIPLE_CHOICE" && q.options ? (
           <div className="mt-4 space-y-2.5">
@@ -321,8 +383,8 @@ export default function TakeTestPage() {
                   key={opt.value}
                   className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-sm transition ${
                     selected
-                      ? "border-sky-600 bg-sky-50/70 font-medium text-sky-900"
-                      : "border-slate-200 hover:bg-slate-50"
+                      ? "border-sky-500 bg-sky-50 font-medium text-sky-900"
+                      : "border-slate-200 hover:border-sky-200 hover:bg-sky-50/30"
                   }`}
                 >
                   <input
@@ -346,7 +408,7 @@ export default function TakeTestPage() {
             value={answers[q.id] ?? ""}
             onChange={(e) => updateAnswer(q.id, e.target.value)}
             placeholder="Nhập câu trả lời của bạn..."
-            className="mt-4 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-sky-500"
+            className="mt-4 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
           />
         )}
       </div>
@@ -358,22 +420,44 @@ export default function TakeTestPage() {
       onCopy={(e) => e.preventDefault()}
       onCut={(e) => e.preventDefault()}
       onContextMenu={(e) => e.preventDefault()}
-      className="min-h-screen select-none bg-slate-50 pb-16"
+      className="min-h-screen bg-sky-50/40 pb-28"
     >
       {/* Sticky Proctoring Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/95 shadow-xs backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
             <h1 className="text-base font-bold text-slate-900 sm:text-lg">
               {test.title}
             </h1>
             <p className="text-xs text-slate-500">
-              Đã trả lời: {Object.keys(answers).filter((k) => answers[k]).length} /{" "}
-              {test.questions.length} câu
+              Đã trả lời:{" "}
+              <strong>
+                {Object.keys(answers).filter((k) => answers[k]).length}
+              </strong>{" "}
+              / {test.questions.length} câu
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {/* Text Size Controls */}
+            <div className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:flex">
+              <Type className="ml-1.5 h-3.5 w-3.5 text-slate-400" />
+              {(["sm", "base", "lg"] as const).map((sz, i) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => setTextSize(sz)}
+                  className={`rounded-lg px-2 py-0.5 text-xs font-semibold ${
+                    textSize === sz
+                      ? "bg-sky-600 text-white"
+                      : "text-slate-600 hover:bg-white"
+                  }`}
+                >
+                  {i === 0 ? "A-" : i === 1 ? "A" : "A+"}
+                </button>
+              ))}
+            </div>
+
             <span
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${
                 tabSwitchCount > 0
@@ -403,7 +487,7 @@ export default function TakeTestPage() {
                 }
               }}
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-sky-700 disabled:opacity-60"
             >
               <Send className="h-4 w-4" />
               {submitting ? "Đang nộp..." : "Nộp bài"}
@@ -420,20 +504,56 @@ export default function TakeTestPage() {
               key={`grp_${block.group.id}_${bIdx}`}
               className="grid gap-6 lg:grid-cols-12 lg:items-start"
             >
-              <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-sm lg:sticky lg:top-20 lg:col-span-6 lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto">
-                {block.group.title && (
-                  <h2 className="mb-3 text-base font-bold text-sky-800">
-                    {block.group.title}
+              <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-xs lg:sticky lg:top-20 lg:col-span-6 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-3">
+                  <h2 className="text-base font-bold text-sky-800">
+                    {block.group.title || "Bài đọc / Nghe"}
                   </h2>
-                )}
+                  {block.group.passageText && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleHighlightSelection(block.group!.id)
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-200"
+                        title="Bôi đen chữ rồi bấm để Highlight"
+                      >
+                        <Highlighter className="h-3.5 w-3.5" />
+                        Highlight
+                      </button>
+                      {(highlights[block.group.id]?.length ?? 0) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHighlights((prev) => ({
+                              ...prev,
+                              [block.group!.id]: [],
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50"
+                          title="Xóa highlight"
+                        >
+                          <Eraser className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {block.group.audioUrl && (
                   <audio controls className="mb-4 w-full">
                     <source src={block.group.audioUrl} />
                   </audio>
                 )}
                 {block.group.passageText && (
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
-                    {block.group.passageText}
+                  <p
+                    className={`select-text whitespace-pre-wrap text-slate-800 ${textSizeClass}`}
+                  >
+                    {renderHighlightedText(
+                      block.group.passageText,
+                      block.group.id
+                    )}
                   </p>
                 )}
               </div>
@@ -442,15 +562,57 @@ export default function TakeTestPage() {
               </div>
             </div>
           ) : (
-            <div
-              key={`solo_${bIdx}`}
-              className="mx-auto max-w-4xl space-y-4"
-            >
+            <div key={`solo_${bIdx}`} className="mx-auto max-w-4xl space-y-4">
               {block.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
             </div>
           )
         )}
       </main>
+
+      {/* Bottom Question Navigator Palette (IELTS Online Tests style) */}
+      <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-sky-200 bg-white/95 py-2.5 shadow-lg backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-x-auto px-4 sm:px-6">
+          <div className="flex items-center gap-1.5">
+            {test.questions.map((q, idx) => {
+              const answered = Boolean(answers[q.id]?.trim());
+              const flagged = Boolean(flaggedIds[q.id]);
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => {
+                    document
+                      .getElementById(`question-card-${idx}`)
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition ${
+                    flagged
+                      ? "bg-amber-400 text-slate-900 ring-2 ring-amber-200"
+                      : answered
+                        ? "bg-sky-600 text-white"
+                        : "border border-slate-300 bg-white text-slate-600 hover:border-sky-400"
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="hidden shrink-0 items-center gap-3 text-[11px] font-medium text-slate-500 sm:flex">
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 rounded bg-sky-600" /> Đã làm
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 rounded bg-amber-400" /> Đánh dấu
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 rounded border border-slate-300 bg-white" />{" "}
+              Chưa làm
+            </span>
+          </div>
+        </div>
+      </footer>
 
       {/* Anti-Tab-Switch Warning Modal */}
       {warningModal && (

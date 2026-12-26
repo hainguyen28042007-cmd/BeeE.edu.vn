@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, LogOut, User as UserIcon } from "lucide-react";
+import { BookOpen, LayoutDashboard, LogOut, User as UserIcon } from "lucide-react";
 
 interface NavbarProps {
   user: {
@@ -22,7 +22,7 @@ export default function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/95 shadow-xs backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href={
@@ -34,21 +34,30 @@ export default function Navbar({ user }: NavbarProps) {
           }
           className="flex items-center gap-2.5 font-bold text-slate-900"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 text-white shadow-sm">
             <BookOpen className="h-5 w-5" />
           </span>
-          <span className="text-lg tracking-tight">EduAssign</span>
+          <span className="text-lg tracking-tight">
+            Edu<span className="text-sky-600">Assign</span>
+          </span>
         </Link>
 
         {user ? (
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm sm:flex">
-              <UserIcon className="h-4 w-4 text-slate-500" />
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <Link
+              href={user.role === "TEACHER" ? "/teacher" : "/student"}
+              className="hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-sky-50 hover:text-sky-700 sm:inline-flex"
+            >
+              <LayoutDashboard className="h-4 w-4" />
+              Dashboard
+            </Link>
+            <div className="hidden items-center gap-2 rounded-full border border-sky-100 bg-sky-50/70 px-3 py-1.5 text-sm sm:flex">
+              <UserIcon className="h-4 w-4 text-sky-600" />
               <span className="font-medium text-slate-800">{user.name}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                   user.role === "TEACHER"
-                    ? "bg-sky-100 text-sky-700"
+                    ? "bg-sky-600 text-white"
                     : "bg-emerald-100 text-emerald-700"
                 }`}
               >
@@ -57,7 +66,7 @@ export default function Navbar({ user }: NavbarProps) {
             </div>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
             >
               <LogOut className="h-4 w-4" />
               <span>Đăng xuất</span>
@@ -66,7 +75,7 @@ export default function Navbar({ user }: NavbarProps) {
         ) : (
           <Link
             href="/login"
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700"
+            className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
           >
             Đăng nhập
           </Link>
