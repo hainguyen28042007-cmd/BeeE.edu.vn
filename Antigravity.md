@@ -149,37 +149,37 @@ edu-assign/
 ## 7. Kế hoạch thực hiện (Execution Plan)
 
 ### Phase 1: Khởi tạo dự án & Cấu hình môi trường
-- [ ] Khởi tạo dự án Next.js (TypeScript, Tailwind CSS, App Router, `src/` directory).
-- [ ] Cài đặt dependencies: `prisma`, `@prisma/client`, `bcryptjs`, `jose`, `zod`, `lucide-react` (và `@types/bcryptjs`).
-- [ ] Cấu hình `.env` (`DATABASE_URL`, `JWT_SECRET`).
+- [x] Khởi tạo dự án Next.js (TypeScript, Tailwind CSS, App Router, `src/` directory).
+- [x] Cài đặt dependencies: `prisma`, `@prisma/client`, `bcryptjs`, `jose`, `zod`, `lucide-react` (và `@types/bcryptjs`).
+- [x] Cấu hình `.env` (`DATABASE_URL`, `JWT_SECRET`).
 
 ### Phase 2: Database & Seed Data
-- [ ] Viết `prisma/schema.prisma` theo thiết kế ở Mục 5.
-- [ ] Chạy `npx prisma db push` để tạo SQLite database.
-- [ ] Viết `prisma/seed.ts` tạo dữ liệu mẫu:
+- [x] Viết `prisma/schema.prisma` theo thiết kế ở Mục 5.
+- [x] Chạy `npx prisma db push` để tạo SQLite database.
+- [x] Viết `prisma/seed.ts` tạo dữ liệu mẫu:
   - 6 chuyên mục cố định (`SAT`, `IELTS`, `Tiếng Anh cơ bản`, `Tiếng Anh Cambridge`, `Tiếng Anh HSG`, `Từ vựng chung` với `isPublic: true`).
   - 1 tài khoản Giáo viên (`teacher@eduassign.local` / `123456`).
   - 2 tài khoản Học sinh mẫu (`student.ielts@eduassign.local` được phân công `IELTS`; `student.sat@eduassign.local` được phân công `SAT`).
   - Khóa học mẫu, tài liệu mẫu, bộ Flashcard ở `Từ vựng chung`, và bài kiểm tra mẫu (có nhóm Reading passage, câu hỏi trắc nghiệm + điền từ, giải thích lỗi sai).
 
 ### Phase 3: Authentication & Phân quyền
-- [ ] Xây dựng `src/lib/auth.ts` và `src/lib/permissions.ts`.
-- [ ] Tạo API `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`.
-- [ ] Tạo `src/middleware.ts` bảo vệ route `/teacher/*` và `/student/*`.
-- [ ] Xây dựng trang `/login`.
+- [x] Xây dựng `src/lib/auth.ts` và `src/lib/permissions.ts`.
+- [x] Tạo API `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`.
+- [x] Tạo `src/middleware.ts` bảo vệ route `/teacher/*` và `/student/*`.
+- [x] Xây dựng trang `/login`.
 
 ### Phase 4: Backend API Routes
-- [ ] API Học sinh, Phân công & Reset mật khẩu (chỉ `TEACHER`).
-- [ ] API Chuyên mục, Khóa học, Tài liệu, Flashcard & Upload file (chặn `403` nếu học sinh chưa phân công).
-- [ ] API Bài kiểm tra, Nhóm câu hỏi, Câu hỏi & Import hàng loạt.
-- [ ] API Làm bài (`start`), Lưu nháp (`save-progress`), Chống chuyển tab (`tab-switch`), Chấm điểm (`submit`) & Xem kết quả (`attempts/[id]`).
+- [x] API Học sinh, Phân công & Reset mật khẩu (chỉ `TEACHER`).
+- [x] API Chuyên mục, Khóa học, Tài liệu, Flashcard & Upload file (chặn `403` nếu học sinh chưa phân công).
+- [x] API Bài kiểm tra, Nhóm câu hỏi, Câu hỏi & Import hàng loạt.
+- [x] API Làm bài (`start`), Lưu nháp (`save-progress`), Chống chuyển tab (`tab-switch`), Chấm điểm (`submit`) & Xem kết quả (`attempts/[id]`).
 
 ### Phase 5: Frontend UI/UX
-- [ ] Trang chủ `/`, Navbar & Layout chung.
-- [ ] **Giao diện Giáo viên (`/teacher`)**: Quản lý học sinh & phân công & reset mật khẩu; Quản lý khóa học, tài liệu, flashcard; Tạo bài test (lịch mở/đóng, timer, chống chuyển tab, import câu hỏi); Bảng kết quả & vi phạm chuyển tab.
-- [ ] **Giao diện Học sinh (`/student`)**: Dashboard 6 chuyên mục; Trang khóa học (Tài liệu, Flashcard lật thẻ, Danh sách bài test & lịch sử); Phòng thi (Timer, Auto-save, Chống chuyển tab & copy); Trang kết quả & Xem lại lỗi sai.
+- [x] Trang chủ `/`, Navbar & Layout chung.
+- [x] **Giao diện Giáo viên (`/teacher`)**: Quản lý học sinh & phân công & reset mật khẩu; Quản lý khóa học, tài liệu, flashcard; Tạo bài test (lịch mở/đóng, timer, chống chuyển tab, import câu hỏi); Bảng kết quả & vi phạm chuyển tab.
+- [x] **Giao diện Học sinh (`/student`)**: Dashboard 6 chuyên mục; Trang khóa học (Tài liệu, Flashcard lật thẻ, Danh sách bài test & lịch sử); Phòng thi (Timer, Auto-save, Chống chuyển tab & copy); Trang kết quả & Xem lại lỗi sai.
 
 ### Phase 6: Kiểm thử & Bàn giao
-- [ ] Chạy `npm run build` và kiểm tra lỗi TypeScript/Next.js.
-- [ ] Kiểm thử thực tế toàn bộ luồng chính.
-- [ ] Cập nhật toàn bộ checklist `[x]` trong `Antigravity.md` và hướng dẫn người dùng sử dụng.
+- [x] Chạy `npm run build` và kiểm tra lỗi TypeScript/Next.js.
+- [x] Kiểm thử thực tế toàn bộ luồng chính.
+- [x] Cập nhật toàn bộ checklist `[x]` trong `Antigravity.md` và hướng dẫn người dùng sử dụng.

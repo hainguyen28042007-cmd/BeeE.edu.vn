@@ -1,0 +1,69 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { assignSubjectsSchema } from "@/lib/validators";
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "TEACHER") {
+    return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  }
+
+  const { id } = await params;
+
+  try {
+    const body = await req.json();
+    const parsed = assignSubjectsSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Danh sách chuyên mục không hợp lệ" },
+        { status: 400 }
+      );
+    }
+
+    const student = await prisma.user.findUnique({
+      where: { id, role: "STUDENT" },
+    });
+    if (!student) {
+      return NextResponse.json(
+        { error: "Không tìm thấy học sinh" },
+        { status: 404 }
+      );
+    }
+
+    await prisma.$transaction([
+      prisma.studentSubject.deleteMany({ where: { studentId: id } }),
+      ...parsed.data.subjectIds.map((subjectId) =>
+        prisma.studentSubject.create({
+          data: { studentId: id, subjectId },
+        })
+      ),
+    ]);
+
+    const updated = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        assignedSubjects: {
+          select: {
+            subjectId: true,
+            subject: { select: { id: true, name: true, slug: true } },
+          },
+        },
+      },
+    });
+
+    return NextResponse.json({ student: updated });
+  } catch (err) {
+    console.error("Assign subjects error:", err);
+    return NextResponse.json(
+      { error: "Lỗi cập nhật phân công chuyên mục" },
+      { status: 500 }
+    );
+  }
+}

@@ -1,0 +1,588 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  FileUp,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
+
+interface QuestionGroup {
+  id: string;
+  title: string;
+  passageText: string;
+  audioUrl: string | null;
+}
+
+interface Question {
+  id: string;
+  groupId: string | null;
+  order: number;
+  type: string;
+  prompt: string;
+  optionsJson: string | null;
+  correctAnswer: string;
+  points: number;
+  explanation: string;
+}
+
+interface Attempt {
+  id: string;
+  status: string;
+  score: number;
+  maxScore: number;
+  tabSwitchCount: number;
+  startedAt: string;
+  submittedAt: string | null;
+  student: { id: string; name: string; email: string };
+}
+
+interface Props {
+  test: {
+    id: string;
+    title: string;
+    description: string;
+    durationMinutes: number;
+    maxTabSwitches: number;
+    course: { id: string; title: string; subject: { name: string } };
+    questionGroups: QuestionGroup[];
+    questions: Question[];
+    attempts: Attempt[];
+  };
+}
+
+export default function TeacherTestClient({ test }: Props) {
+  const [tab, setTab] = useState<"questions" | "results">("questions");
+  const [groups, setGroups] = useState<QuestionGroup[]>(test.questionGroups);
+  const [questions, setQuestions] = useState<Question[]>(test.questions);
+
+  // Group form
+  const [groupTitle, setGroupTitle] = useState("");
+  const [passageText, setPassageText] = useState("");
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
+
+  // Single question form
+  const [groupId, setGroupId] = useState<string>("");
+  const [qType, setQType] = useState<"MULTIPLE_CHOICE" | "FILL_BLANK">(
+    "MULTIPLE_CHOICE"
+  );
+  const [prompt, setPrompt] = useState("");
+  const [opts, setOpts] = useState(["", "", "", ""]);
+  const [correctAnswer, setCorrectAnswer] = useState("0");
+  const [points, setPoints] = useState(1);
+  const [explanation, setExplanation] = useState("");
+
+  // Bulk import
+  const [showImport, setShowImport] = useState(false);
+  const [importText, setImportText] = useState("");
+
+  async function handleAudioUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAudio(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (res.ok) setAudioUrl(data.fileUrl);
+      else alert(data.error || "Lỗi upload audio");
+    } finally {
+      setUploadingAudio(false);
+    }
+  }
+
+  async function handleCreateGroup(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch(`/api/tests/${test.id}/groups`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: groupTitle,
+        passageText,
+        audioUrl,
+        order: groups.length + 1,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setGroups((prev) => [...prev, data.group]);
+      setGroupTitle("");
+      setPassageText("");
+      setAudioUrl(null);
+    } else {
+      alert(data.error || "Lỗi tạo nhóm câu hỏi");
+    }
+  }
+
+  async function handleAddQuestion(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch(`/api/tests/${test.id}/questions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        groupId: groupId || null,
+        order: questions.length + 1,
+        type: qType,
+        prompt,
+        options: qType === "MULTIPLE_CHOICE" ? opts : null,
+        correctAnswer,
+        points: Number(points),
+        explanation,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setQuestions((prev) => [...prev, data.question]);
+      setPrompt("");
+      setOpts(["", "", "", ""]);
+      setCorrectAnswer(qType === "MULTIPLE_CHOICE" ? "0" : "");
+      setExplanation("");
+    } else {
+      alert(data.error || "Lỗi thêm câu hỏi");
+    }
+  }
+
+  async function handleBulkImport(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const parsed = JSON.parse(importText);
+      const list = Array.isArray(parsed) ? parsed : parsed.questions;
+      const res = await fetch(`/api/tests/${test.id}/questions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questions: list }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`Đã import thành công ${data.count} câu hỏi!`);
+        window.location.reload();
+      } else {
+        alert(data.error || "Lỗi import");
+      }
+    } catch {
+      alert("JSON không hợp lệ. Vui lòng kiểm tra lại cú pháp.");
+    }
+  }
+
+  async function handleDeleteQuestion(qId: string) {
+    const res = await fetch(`/api/tests/${test.id}/questions/${qId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setQuestions((prev) => prev.filter((q) => q.id !== qId));
+    }
+  }
+
+  function statusLabel(status: string) {
+    if (status === "SUBMITTED") return "Đã nộp";
+    if (status === "AUTO_SUBMITTED_TIME") return "Hết giờ (Tự nộp)";
+    if (status === "AUTO_SUBMITTED_TAB") return "Vi phạm chuyển tab (Tự nộp)";
+    return "Đang làm";
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link
+          href={`/teacher/courses/${test.course.id}`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-indigo-600"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Quay lại {test.course.title}
+        </Link>
+        <h1 className="mt-2 text-2xl font-bold text-slate-900">{test.title}</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          {test.course.subject.name} • {test.durationMinutes} phút • Tối đa{" "}
+          {test.maxTabSwitches} lần chuyển tab
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setTab("questions")}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              tab === "questions"
+                ? "bg-indigo-600 text-white"
+                : "bg-white text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            Câu hỏi ({questions.length})
+          </button>
+          <button
+            onClick={() => setTab("results")}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              tab === "results"
+                ? "bg-indigo-600 text-white"
+                : "bg-white text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            Kết quả học sinh ({test.attempts.length})
+          </button>
+        </div>
+
+        {tab === "questions" && (
+          <button
+            onClick={() => setShowImport((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+          >
+            <FileUp className="h-4 w-4" />
+            Import nhanh JSON
+          </button>
+        )}
+      </div>
+
+      {showImport && tab === "questions" && (
+        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5">
+          <h3 className="text-sm font-bold text-slate-900">
+            Import hàng loạt câu hỏi (JSON Array)
+          </h3>
+          <p className="mt-1 text-xs text-slate-600">
+            Mẫu: <code>{`[{"type":"MULTIPLE_CHOICE","prompt":"...","options":["A","B","C","D"],"correctAnswer":"0","points":1,"explanation":"..."}]`}</code>
+          </p>
+          <form onSubmit={handleBulkImport} className="mt-3 space-y-3">
+            <textarea
+              rows={5}
+              required
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder='[{"type":"MULTIPLE_CHOICE","prompt":"...","options":["...","...","...","..."],"correctAnswer":"1","points":1,"explanation":"..."}]'
+              className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              Import ngay
+            </button>
+          </form>
+        </div>
+      )}
+
+      {tab === "questions" ? (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left column: Add Group & Add Question */}
+          <div className="space-y-5 lg:col-span-5">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-sm font-bold text-slate-900">
+                1. Thêm Nhóm Reading / Audio (tùy chọn)
+              </h2>
+              <form onSubmit={handleCreateGroup} className="mt-3 space-y-3 text-sm">
+                <input
+                  type="text"
+                  value={groupTitle}
+                  onChange={(e) => setGroupTitle(e.target.value)}
+                  placeholder="Tiêu đề đoạn văn / bài nghe"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                />
+                <textarea
+                  rows={3}
+                  value={passageText}
+                  onChange={(e) => setPassageText(e.target.value)}
+                  placeholder="Nội dung đoạn văn Reading..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                />
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploadingAudio
+                    ? "Đang tải audio..."
+                    : audioUrl
+                      ? "Đã đính kèm Audio"
+                      : "Upload Audio (MP3/WAV)"}
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    onChange={handleAudioUpload}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="block w-full rounded-xl border border-indigo-600 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
+                >
+                  + Thêm nhóm câu hỏi
+                </button>
+              </form>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-sm font-bold text-slate-900">
+                2. Thêm Câu hỏi mới
+              </h2>
+              <form onSubmit={handleAddQuestion} className="mt-3 space-y-3 text-sm">
+                {groups.length > 0 && (
+                  <select
+                    value={groupId}
+                    onChange={(e) => setGroupId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  >
+                    <option value="">-- Câu hỏi độc lập --</option>
+                    {groups.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        Nhóm: {g.title || "Reading/Listening"}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={qType}
+                    onChange={(e) => {
+                      const next = e.target.value as
+                        | "MULTIPLE_CHOICE"
+                        | "FILL_BLANK";
+                      setQType(next);
+                      setCorrectAnswer(next === "MULTIPLE_CHOICE" ? "0" : "");
+                    }}
+                    className="rounded-xl border border-slate-300 px-3 py-2"
+                  >
+                    <option value="MULTIPLE_CHOICE">Trắc nghiệm A/B/C/D</option>
+                    <option value="FILL_BLANK">Điền từ / Đáp án ngắn</option>
+                  </select>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0.5"
+                    value={points}
+                    onChange={(e) => setPoints(Number(e.target.value))}
+                    placeholder="Điểm"
+                    className="rounded-xl border border-slate-300 px-3 py-2"
+                  />
+                </div>
+
+                <textarea
+                  rows={2}
+                  required
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="Nội dung câu hỏi..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                />
+
+                {qType === "MULTIPLE_CHOICE" ? (
+                  <div className="space-y-2">
+                    {["A", "B", "C", "D"].map((letter, idx) => (
+                      <div key={letter} className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="correctIdx"
+                          checked={correctAnswer === String(idx)}
+                          onChange={() => setCorrectAnswer(String(idx))}
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={opts[idx]}
+                          onChange={(e) => {
+                            const copy = [...opts];
+                            copy[idx] = e.target.value;
+                            setOpts(copy);
+                          }}
+                          placeholder={`Đáp án ${letter}`}
+                          className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    required
+                    value={correctAnswer}
+                    onChange={(e) => setCorrectAnswer(e.target.value)}
+                    placeholder="Đáp án đúng (nhiều đáp án cách nhau bằng |)"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  />
+                )}
+
+                <textarea
+                  rows={2}
+                  value={explanation}
+                  onChange={(e) => setExplanation(e.target.value)}
+                  placeholder="Giải thích lỗi sai (hiện khi học sinh xem lại bài)..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                />
+
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-2.5 font-semibold text-white hover:bg-indigo-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  Thêm câu hỏi
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* Right column: Question List */}
+          <div className="space-y-4 lg:col-span-7">
+            {questions.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+                Bài kiểm tra chưa có câu hỏi nào.
+              </div>
+            ) : (
+              questions.map((q, idx) => {
+                const parsedOpts = q.optionsJson
+                  ? (JSON.parse(q.optionsJson) as string[])
+                  : null;
+                const grp = groups.find((g) => g.id === q.groupId);
+                return (
+                  <div
+                    key={q.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="rounded-md bg-indigo-100 px-2 py-0.5 font-bold text-indigo-700">
+                            Câu {idx + 1} ({q.points}đ)
+                          </span>
+                          {grp && (
+                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">
+                              Nhóm: {grp.title || "Passage"}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-medium text-slate-900">{q.prompt}</p>
+                        {parsedOpts ? (
+                          <ul className="space-y-1 text-xs">
+                            {parsedOpts.map((opt, oIdx) => (
+                              <li
+                                key={oIdx}
+                                className={`rounded-lg px-2.5 py-1.5 ${
+                                  String(oIdx) === q.correctAnswer
+                                    ? "bg-emerald-50 font-semibold text-emerald-700"
+                                    : "text-slate-600"
+                                }`}
+                              >
+                                {String.fromCharCode(65 + oIdx)}. {opt}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-xs font-semibold text-emerald-700">
+                            Đáp án đúng: {q.correctAnswer}
+                          </p>
+                        )}
+                        {q.explanation && (
+                          <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
+                            <strong>Giải thích:</strong> {q.explanation}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => handleDeleteQuestion(q.id)}
+                        className="rounded-xl border border-slate-200 p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3.5">Học sinh</th>
+                  <th className="px-4 py-3.5">Điểm số</th>
+                  <th className="px-4 py-3.5">Trạng thái</th>
+                  <th className="px-4 py-3.5 text-center">Chuyển tab</th>
+                  <th className="px-4 py-3.5">Thời gian nộp</th>
+                  <th className="px-4 py-3.5 text-right">Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {test.attempts.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-8 text-center text-slate-500"
+                    >
+                      Chưa có học sinh nào làm bài kiểm tra này.
+                    </td>
+                  </tr>
+                ) : (
+                  test.attempts.map((a) => (
+                    <tr key={a.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3.5">
+                        <div className="font-semibold text-slate-900">
+                          {a.student.name}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {a.student.email}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-indigo-700">
+                        {a.score} / {a.maxScore}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            a.status === "AUTO_SUBMITTED_TAB"
+                              ? "bg-red-100 text-red-700"
+                              : a.status === "SUBMITTED"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-amber-100 text-amber-700"
+                          }`}
+                        >
+                          {a.status === "SUBMITTED" ? (
+                            <CheckCircle2 className="h-3 w-3" />
+                          ) : (
+                            <AlertTriangle className="h-3 w-3" />
+                          )}
+                          {statusLabel(a.status)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-center">
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
+                            a.tabSwitchCount > 0
+                              ? "bg-red-50 text-red-700"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {a.tabSwitchCount} lần
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs text-slate-500">
+                        {a.submittedAt
+                          ? new Date(a.submittedAt).toLocaleString("vi-VN")
+                          : "—"}
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        {a.status !== "IN_PROGRESS" && (
+                          <Link
+                            href={`/student/attempts/${a.id}`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            Xem bài
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
