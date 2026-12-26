@@ -43,7 +43,7 @@ export default function LoginPage() {
         href="/"
         className="mb-8 flex items-center gap-2.5 text-2xl font-bold text-slate-900"
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
           <BookOpen className="h-6 w-6" />
         </span>
         EduAssign
@@ -74,7 +74,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@eduassign.local"
-                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
               />
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
               />
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-sky-600 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:opacity-60"
           >
             {loading ? "Đang đăng nhập..." : "Đăng nhập"}
           </button>
@@ -116,7 +116,7 @@ export default function LoginPage() {
                   setEmail("teacher@eduassign.local");
                   setPassword("123456");
                 }}
-                className="font-medium text-indigo-600 hover:underline"
+                className="font-medium text-sky-600 hover:underline"
               >
                 teacher@eduassign.local
               </button>
@@ -129,7 +129,7 @@ export default function LoginPage() {
                   setEmail("student.ielts@eduassign.local");
                   setPassword("123456");
                 }}
-                className="font-medium text-indigo-600 hover:underline"
+                className="font-medium text-sky-600 hover:underline"
               >
                 student.ielts@eduassign.local
               </button>
@@ -142,7 +142,7 @@ export default function LoginPage() {
                   setEmail("student.sat@eduassign.local");
                   setPassword("123456");
                 }}
-                className="font-medium text-indigo-600 hover:underline"
+                className="font-medium text-sky-600 hover:underline"
               >
                 student.sat@eduassign.local
               </button>

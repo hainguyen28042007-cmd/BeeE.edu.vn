@@ -55,22 +55,22 @@ export default async function HomePage() {
       <Navbar user={null} />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <section className="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-8 text-white shadow-xl sm:p-12">
+        <section className="rounded-3xl border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-sky-100 p-8 text-slate-900 shadow-sm sm:p-12">
           <div className="max-w-2xl space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-100">
+            <span className="inline-flex items-center gap-2 rounded-full bg-sky-100 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-sky-700">
               <GraduationCap className="h-4 w-4" />
               Nền tảng học tập & kiểm tra trực tuyến
             </span>
-            <h1 className="text-3xl font-bold leading-tight sm:text-5xl">
+            <h1 className="text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">
               Giao bài, ôn tập & kiểm tra Tiếng Anh chuẩn mực
             </h1>
-            <p className="text-base text-indigo-100 sm:text-lg">
+            <p className="text-base text-slate-600 sm:text-lg">
               Quản lý khóa học theo 6 chuyên mục chuyên biệt, phân quyền học sinh theo đúng lộ trình, làm bài kiểm tra tính giờ chống chuyển tab và xem lại lỗi sai chi tiết.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/login"
-                className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+                className="rounded-xl bg-sky-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
               >
                 Đăng nhập hệ thống
               </Link>
@@ -80,7 +80,7 @@ export default async function HomePage() {
 
         <section className="mt-12 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <Clock className="mb-3 h-7 w-7 text-indigo-600" />
+            <Clock className="mb-3 h-7 w-7 text-sky-600" />
             <h3 className="font-semibold text-slate-900">
               Tính giờ & Lịch mở bài
             </h3>
@@ -110,7 +110,7 @@ export default async function HomePage() {
 
         <section className="mt-12">
           <div className="mb-6 flex items-center gap-2">
-            <Layers className="h-5 w-5 text-indigo-600" />
+            <Layers className="h-5 w-5 text-sky-600" />
             <h2 className="text-xl font-bold text-slate-900">
               6 Chuyên mục đào tạo
             </h2>
@@ -119,11 +119,11 @@ export default async function HomePage() {
             {SUBJECT_PREVIEWS.map((sub) => (
               <div
                 key={sub.name}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300"
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-sky-300"
               >
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 font-semibold text-slate-900">
-                    <Award className="h-4 w-4 text-indigo-600" />
+                    <Award className="h-4 w-4 text-sky-600" />
                     {sub.name}
                   </span>
                   <span

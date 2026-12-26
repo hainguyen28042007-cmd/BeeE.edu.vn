@@ -34,7 +34,7 @@ export default function Navbar({ user }: NavbarProps) {
           }
           className="flex items-center gap-2.5 font-bold text-slate-900"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
             <BookOpen className="h-5 w-5" />
           </span>
           <span className="text-lg tracking-tight">EduAssign</span>
@@ -48,7 +48,7 @@ export default function Navbar({ user }: NavbarProps) {
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                   user.role === "TEACHER"
-                    ? "bg-indigo-100 text-indigo-700"
+                    ? "bg-sky-100 text-sky-700"
                     : "bg-emerald-100 text-emerald-700"
                 }`}
               >
@@ -66,7 +66,7 @@ export default function Navbar({ user }: NavbarProps) {
         ) : (
           <Link
             href="/login"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700"
           >
             Đăng nhập
           </Link>

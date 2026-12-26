@@ -70,7 +70,7 @@ export default function AttemptReviewPage() {
           <p className="font-semibold text-red-600">{error}</p>
           <Link
             href="/"
-            className="mt-4 inline-block text-sm font-semibold text-indigo-600 underline"
+            className="mt-4 inline-block text-sm font-semibold text-sky-600 underline"
           >
             Về trang chủ
           </Link>
@@ -104,7 +104,7 @@ export default function AttemptReviewPage() {
       <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
         <Link
           href={`/student/courses/${attempt.test.courseId}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-indigo-600"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
         >
           <ArrowLeft className="h-4 w-4" />
           Quay lại {attempt.test.courseTitle}
@@ -114,7 +114,7 @@ export default function AttemptReviewPage() {
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+              <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
                 {attempt.test.subjectName}
               </span>
               <h1 className="mt-2 text-2xl font-bold text-slate-900">
@@ -128,11 +128,11 @@ export default function AttemptReviewPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-indigo-50 px-6 py-4 text-center">
-              <p className="text-xs font-semibold uppercase text-indigo-600">
+            <div className="rounded-2xl bg-sky-50 px-6 py-4 text-center">
+              <p className="text-xs font-semibold uppercase text-sky-600">
                 Tổng điểm
               </p>
-              <p className="mt-1 text-3xl font-extrabold text-indigo-700">
+              <p className="mt-1 text-3xl font-extrabold text-sky-700">
                 {attempt.score} / {attempt.maxScore}
               </p>
             </div>

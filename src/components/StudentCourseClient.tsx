@@ -80,7 +80,7 @@ export default function StudentCourseClient({ course }: Props) {
       <div>
         <Link
           href={`/student/subjects/${course.subject.slug}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-indigo-600"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
         >
           <ArrowLeft className="h-4 w-4" />
           Quay lại {course.subject.name}
@@ -99,7 +99,7 @@ export default function StudentCourseClient({ course }: Props) {
           onClick={() => setTab("tests")}
           className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             tab === "tests"
-              ? "bg-indigo-600 text-white"
+              ? "bg-sky-600 text-white"
               : "bg-white text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -110,7 +110,7 @@ export default function StudentCourseClient({ course }: Props) {
           onClick={() => setTab("materials")}
           className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             tab === "materials"
-              ? "bg-indigo-600 text-white"
+              ? "bg-sky-600 text-white"
               : "bg-white text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -122,7 +122,7 @@ export default function StudentCourseClient({ course }: Props) {
             onClick={() => setTab("flashcards")}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
               tab === "flashcards"
-                ? "bg-indigo-600 text-white"
+                ? "bg-sky-600 text-white"
                 : "bg-white text-slate-600 hover:bg-slate-100"
             }`}
           >
@@ -208,7 +208,7 @@ export default function StudentCourseClient({ course }: Props) {
                       {canStart ? (
                         <Link
                           href={`/student/tests/${t.id}/take`}
-                          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                          className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
                         >
                           <Play className="h-4 w-4" />
                           {inProgress ? "Tiếp tục làm bài" : "Bắt đầu làm bài"}
@@ -241,7 +241,7 @@ export default function StudentCourseClient({ course }: Props) {
                               <span className="font-semibold text-slate-700">
                                 Lần #{completedAttempts.length - idx}
                               </span>
-                              <span className="font-bold text-indigo-700">
+                              <span className="font-bold text-sky-700">
                                 Điểm: {a.score} / {a.maxScore}
                               </span>
                               <span className="text-slate-500">
@@ -257,7 +257,7 @@ export default function StudentCourseClient({ course }: Props) {
                             </div>
                             <Link
                               href={`/student/attempts/${a.id}`}
-                              className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-sky-600 hover:underline"
                             >
                               <Eye className="h-3.5 w-3.5" />
                               Xem kết quả & lỗi sai
@@ -300,7 +300,7 @@ export default function StudentCourseClient({ course }: Props) {
                     href={m.fileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100"
                   >
                     <BookOpen className="h-4 w-4" />
                     Mở / Tải tài liệu: {m.fileName || "Tệp đính kèm"}
@@ -316,11 +316,11 @@ export default function StudentCourseClient({ course }: Props) {
         <div className="mx-auto max-w-xl space-y-5">
           <div
             onClick={() => setFlipped((f) => !f)}
-            className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl border border-indigo-200 bg-white p-8 text-center shadow-md transition hover:border-indigo-400"
+            className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl border border-sky-200 bg-white p-8 text-center shadow-md transition hover:border-sky-400"
           >
             {!flipped ? (
               <>
-                <span className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                <span className="mb-2 text-xs font-semibold uppercase tracking-wider text-sky-500">
                   Mặt trước • Bấm để lật
                 </span>
                 <h3 className="text-3xl font-bold text-slate-900">
@@ -365,7 +365,7 @@ export default function StudentCourseClient({ course }: Props) {
 
             <button
               onClick={() => setFlipped((f) => !f)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600"
             >
               <RotateCw className="h-3.5 w-3.5" />
               {fcIndex + 1} / {course.flashcards.length}

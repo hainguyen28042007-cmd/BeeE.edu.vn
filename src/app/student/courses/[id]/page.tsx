@@ -55,7 +55,7 @@ export default async function StudentCoursePage({
             </p>
             <Link
               href={`/student/subjects/${course.subject.slug}`}
-              className="mt-6 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="mt-6 inline-block rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
             >
               Quay lại
             </Link>

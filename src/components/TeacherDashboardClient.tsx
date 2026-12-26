@@ -212,7 +212,7 @@ export default function TeacherDashboardClient({
             onClick={() => setActiveTab("courses")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
               activeTab === "courses"
-                ? "bg-indigo-600 text-white"
+                ? "bg-sky-600 text-white"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >
@@ -223,7 +223,7 @@ export default function TeacherDashboardClient({
             onClick={() => setActiveTab("students")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
               activeTab === "students"
-                ? "bg-indigo-600 text-white"
+                ? "bg-sky-600 text-white"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >
@@ -261,7 +261,7 @@ export default function TeacherDashboardClient({
                   onClick={() => setSelectedSubjectId(sub.id)}
                   className={`flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition ${
                     active
-                      ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600"
+                      ? "border-sky-600 bg-sky-50/70 ring-1 ring-sky-600"
                       : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
@@ -291,7 +291,7 @@ export default function TeacherDashboardClient({
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="text-base font-semibold text-slate-900">
                 Thêm khóa học mới vào{" "}
-                <span className="text-indigo-600">{activeSubject?.name}</span>
+                <span className="text-sky-600">{activeSubject?.name}</span>
               </h2>
               <form onSubmit={handleCreateCourse} className="mt-4 space-y-3">
                 <input
@@ -300,19 +300,19 @@ export default function TeacherDashboardClient({
                   value={courseTitle}
                   onChange={(e) => setCourseTitle(e.target.value)}
                   placeholder="Tên khóa học (VD: IELTS Reading Target 7.0)"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-sky-500"
                 />
                 <textarea
                   rows={2}
                   value={courseDesc}
                   onChange={(e) => setCourseDesc(e.target.value)}
                   placeholder="Mô tả ngắn về khóa học..."
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-sky-500"
                 />
                 <button
                   type="submit"
                   disabled={creatingCourse}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:opacity-60"
                 >
                   <Plus className="h-4 w-4" />
                   {creatingCourse ? "Đang tạo..." : "Tạo khóa học"}
@@ -350,7 +350,7 @@ export default function TeacherDashboardClient({
                         <span className="rounded-md bg-slate-100 px-2 py-1">
                           {course._count.flashcards} flashcard
                         </span>
-                        <span className="rounded-md bg-indigo-50 px-2 py-1 font-medium text-indigo-700">
+                        <span className="rounded-md bg-sky-50 px-2 py-1 font-medium text-sky-700">
                           {course._count.tests} bài kiểm tra
                         </span>
                       </div>
@@ -359,7 +359,7 @@ export default function TeacherDashboardClient({
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/teacher/courses/${course.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700"
                       >
                         <BookOpen className="h-4 w-4" />
                         Quản lý
@@ -383,7 +383,7 @@ export default function TeacherDashboardClient({
           {/* Create Student Form */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <UserPlus className="h-5 w-5 text-indigo-600" />
+              <UserPlus className="h-5 w-5 text-sky-600" />
               Cấp tài khoản học sinh mới
             </h2>
             <form onSubmit={handleCreateStudent} className="mt-4 space-y-4">
@@ -394,7 +394,7 @@ export default function TeacherDashboardClient({
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
                   placeholder="Họ và tên học sinh"
-                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-sky-500"
                 />
                 <input
                   type="email"
@@ -402,7 +402,7 @@ export default function TeacherDashboardClient({
                   value={studentEmail}
                   onChange={(e) => setStudentEmail(e.target.value)}
                   placeholder="Email đăng nhập"
-                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-sky-500"
                 />
                 <input
                   type="text"
@@ -410,7 +410,7 @@ export default function TeacherDashboardClient({
                   value={studentPassword}
                   onChange={(e) => setStudentPassword(e.target.value)}
                   placeholder="Mật khẩu ban đầu"
-                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-sky-500"
                 />
               </div>
 
@@ -434,7 +434,7 @@ export default function TeacherDashboardClient({
                         }
                         className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                           checked
-                            ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                            ? "border-sky-600 bg-sky-50 text-sky-700"
                             : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                         }`}
                       >
@@ -449,7 +449,7 @@ export default function TeacherDashboardClient({
               <button
                 type="submit"
                 disabled={creatingStudent}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:opacity-60"
               >
                 <UserPlus className="h-4 w-4" />
                 {creatingStudent ? "Đang tạo..." : "Cấp tài khoản"}
@@ -545,7 +545,7 @@ export default function TeacherDashboardClient({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-sky-500"
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -557,7 +557,7 @@ export default function TeacherDashboardClient({
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                  className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
                 >
                   Lưu mật khẩu
                 </button>

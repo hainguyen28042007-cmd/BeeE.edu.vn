@@ -272,7 +272,7 @@ export default function TakeTestPage() {
           <p className="mt-1 text-sm text-slate-600">{error}</p>
           <Link
             href="/student"
-            className="mt-5 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-5 inline-block rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white"
           >
             Quay lại Dashboard
           </Link>
@@ -282,7 +282,76 @@ export default function TakeTestPage() {
   }
 
   const groupMap = new Map(test.questionGroups.map((g) => [g.id, g]));
-  let lastRenderedGroupId: string | null = null;
+
+  // Segment questions into consecutive blocks (grouped vs standalone) for Bluebook-style split-screen
+  const blocks: {
+    group: QuestionGroup | null;
+    items: { q: Question; idx: number }[];
+  }[] = [];
+
+  test.questions.forEach((q, idx) => {
+    const grp = q.groupId ? groupMap.get(q.groupId) ?? null : null;
+    const last = blocks[blocks.length - 1];
+    if (last && last.group?.id === grp?.id && grp !== null) {
+      last.items.push({ q, idx });
+    } else {
+      blocks.push({ group: grp, items: [{ q, idx }] });
+    }
+  });
+
+  function renderQuestionCard(q: Question, idx: number) {
+    return (
+      <div
+        key={q.id}
+        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-700">
+            Câu {idx + 1} ({q.points} điểm)
+          </span>
+        </div>
+        <p className="text-base font-medium text-slate-900">{q.prompt}</p>
+
+        {q.type === "MULTIPLE_CHOICE" && q.options ? (
+          <div className="mt-4 space-y-2.5">
+            {q.options.map((opt, oIdx) => {
+              const selected = answers[q.id] === opt.value;
+              return (
+                <label
+                  key={opt.value}
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-sm transition ${
+                    selected
+                      ? "border-sky-600 bg-sky-50/70 font-medium text-sky-900"
+                      : "border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`q_${q.id}`}
+                    checked={selected}
+                    onChange={() => updateAnswer(q.id, opt.value)}
+                    className="h-4 w-4 text-sky-600"
+                  />
+                  <span>
+                    <strong>{String.fromCharCode(65 + oIdx)}.</strong>{" "}
+                    {opt.label}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        ) : (
+          <input
+            type="text"
+            value={answers[q.id] ?? ""}
+            onChange={(e) => updateAnswer(q.id, e.target.value)}
+            placeholder="Nhập câu trả lời của bạn..."
+            className="mt-4 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-sky-500"
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -320,7 +389,7 @@ export default function TakeTestPage() {
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-sm font-bold ${
                 remainingSeconds <= 60
                   ? "bg-red-600 text-white"
-                  : "bg-indigo-100 text-indigo-800"
+                  : "bg-sky-100 text-sky-800"
               }`}
             >
               <Clock className="h-4 w-4" />
@@ -334,7 +403,7 @@ export default function TakeTestPage() {
                 }
               }}
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:opacity-60"
             >
               <Send className="h-4 w-4" />
               {submitting ? "Đang nộp..." : "Nộp bài"}
@@ -343,86 +412,44 @@ export default function TakeTestPage() {
         </div>
       </header>
 
-      {/* Questions */}
-      <main className="mx-auto mt-6 max-w-4xl space-y-5 px-4 sm:px-6">
-        {test.questions.map((q, idx) => {
-          const grp = q.groupId ? groupMap.get(q.groupId) : null;
-          const showGroupHeader = grp && grp.id !== lastRenderedGroupId;
-          if (grp) lastRenderedGroupId = grp.id;
-
-          return (
-            <div key={q.id} className="space-y-4">
-              {showGroupHeader && grp && (
-                <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5">
-                  {grp.title && (
-                    <h2 className="mb-2 text-sm font-bold text-indigo-900">
-                      {grp.title}
-                    </h2>
-                  )}
-                  {grp.audioUrl && (
-                    <audio controls className="mb-3 w-full">
-                      <source src={grp.audioUrl} />
-                    </audio>
-                  )}
-                  {grp.passageText && (
-                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
-                      {grp.passageText}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">
-                    Câu {idx + 1} ({q.points} điểm)
-                  </span>
-                </div>
-                <p className="text-base font-medium text-slate-900">
-                  {q.prompt}
-                </p>
-
-                {q.type === "MULTIPLE_CHOICE" && q.options ? (
-                  <div className="mt-4 space-y-2.5">
-                    {q.options.map((opt, oIdx) => {
-                      const selected = answers[q.id] === opt.value;
-                      return (
-                        <label
-                          key={opt.value}
-                          className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-sm transition ${
-                            selected
-                              ? "border-indigo-600 bg-indigo-50/70 font-medium text-indigo-900"
-                              : "border-slate-200 hover:bg-slate-50"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={`q_${q.id}`}
-                            checked={selected}
-                            onChange={() => updateAnswer(q.id, opt.value)}
-                            className="h-4 w-4 text-indigo-600"
-                          />
-                          <span>
-                            <strong>{String.fromCharCode(65 + oIdx)}.</strong>{" "}
-                            {opt.label}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <input
-                    type="text"
-                    value={answers[q.id] ?? ""}
-                    onChange={(e) => updateAnswer(q.id, e.target.value)}
-                    placeholder="Nhập câu trả lời của bạn..."
-                    className="mt-4 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500"
-                  />
+      {/* Questions (Bluebook Split-Screen for Passage/Audio groups) */}
+      <main className="mx-auto mt-6 max-w-6xl space-y-8 px-4 sm:px-6">
+        {blocks.map((block, bIdx) =>
+          block.group ? (
+            <div
+              key={`grp_${block.group.id}_${bIdx}`}
+              className="grid gap-6 lg:grid-cols-12 lg:items-start"
+            >
+              <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-sm lg:sticky lg:top-20 lg:col-span-6 lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto">
+                {block.group.title && (
+                  <h2 className="mb-3 text-base font-bold text-sky-800">
+                    {block.group.title}
+                  </h2>
+                )}
+                {block.group.audioUrl && (
+                  <audio controls className="mb-4 w-full">
+                    <source src={block.group.audioUrl} />
+                  </audio>
+                )}
+                {block.group.passageText && (
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+                    {block.group.passageText}
+                  </p>
                 )}
               </div>
+              <div className="space-y-4 lg:col-span-6">
+                {block.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
+              </div>
             </div>
-          );
-        })}
+          ) : (
+            <div
+              key={`solo_${bIdx}`}
+              className="mx-auto max-w-4xl space-y-4"
+            >
+              {block.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
+            </div>
+          )
+        )}
       </main>
 
       {/* Anti-Tab-Switch Warning Modal */}

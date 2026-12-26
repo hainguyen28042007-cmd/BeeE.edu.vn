@@ -48,7 +48,7 @@ export default async function StudentSubjectPage({
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <Link
           href="/student"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-indigo-600"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
         >
           <ArrowLeft className="h-4 w-4" />
           Quay lại 6 chuyên mục
@@ -70,7 +70,7 @@ export default async function StudentSubjectPage({
                 Truy cập chung
               </span>
             ) : hasAccess ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
                 <BookOpen className="h-4 w-4" />
                 Đã được phân công
               </span>
@@ -120,10 +120,10 @@ export default async function StudentSubjectPage({
                 <Link
                   key={c.id}
                   href={`/student/courses/${c.id}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-400 hover:shadow-md"
+                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-sky-400 hover:shadow-md"
                 >
                   <div>
-                    <h3 className="font-bold text-slate-900 group-hover:text-indigo-700">
+                    <h3 className="font-bold text-slate-900 group-hover:text-sky-700">
                       {c.title}
                     </h3>
                     {c.description && (
@@ -138,11 +138,11 @@ export default async function StudentSubjectPage({
                       <span>•</span>
                       <span>{c._count.flashcards} flashcard</span>
                       <span>•</span>
-                      <span className="font-semibold text-indigo-600">
+                      <span className="font-semibold text-sky-600">
                         {c._count.tests} bài kiểm tra
                       </span>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-indigo-600 transition group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-4 w-4 text-sky-600 transition group-hover:translate-x-0.5" />
                   </div>
                 </Link>
               ) : (
