@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccessSubjectContent } from "@/lib/permissions";
-import { finalizeAndGradeAttempt } from "@/lib/grading";
+import {
+  closeExpiredAttemptsForStudent,
+  finalizeAndGradeAttempt,
+  getEffectiveDeadlineMs,
+} from "@/lib/grading";
 
 function shuffleArray<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -55,6 +59,7 @@ export async function POST(
   }
 
   const now = new Date();
+  await closeExpiredAttemptsForStudent(user.id);
 
   // Check if there is an existing IN_PROGRESS attempt
   let attempt = await prisma.testAttempt.findFirst({
@@ -67,8 +72,11 @@ export async function POST(
   });
 
   if (attempt) {
-    const deadlineMs =
-      attempt.startedAt.getTime() + test.durationMinutes * 60 * 1000;
+    const deadlineMs = getEffectiveDeadlineMs(
+      attempt.startedAt,
+      test.durationMinutes,
+      test.closeAt
+    );
     if (now.getTime() >= deadlineMs) {
       await finalizeAndGradeAttempt(attempt.id, "AUTO_SUBMITTED_TIME");
       return NextResponse.json({
@@ -172,8 +180,11 @@ export async function POST(
     }
   }
 
-  const deadlineMs =
-    attempt.startedAt.getTime() + test.durationMinutes * 60 * 1000;
+  const deadlineMs = getEffectiveDeadlineMs(
+    attempt.startedAt,
+    test.durationMinutes,
+    test.closeAt
+  );
   const remainingSeconds = Math.max(
     0,
     Math.floor((deadlineMs - now.getTime()) / 1000)

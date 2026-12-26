@@ -18,9 +18,12 @@ prisma/*.db-journal
 *.sqlite
 *.sqlite3
 
-# Uploaded files
+# Uploaded files & Backups
 public/uploads/*
 !public/uploads/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+backups/
 
 # Logs & OS
 npm-debug.log*

@@ -16,6 +16,8 @@ export async function GET() {
       id: true,
       name: true,
       email: true,
+      isActive: true,
+      mustChangePassword: true,
       createdAt: true,
       assignedSubjects: {
         select: {

@@ -5,6 +5,18 @@ export type AttemptSubmitStatus =
   | "AUTO_SUBMITTED_TIME"
   | "AUTO_SUBMITTED_TAB";
 
+export function getEffectiveDeadlineMs(
+  startedAt: Date,
+  durationMinutes: number,
+  closeAt: Date | null
+): number {
+  const durationDeadline = startedAt.getTime() + durationMinutes * 60 * 1000;
+  if (closeAt) {
+    return Math.min(durationDeadline, closeAt.getTime());
+  }
+  return durationDeadline;
+}
+
 export function isAnswerCorrect(
   type: string,
   correctAnswer: string,
@@ -51,7 +63,6 @@ export async function finalizeAndGradeAttempt(
     throw new Error("Attempt not found");
   }
 
-  // If already finalized, return existing
   if (attempt.status !== "IN_PROGRESS") {
     return attempt;
   }
@@ -117,4 +128,30 @@ export async function finalizeAndGradeAttempt(
       answers: true,
     },
   });
+}
+
+/**
+ * Closes any abandoned IN_PROGRESS attempts for a student whose effective deadline has passed.
+ */
+export async function closeExpiredAttemptsForStudent(studentId: string) {
+  const inProgress = await prisma.testAttempt.findMany({
+    where: { studentId, status: "IN_PROGRESS" },
+    include: {
+      test: {
+        select: { durationMinutes: true, closeAt: true },
+      },
+    },
+  });
+
+  const nowMs = Date.now();
+  for (const attempt of inProgress) {
+    const deadlineMs = getEffectiveDeadlineMs(
+      attempt.startedAt,
+      attempt.test.durationMinutes,
+      attempt.test.closeAt
+    );
+    if (nowMs >= deadlineMs) {
+      await finalizeAndGradeAttempt(attempt.id, "AUTO_SUBMITTED_TIME");
+    }
+  }
 }

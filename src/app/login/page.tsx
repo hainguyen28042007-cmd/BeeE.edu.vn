@@ -28,7 +28,11 @@ export default function LoginPage() {
         return;
       }
 
-      router.push(data.user.role === "TEACHER" ? "/teacher" : "/student");
+      if (data.user.mustChangePassword) {
+        router.push("/change-password");
+      } else {
+        router.push(data.user.role === "TEACHER" ? "/teacher" : "/student");
+      }
       router.refresh();
     } catch {
       setError("Không thể kết nối máy chủ");

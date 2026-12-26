@@ -8,18 +8,34 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         String   @default("STUDENT") // "TEACHER" | "STUDENT"
-  createdAt    DateTime @default(now())
+  id                 String   @id @default(cuid())
+  name               String
+  email              String   @unique
+  passwordHash       String
+  role               String   @default("STUDENT") // "TEACHER" | "STUDENT"
+  isActive           Boolean  @default(true)
+  mustChangePassword Boolean  @default(false)
+  sessionVersion     Int      @default(1)
+  createdAt          DateTime @default(now())
 
   assignedSubjects StudentSubject[]
   createdCourses   Course[]
   createdMaterials Material[]
   createdTests     Test[]
   testAttempts     TestAttempt[]
+  storedFiles      StoredFile[]
+}
+
+model StoredFile {
+  id           String   @id @default(cuid())
+  storageName  String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id])
 }
 
 model Subject {

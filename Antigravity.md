@@ -150,16 +150,16 @@ edu-assign/
 - [x] Phase 6: Build & kiểm thử luồng chính.
 
 ### Phase 7: Rà soát bảo mật & độ tin cậy (LÀM TRƯỚC TIÊN)
-- [ ] Chuyển file upload ra khỏi `public/`, phục vụ qua `/api/files/[id]` có kiểm tra quyền (hỗ trợ Range để tua audio); di chuyển file cũ.
-- [ ] Giới hạn loại và dung lượng file upload; đổi tên file ngẫu nhiên.
-- [ ] Giới hạn số lần đăng nhập sai.
-- [ ] Vô hiệu session khi reset mật khẩu/khóa tài khoản.
-- [ ] Không chạy seed tài khoản `123456` trên production; `JWT_SECRET` ngẫu nhiên, thiếu thì báo lỗi.
-- [ ] Kiểm tra server chặn nộp/lưu sau hạn và chốt bài bị bỏ dở.
-- [ ] Đề cho làm lại + `IMMEDIATE` sẽ lộ đáp án trước lần sau: cảnh báo giáo viên khi cấu hình.
-- [ ] Sao lưu định kỳ database và file upload.
-- [ ] Nếu dùng Next.js 16 trở lên: đổi `middleware.ts` thành `proxy.ts`. Không chỉ dựa vào file này để phân quyền.
-- [ ] Viết test tự động cho `permissions.ts`, `grading.ts` và tính giờ.
+- [x] Chuyển file upload ra khỏi `public/`, phục vụ qua `/api/files/[id]` có kiểm tra quyền (hỗ trợ Range để tua audio); di chuyển file cũ.
+- [x] Giới hạn loại và dung lượng file upload; đổi tên file ngẫu nhiên.
+- [x] Giới hạn số lần đăng nhập sai.
+- [x] Vô hiệu session khi reset mật khẩu/khóa tài khoản.
+- [x] Không chạy seed tài khoản `123456` trên production; `JWT_SECRET` ngẫu nhiên, thiếu thì báo lỗi.
+- [x] Kiểm tra server chặn nộp/lưu sau hạn và chốt bài bị bỏ dở.
+- [x] Đề cho làm lại + `IMMEDIATE` sẽ lộ đáp án trước lần sau: cảnh báo giáo viên khi cấu hình.
+- [x] Sao lưu định kỳ database và file upload.
+- [x] Nếu dùng Next.js 16 trở lên: đổi `middleware.ts` thành `proxy.ts`. Không chỉ dựa vào file này để phân quyền.
+- [x] Viết test tự động cho `permissions.ts`, `grading.ts` và tính giờ.
 
 **Nghiệm thu**: học sinh SAT không lấy được bất kỳ tài liệu/file/đề IELTS nào dù có link trực tiếp.
 

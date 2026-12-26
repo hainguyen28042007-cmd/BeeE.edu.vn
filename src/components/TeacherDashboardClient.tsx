@@ -26,6 +26,7 @@ interface Student {
   id: string;
   name: string;
   email: string;
+  isActive?: boolean;
   assignedSubjects: { subjectId: string; subject: { id: string; name: string; slug: string } }[];
   _count: { testAttempts: number };
 }
@@ -477,8 +478,13 @@ export default function TeacherDashboardClient({
                     return (
                       <tr key={st.id} className="hover:bg-slate-50/70">
                         <td className="px-4 py-3.5">
-                          <div className="font-semibold text-slate-900">
-                            {st.name}
+                          <div className="flex items-center gap-2 font-semibold text-slate-900">
+                            <span>{st.name}</span>
+                            {st.isActive === false && (
+                              <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
+                                Đã khóa
+                              </span>
+                            )}
                           </div>
                           <div className="text-xs text-slate-500">{st.email}</div>
                         </td>
@@ -507,15 +513,50 @@ export default function TeacherDashboardClient({
                           {st._count.testAttempts}
                         </td>
                         <td className="px-4 py-3.5 text-right">
-                          <button
-                            onClick={() =>
-                              setResetTarget({ id: st.id, name: st.name })
-                            }
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                          >
-                            <KeyRound className="h-3.5 w-3.5" />
-                            Đổi MK
-                          </button>
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              onClick={async () => {
+                                const nextActive = st.isActive === false;
+                                const res = await fetch(
+                                  `/api/students/${st.id}/status`,
+                                  {
+                                    method: "PATCH",
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({
+                                      isActive: nextActive,
+                                    }),
+                                  }
+                                );
+                                if (res.ok) {
+                                  setStudents((prev) =>
+                                    prev.map((item) =>
+                                      item.id === st.id
+                                        ? { ...item, isActive: nextActive }
+                                        : item
+                                    )
+                                  );
+                                }
+                              }}
+                              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+                                st.isActive === false
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                  : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                              }`}
+                            >
+                              {st.isActive === false ? "Mở khóa" : "Khóa TK"}
+                            </button>
+                            <button
+                              onClick={() =>
+                                setResetTarget({ id: st.id, name: st.name })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            >
+                              <KeyRound className="h-3.5 w-3.5" />
+                              Đổi MK
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );

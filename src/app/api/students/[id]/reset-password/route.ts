@@ -37,7 +37,11 @@ export async function PATCH(
     const passwordHash = await hashPassword(parsed.data.password);
     await prisma.user.update({
       where: { id },
-      data: { passwordHash },
+      data: {
+        passwordHash,
+        mustChangePassword: true,
+        sessionVersion: { increment: 1 },
+      },
     });
 
     return NextResponse.json({ ok: true });

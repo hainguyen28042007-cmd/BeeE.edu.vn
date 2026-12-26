@@ -4,6 +4,10 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    console.error("Refusing to run demo seed with default 123456 accounts in production.");
+    process.exit(1);
+  }
   console.log("Seeding EduAssign database...");
 
   // 1. Create 6 core subjects

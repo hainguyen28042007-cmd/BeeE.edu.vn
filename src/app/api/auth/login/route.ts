@@ -5,6 +5,11 @@ import {
   signSessionToken,
   verifyPassword,
 } from "@/lib/auth";
+import {
+  checkLoginRateLimit,
+  recordFailedLogin,
+  resetLoginRateLimit,
+} from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validators";
 
 export async function POST(req: Request) {
@@ -19,25 +24,56 @@ export async function POST(req: Request) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const rateKey = `${ip}:${email}`;
+
+    const rate = checkLoginRateLimit(rateKey);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ${Math.ceil(
+            rate.retryAfterSeconds / 60
+          )} phút.`,
+        },
+        { status: 429 }
+      );
+    }
+
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user) {
+      recordFailedLogin(rateKey);
       return NextResponse.json(
         { error: "Email hoặc mật khẩu không đúng" },
         { status: 401 }
+      );
+    }
+
+    if (!user.isActive) {
+      return NextResponse.json(
+        { error: "Tài khoản đã bị khóa. Vui lòng liên hệ giáo viên." },
+        { status: 403 }
       );
     }
 
     const valid = await verifyPassword(parsed.data.password, user.passwordHash);
     if (!valid) {
+      recordFailedLogin(rateKey);
       return NextResponse.json(
         { error: "Email hoặc mật khẩu không đúng" },
         { status: 401 }
       );
     }
 
+    resetLoginRateLimit(rateKey);
+
     const role = user.role === "TEACHER" ? "TEACHER" : "STUDENT";
-    const token = await signSessionToken({ userId: user.id, role });
+    const token = await signSessionToken({
+      userId: user.id,
+      role,
+      sessionVersion: user.sessionVersion,
+    });
 
     const res = NextResponse.json({
       user: {
@@ -45,6 +81,7 @@ export async function POST(req: Request) {
         name: user.name,
         email: user.email,
         role,
+        mustChangePassword: user.mustChangePassword,
       },
     });
 

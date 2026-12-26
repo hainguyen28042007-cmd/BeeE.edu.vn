@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getStudentAssignedSubjectIds } from "@/lib/permissions";
+import { closeExpiredAttemptsForStudent } from "@/lib/grading";
 import Navbar from "@/components/Navbar";
 import {
   ArrowRight,
@@ -20,6 +21,8 @@ export default async function StudentDashboardPage() {
   if (!user || user.role !== "STUDENT") {
     redirect("/login");
   }
+
+  await closeExpiredAttemptsForStudent(user.id);
 
   const [subjects, assignedIds, completedAttempts] = await Promise.all([
     prisma.subject.findMany({

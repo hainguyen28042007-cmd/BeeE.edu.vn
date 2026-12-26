@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { finalizeAndGradeAttempt } from "@/lib/grading";
+import {
+  finalizeAndGradeAttempt,
+  getEffectiveDeadlineMs,
+} from "@/lib/grading";
 
 export async function POST(
   req: Request,
@@ -29,18 +32,25 @@ export async function POST(
     });
   }
 
+  const deadlineMs = getEffectiveDeadlineMs(
+    attempt.startedAt,
+    attempt.test.durationMinutes,
+    attempt.test.closeAt
+  );
+  if (Date.now() > deadlineMs + 5000) {
+    await finalizeAndGradeAttempt(attempt.id, "AUTO_SUBMITTED_TIME");
+    return NextResponse.json(
+      {
+        error: "Đã hết thời gian làm bài. Hệ thống đã tự động chốt bài.",
+        autoSubmitted: true,
+        status: "AUTO_SUBMITTED_TIME",
+      },
+      { status: 403 }
+    );
+  }
+
   const body = await req.json();
   const answers = (body?.answers ?? {}) as Record<string, string | null>;
-
-  const deadlineMs =
-    attempt.startedAt.getTime() + attempt.test.durationMinutes * 60 * 1000;
-  if (Date.now() >= deadlineMs + 5000) {
-    await finalizeAndGradeAttempt(attempt.id, "AUTO_SUBMITTED_TIME", answers);
-    return NextResponse.json({
-      autoSubmitted: true,
-      status: "AUTO_SUBMITTED_TIME",
-    });
-  }
 
   const ops = Object.entries(answers).map(([questionId, val]) =>
     prisma.attemptAnswer.upsert({

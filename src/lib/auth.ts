@@ -37,9 +37,16 @@ export async function getCurrentUser() {
       name: true,
       email: true,
       role: true,
+      isActive: true,
+      mustChangePassword: true,
+      sessionVersion: true,
       createdAt: true,
     },
   });
+
+  if (!user || !user.isActive || user.sessionVersion !== session.sessionVersion) {
+    return null;
+  }
 
   return user;
 }

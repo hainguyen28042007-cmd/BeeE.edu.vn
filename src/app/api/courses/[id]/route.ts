@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccessSubjectContent } from "@/lib/permissions";
+import { closeExpiredAttemptsForStudent } from "@/lib/grading";
 
 export async function GET(
   _req: Request,
@@ -10,6 +11,10 @@ export async function GET(
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
+  }
+
+  if (user.role === "STUDENT") {
+    await closeExpiredAttemptsForStudent(user.id);
   }
 
   const { id } = await params;

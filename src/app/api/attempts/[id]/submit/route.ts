@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import {
   AttemptSubmitStatus,
   finalizeAndGradeAttempt,
+  getEffectiveDeadlineMs,
 } from "@/lib/grading";
 
 export async function POST(
@@ -30,15 +31,24 @@ export async function POST(
   const requestedReason = body?.reason as string | undefined;
 
   let status: AttemptSubmitStatus = "SUBMITTED";
-  const deadlineMs =
-    attempt.startedAt.getTime() + attempt.test.durationMinutes * 60 * 1000;
+  const deadlineMs = getEffectiveDeadlineMs(
+    attempt.startedAt,
+    attempt.test.durationMinutes,
+    attempt.test.closeAt
+  );
 
-  if (requestedReason === "TIME" || Date.now() > deadlineMs + 5000) {
+  const isPastDeadline = Date.now() > deadlineMs + 5000;
+  if (requestedReason === "TIME" || isPastDeadline) {
     status = "AUTO_SUBMITTED_TIME";
   } else if (requestedReason === "TAB") {
     status = "AUTO_SUBMITTED_TAB";
   }
 
-  const finalized = await finalizeAndGradeAttempt(attempt.id, status, answers);
+  // Reject late answers if past deadline: finalize using only previously saved answers
+  const finalized = await finalizeAndGradeAttempt(
+    attempt.id,
+    status,
+    isPastDeadline ? undefined : answers
+  );
   return NextResponse.json({ attempt: finalized });
 }

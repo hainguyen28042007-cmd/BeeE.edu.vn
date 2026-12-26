@@ -397,6 +397,11 @@ export default function TeacherCourseClient({ course }: Props) {
                   Xáo trộn thứ tự đáp án A/B/C/D
                 </label>
               </div>
+              {allowRetake && reviewPolicy === "IMMEDIATE" && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <strong>Cảnh báo cấu hình:</strong> Cho phép làm lại nhiều lần kết hợp với &ldquo;Xem ngay sau khi nộp&rdquo; sẽ khiến học sinh biết đáp án đúng trước khi làm lại lần sau.
+                </div>
+              )}
               <button
                 type="submit"
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 py-2.5 font-semibold text-white hover:bg-sky-700"
