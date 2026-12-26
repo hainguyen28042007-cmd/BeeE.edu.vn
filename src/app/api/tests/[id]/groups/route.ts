@@ -29,6 +29,8 @@ export async function POST(
         title: parsed.data.title.trim(),
         passageText: parsed.data.passageText,
         audioUrl: parsed.data.audioUrl ?? null,
+        transcript: parsed.data.transcript ?? "",
+        audioPlayLimit: parsed.data.audioPlayLimit ?? null,
         order: parsed.data.order,
       },
     });

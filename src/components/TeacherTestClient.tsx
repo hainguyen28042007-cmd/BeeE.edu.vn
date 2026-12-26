@@ -18,6 +18,8 @@ interface QuestionGroup {
   title: string;
   passageText: string;
   audioUrl: string | null;
+  transcript?: string;
+  audioPlayLimit?: number | null;
 }
 
 interface Question {
@@ -30,10 +32,13 @@ interface Question {
   correctAnswer: string;
   points: number;
   explanation: string;
+  evidence?: string | null;
+  skillTag?: string | null;
 }
 
 interface Attempt {
   id: string;
+  mode?: string;
   status: string;
   score: number;
   maxScore: number;
@@ -66,18 +71,27 @@ export default function TeacherTestClient({ test }: Props) {
   const [groupTitle, setGroupTitle] = useState("");
   const [passageText, setPassageText] = useState("");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [transcript, setTranscript] = useState("");
+  const [audioPlayLimit, setAudioPlayLimit] = useState<string>("");
   const [uploadingAudio, setUploadingAudio] = useState(false);
 
   // Single question form
   const [groupId, setGroupId] = useState<string>("");
-  const [qType, setQType] = useState<"MULTIPLE_CHOICE" | "FILL_BLANK">(
-    "MULTIPLE_CHOICE"
-  );
+  const [qType, setQType] = useState<
+    | "MULTIPLE_CHOICE"
+    | "MULTI_SELECT"
+    | "TRUE_FALSE_NOT_GIVEN"
+    | "YES_NO_NOT_GIVEN"
+    | "MATCHING"
+    | "FILL_BLANK"
+  >("MULTIPLE_CHOICE");
   const [prompt, setPrompt] = useState("");
   const [opts, setOpts] = useState(["", "", "", ""]);
   const [correctAnswer, setCorrectAnswer] = useState("0");
   const [points, setPoints] = useState(1);
   const [explanation, setExplanation] = useState("");
+  const [evidence, setEvidence] = useState("");
+  const [skillTag, setSkillTag] = useState("");
 
   // Bulk import
   const [showImport, setShowImport] = useState(false);
@@ -108,6 +122,8 @@ export default function TeacherTestClient({ test }: Props) {
         title: groupTitle,
         passageText,
         audioUrl,
+        transcript,
+        audioPlayLimit: audioPlayLimit ? Number(audioPlayLimit) : null,
         order: groups.length + 1,
       }),
     });
@@ -117,6 +133,8 @@ export default function TeacherTestClient({ test }: Props) {
       setGroupTitle("");
       setPassageText("");
       setAudioUrl(null);
+      setTranscript("");
+      setAudioPlayLimit("");
     } else {
       alert(data.error || "Lỗi tạo nhóm câu hỏi");
     }
@@ -132,10 +150,13 @@ export default function TeacherTestClient({ test }: Props) {
         order: questions.length + 1,
         type: qType,
         prompt,
-        options: qType === "MULTIPLE_CHOICE" ? opts : null,
+        options:
+          qType === "MULTIPLE_CHOICE" || qType === "MULTI_SELECT" ? opts : null,
         correctAnswer,
         points: Number(points),
         explanation,
+        evidence: evidence || null,
+        skillTag: skillTag || null,
       }),
     });
     const data = await res.json();
@@ -145,6 +166,8 @@ export default function TeacherTestClient({ test }: Props) {
       setOpts(["", "", "", ""]);
       setCorrectAnswer(qType === "MULTIPLE_CHOICE" ? "0" : "");
       setExplanation("");
+      setEvidence("");
+      setSkillTag("");
     } else {
       alert(data.error || "Lỗi thêm câu hỏi");
     }
@@ -304,6 +327,22 @@ export default function TeacherTestClient({ test }: Props) {
                     className="hidden"
                   />
                 </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={audioPlayLimit}
+                  onChange={(e) => setAudioPlayLimit(e.target.value)}
+                  placeholder="Giới hạn số lần nghe trong chế độ Thi (trống = không giới hạn)"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+                <textarea
+                  rows={2}
+                  value={transcript}
+                  onChange={(e) => setTranscript(e.target.value)}
+                  placeholder="Transcript audio (chỉ hiện sau khi nộp bài)..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
                 <button
                   type="submit"
                   className="block w-full rounded-xl border border-sky-600 py-2 text-xs font-semibold text-sky-600 hover:bg-sky-50"
@@ -337,15 +376,20 @@ export default function TeacherTestClient({ test }: Props) {
                   <select
                     value={qType}
                     onChange={(e) => {
-                      const next = e.target.value as
-                        | "MULTIPLE_CHOICE"
-                        | "FILL_BLANK";
+                      const next = e.target.value as typeof qType;
                       setQType(next);
-                      setCorrectAnswer(next === "MULTIPLE_CHOICE" ? "0" : "");
+                      if (next === "MULTIPLE_CHOICE") setCorrectAnswer("0");
+                      else if (next === "TRUE_FALSE_NOT_GIVEN") setCorrectAnswer("TRUE");
+                      else if (next === "YES_NO_NOT_GIVEN") setCorrectAnswer("YES");
+                      else setCorrectAnswer("");
                     }}
-                    className="rounded-xl border border-slate-300 px-3 py-2"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
                   >
                     <option value="MULTIPLE_CHOICE">Trắc nghiệm A/B/C/D</option>
+                    <option value="MULTI_SELECT">Chọn nhiều đáp án</option>
+                    <option value="TRUE_FALSE_NOT_GIVEN">TRUE / FALSE / NOT GIVEN</option>
+                    <option value="YES_NO_NOT_GIVEN">YES / NO / NOT GIVEN</option>
+                    <option value="MATCHING">Matching (Nối / Điền mã)</option>
                     <option value="FILL_BLANK">Điền từ / Đáp án ngắn</option>
                   </select>
                   <input
@@ -368,31 +412,74 @@ export default function TeacherTestClient({ test }: Props) {
                   className="w-full rounded-xl border border-slate-300 px-3 py-2"
                 />
 
-                {qType === "MULTIPLE_CHOICE" ? (
+                {qType === "MULTIPLE_CHOICE" || qType === "MULTI_SELECT" ? (
                   <div className="space-y-2">
-                    {["A", "B", "C", "D"].map((letter, idx) => (
-                      <div key={letter} className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="correctIdx"
-                          checked={correctAnswer === String(idx)}
-                          onChange={() => setCorrectAnswer(String(idx))}
-                        />
-                        <input
-                          type="text"
-                          required
-                          value={opts[idx]}
-                          onChange={(e) => {
-                            const copy = [...opts];
-                            copy[idx] = e.target.value;
-                            setOpts(copy);
-                          }}
-                          placeholder={`Đáp án ${letter}`}
-                          className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                        />
-                      </div>
-                    ))}
+                    {["A", "B", "C", "D"].map((letter, idx) => {
+                      const selectedSet = new Set(
+                        correctAnswer.split("|").filter(Boolean)
+                      );
+                      const checked =
+                        qType === "MULTIPLE_CHOICE"
+                          ? correctAnswer === String(idx)
+                          : selectedSet.has(String(idx));
+                      return (
+                        <div key={letter} className="flex items-center gap-2">
+                          <input
+                            type={
+                              qType === "MULTIPLE_CHOICE" ? "radio" : "checkbox"
+                            }
+                            name="correctIdx"
+                            checked={checked}
+                            onChange={() => {
+                              if (qType === "MULTIPLE_CHOICE") {
+                                setCorrectAnswer(String(idx));
+                              } else {
+                                const next = new Set(selectedSet);
+                                if (next.has(String(idx)))
+                                  next.delete(String(idx));
+                                else next.add(String(idx));
+                                setCorrectAnswer(
+                                  Array.from(next).sort().join("|")
+                                );
+                              }
+                            }}
+                          />
+                          <input
+                            type="text"
+                            required
+                            value={opts[idx]}
+                            onChange={(e) => {
+                              const copy = [...opts];
+                              copy[idx] = e.target.value;
+                              setOpts(copy);
+                            }}
+                            placeholder={`Đáp án ${letter}`}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
+                ) : qType === "TRUE_FALSE_NOT_GIVEN" ? (
+                  <select
+                    value={correctAnswer}
+                    onChange={(e) => setCorrectAnswer(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  >
+                    <option value="TRUE">TRUE</option>
+                    <option value="FALSE">FALSE</option>
+                    <option value="NOT GIVEN">NOT GIVEN</option>
+                  </select>
+                ) : qType === "YES_NO_NOT_GIVEN" ? (
+                  <select
+                    value={correctAnswer}
+                    onChange={(e) => setCorrectAnswer(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  >
+                    <option value="YES">YES</option>
+                    <option value="NO">NO</option>
+                    <option value="NOT GIVEN">NOT GIVEN</option>
+                  </select>
                 ) : (
                   <input
                     type="text"
@@ -404,12 +491,28 @@ export default function TeacherTestClient({ test }: Props) {
                   />
                 )}
 
+                <input
+                  type="text"
+                  value={skillTag}
+                  onChange={(e) => setSkillTag(e.target.value)}
+                  placeholder="Dạng câu / kỹ năng (VD: TFNG, Main Idea, Vocab)"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+
+                <textarea
+                  rows={2}
+                  value={evidence}
+                  onChange={(e) => setEvidence(e.target.value)}
+                  placeholder="Vị trí bằng chứng (trích đoạn trong passage/transcript)..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+
                 <textarea
                   rows={2}
                   value={explanation}
                   onChange={(e) => setExplanation(e.target.value)}
                   placeholder="Giải thích lỗi sai (hiện khi học sinh xem lại bài)..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
                 />
 
                 <button

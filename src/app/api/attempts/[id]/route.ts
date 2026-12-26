@@ -76,12 +76,15 @@ export async function GET(
       isCorrect: ans?.isCorrect ?? false,
       correctAnswer: canReviewDetails ? q.correctAnswer : null,
       explanation: canReviewDetails ? q.explanation : null,
+      evidence: canReviewDetails ? q.evidence : null,
+      skillTag: q.skillTag,
     };
   });
 
   return NextResponse.json({
     attempt: {
       id: attempt.id,
+      mode: attempt.mode,
       status: attempt.status,
       score: attempt.score,
       maxScore: attempt.maxScore,
@@ -101,7 +104,14 @@ export async function GET(
         courseTitle: attempt.test.course.title,
         subjectName: attempt.test.course.subject.name,
         subjectSlug: attempt.test.course.subject.slug,
-        questionGroups: attempt.test.questionGroups,
+        questionGroups: attempt.test.questionGroups.map((g) => ({
+          id: g.id,
+          order: g.order,
+          title: g.title,
+          passageText: g.passageText,
+          audioUrl: g.audioUrl,
+          transcript: canReviewDetails ? g.transcript : "",
+        })),
       },
       questions: reviewQuestions,
     },

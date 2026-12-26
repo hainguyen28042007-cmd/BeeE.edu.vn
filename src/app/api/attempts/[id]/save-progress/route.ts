@@ -32,27 +32,34 @@ export async function POST(
     });
   }
 
-  const deadlineMs = getEffectiveDeadlineMs(
-    attempt.startedAt,
-    attempt.test.durationMinutes,
-    attempt.test.closeAt
-  );
-  if (Date.now() > deadlineMs + 5000) {
-    await finalizeAndGradeAttempt(attempt.id, "AUTO_SUBMITTED_TIME");
-    return NextResponse.json(
-      {
-        error: "Đã hết thời gian làm bài. Hệ thống đã tự động chốt bài.",
-        autoSubmitted: true,
-        status: "AUTO_SUBMITTED_TIME",
-      },
-      { status: 403 }
+  if (attempt.mode === "EXAM") {
+    const deadlineMs = getEffectiveDeadlineMs(
+      attempt.startedAt,
+      attempt.test.durationMinutes,
+      attempt.test.closeAt
     );
+    if (Date.now() > deadlineMs + 5000) {
+      await finalizeAndGradeAttempt(attempt.id, "AUTO_SUBMITTED_TIME");
+      return NextResponse.json(
+        {
+          error: "Đã hết thời gian làm bài. Hệ thống đã tự động chốt bài.",
+          autoSubmitted: true,
+          status: "AUTO_SUBMITTED_TIME",
+        },
+        { status: 403 }
+      );
+    }
   }
 
   const body = await req.json();
   const answers = (body?.answers ?? {}) as Record<string, string | null>;
+  const flaggedIds = (body?.flaggedIds ?? {}) as Record<string, boolean>;
 
-  const ops = Object.entries(answers).map(([questionId, val]) =>
+  const allQIds = Array.from(
+    new Set([...Object.keys(answers), ...Object.keys(flaggedIds)])
+  );
+
+  const ops = allQIds.map((questionId) =>
     prisma.attemptAnswer.upsert({
       where: {
         attemptId_questionId: {
@@ -60,11 +67,15 @@ export async function POST(
           questionId,
         },
       },
-      update: { answerValue: val ?? null },
+      update: {
+        ...(questionId in answers ? { answerValue: answers[questionId] ?? null } : {}),
+        ...(questionId in flaggedIds ? { isFlagged: Boolean(flaggedIds[questionId]) } : {}),
+      },
       create: {
         attemptId: attempt.id,
         questionId,
-        answerValue: val ?? null,
+        answerValue: answers[questionId] ?? null,
+        isFlagged: Boolean(flaggedIds[questionId]),
         isCorrect: false,
       },
     })

@@ -22,10 +22,10 @@ export async function POST(
     return NextResponse.json({ error: "Không tìm thấy bài làm" }, { status: 404 });
   }
 
-  if (attempt.status !== "IN_PROGRESS") {
+  if (attempt.status !== "IN_PROGRESS" || attempt.mode === "PRACTICE") {
     return NextResponse.json({
       tabSwitchCount: attempt.tabSwitchCount,
-      autoSubmitted: true,
+      autoSubmitted: attempt.status !== "IN_PROGRESS",
       status: attempt.status,
     });
   }

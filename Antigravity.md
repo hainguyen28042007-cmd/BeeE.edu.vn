@@ -164,14 +164,14 @@ edu-assign/
 **Nghiệm thu**: học sinh SAT không lấy được bất kỳ tài liệu/file/đề IELTS nào dù có link trực tiếp.
 
 ### Phase 8: Nâng cấp phòng thi
-- [ ] Chế độ **Thi thử** (`EXAM`): giữ toàn bộ quy tắc ở Mục 3.
-- [ ] Chế độ **Luyện tập** (`PRACTICE`): không giới hạn giờ, không đếm chuyển tab, làm từng nhóm, bấm "Kiểm tra" mới trả đáp án của câu đó. Điểm tách riêng khỏi điểm thi. Không dùng cho đề `AFTER_CLOSE` chưa đóng.
-- [ ] Màn hình chia đôi (passage | câu hỏi); mobile chuyển thành 2 tab.
-- [ ] Bảng điều hướng câu hỏi, đánh dấu xem lại, xác nhận trước khi nộp.
-- [ ] Highlight & ghi chú trên passage.
-- [ ] Audio: giới hạn số lần nghe trong chế độ Thi.
-- [ ] Thêm các dạng câu hỏi mới (form tạo, import, chấm điểm, test).
-- [ ] Trạng thái lưu rõ ràng (đang lưu / đã lưu / mất mạng) và tự gửi lại khi có mạng.
+- [x] Chế độ **Thi thử** (`EXAM`): giữ toàn bộ quy tắc ở Mục 3.
+- [x] Chế độ **Luyện tập** (`PRACTICE`): không giới hạn giờ, không đếm chuyển tab, làm từng nhóm, bấm "Kiểm tra" mới trả đáp án của câu đó. Điểm tách riêng khỏi điểm thi. Không dùng cho đề `AFTER_CLOSE` chưa đóng.
+- [x] Màn hình chia đôi (passage | câu hỏi); mobile chuyển thành 2 tab.
+- [x] Bảng điều hướng câu hỏi, đánh dấu xem lại, xác nhận trước khi nộp.
+- [x] Highlight & ghi chú trên passage.
+- [x] Audio: giới hạn số lần nghe trong chế độ Thi.
+- [x] Thêm các dạng câu hỏi mới (form tạo, import, chấm điểm, test).
+- [x] Trạng thái lưu rõ ràng (đang lưu / đã lưu / mất mạng) và tự gửi lại khi có mạng.
 
 **Nghiệm thu**: làm trọn một đề Reading và Listening trên cả điện thoại và máy tính; F5 không mất đáp án, highlight hay số lần nghe.
 

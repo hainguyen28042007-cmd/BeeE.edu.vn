@@ -28,27 +28,31 @@ export async function POST(
 
   const body = await req.json().catch(() => ({}));
   const answers = (body?.answers ?? {}) as Record<string, string | null>;
+  const flaggedIds = (body?.flaggedIds ?? {}) as Record<string, boolean>;
   const requestedReason = body?.reason as string | undefined;
 
   let status: AttemptSubmitStatus = "SUBMITTED";
-  const deadlineMs = getEffectiveDeadlineMs(
-    attempt.startedAt,
-    attempt.test.durationMinutes,
-    attempt.test.closeAt
-  );
+  let isPastDeadline = false;
 
-  const isPastDeadline = Date.now() > deadlineMs + 5000;
-  if (requestedReason === "TIME" || isPastDeadline) {
-    status = "AUTO_SUBMITTED_TIME";
-  } else if (requestedReason === "TAB") {
-    status = "AUTO_SUBMITTED_TAB";
+  if (attempt.mode === "EXAM") {
+    const deadlineMs = getEffectiveDeadlineMs(
+      attempt.startedAt,
+      attempt.test.durationMinutes,
+      attempt.test.closeAt
+    );
+    isPastDeadline = Date.now() > deadlineMs + 5000;
+    if (requestedReason === "TIME" || isPastDeadline) {
+      status = "AUTO_SUBMITTED_TIME";
+    } else if (requestedReason === "TAB") {
+      status = "AUTO_SUBMITTED_TAB";
+    }
   }
 
-  // Reject late answers if past deadline: finalize using only previously saved answers
   const finalized = await finalizeAndGradeAttempt(
     attempt.id,
     status,
-    isPastDeadline ? undefined : answers
+    isPastDeadline ? undefined : answers,
+    flaggedIds
   );
   return NextResponse.json({ attempt: finalized });
 }

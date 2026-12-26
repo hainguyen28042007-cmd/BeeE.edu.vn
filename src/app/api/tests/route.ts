@@ -33,6 +33,8 @@ export async function POST(req: Request) {
         courseId: parsed.data.courseId,
         title: parsed.data.title.trim(),
         description: parsed.data.description.trim(),
+        mode: parsed.data.mode,
+        isPublished: parsed.data.isPublished,
         durationMinutes: parsed.data.durationMinutes,
         openAt,
         closeAt,

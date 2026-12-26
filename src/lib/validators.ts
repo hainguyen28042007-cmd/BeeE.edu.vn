@@ -49,6 +49,8 @@ export const testSchema = z.object({
   courseId: z.string().min(1),
   title: z.string().min(2, "Tên bài kiểm tra tối thiểu 2 ký tự"),
   description: z.string().default(""),
+  mode: z.enum(["EXAM", "PRACTICE"]).default("EXAM"),
+  isPublished: z.boolean().default(true),
   durationMinutes: z.number().int().min(1).max(300),
   openAt: z.string().min(1),
   closeAt: z.string().nullable().optional(),
@@ -63,18 +65,31 @@ export const questionGroupSchema = z.object({
   title: z.string().default(""),
   passageText: z.string().default(""),
   audioUrl: z.string().nullable().optional(),
+  transcript: z.string().default(""),
+  audioPlayLimit: z.number().int().min(1).max(20).nullable().optional(),
   order: z.number().int().default(0),
 });
+
+export const questionTypeEnum = z.enum([
+  "MULTIPLE_CHOICE",
+  "MULTI_SELECT",
+  "TRUE_FALSE_NOT_GIVEN",
+  "YES_NO_NOT_GIVEN",
+  "MATCHING",
+  "FILL_BLANK",
+]);
 
 export const questionSchema = z.object({
   groupId: z.string().nullable().optional(),
   order: z.number().int().default(0),
-  type: z.enum(["MULTIPLE_CHOICE", "FILL_BLANK"]).default("MULTIPLE_CHOICE"),
+  type: questionTypeEnum.default("MULTIPLE_CHOICE"),
   prompt: z.string().min(1, "Nội dung câu hỏi không được trống"),
   options: z.array(z.string()).nullable().optional(),
   correctAnswer: z.string().min(1, "Vui lòng nhập đáp án đúng"),
   points: z.number().positive().default(1),
   explanation: z.string().default(""),
+  evidence: z.string().nullable().optional(),
+  skillTag: z.string().nullable().optional(),
 });
 
 export const bulkImportQuestionsSchema = z.object({

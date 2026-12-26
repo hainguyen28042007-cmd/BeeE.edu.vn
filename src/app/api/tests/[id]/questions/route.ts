@@ -35,13 +35,12 @@ export async function POST(
           order: q.order || existingCount + idx + 1,
           type: q.type,
           prompt: q.prompt.trim(),
-          optionsJson:
-            q.type === "MULTIPLE_CHOICE" && q.options
-              ? JSON.stringify(q.options)
-              : null,
+          optionsJson: q.options ? JSON.stringify(q.options) : null,
           correctAnswer: q.correctAnswer.trim(),
           points: q.points,
           explanation: q.explanation.trim(),
+          evidence: q.evidence?.trim() || null,
+          skillTag: q.skillTag?.trim() || null,
         })),
       });
 
@@ -67,13 +66,14 @@ export async function POST(
         order: parsed.data.order || existingCount + 1,
         type: parsed.data.type,
         prompt: parsed.data.prompt.trim(),
-        optionsJson:
-          parsed.data.type === "MULTIPLE_CHOICE" && parsed.data.options
-            ? JSON.stringify(parsed.data.options)
-            : null,
+        optionsJson: parsed.data.options
+          ? JSON.stringify(parsed.data.options)
+          : null,
         correctAnswer: parsed.data.correctAnswer.trim(),
         points: parsed.data.points,
         explanation: parsed.data.explanation.trim(),
+        evidence: parsed.data.evidence?.trim() || null,
+        skillTag: parsed.data.skillTag?.trim() || null,
       },
     });
 

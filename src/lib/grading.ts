@@ -30,7 +30,32 @@ export function isAnswerCorrect(
     return trimmed === correctAnswer.trim();
   }
 
-  // FILL_BLANK: accept any variant separated by "|", case-insensitive
+  if (type === "MULTI_SELECT") {
+    const expected = Array.from(
+      new Set(
+        correctAnswer
+          .split("|")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      )
+    ).sort();
+    const actual = Array.from(
+      new Set(
+        trimmed
+          .split("|")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      )
+    ).sort();
+    if (expected.length === 0 || expected.length !== actual.length) return false;
+    return expected.every((val, i) => val === actual[i]);
+  }
+
+  if (type === "TRUE_FALSE_NOT_GIVEN" || type === "YES_NO_NOT_GIVEN") {
+    return trimmed.toLowerCase() === correctAnswer.trim().toLowerCase();
+  }
+
+  // FILL_BLANK / MATCHING: accept any variant separated by "|", case-insensitive
   const accepted = correctAnswer
     .split("|")
     .map((ans) => ans.trim().toLowerCase())
@@ -45,7 +70,8 @@ export function isAnswerCorrect(
 export async function finalizeAndGradeAttempt(
   attemptId: string,
   status: AttemptSubmitStatus,
-  submittedAnswers?: Record<string, string | null>
+  submittedAnswers?: Record<string, string | null>,
+  flaggedIds?: Record<string, boolean>
 ) {
   const attempt = await prisma.testAttempt.findUnique({
     where: { id: attemptId },
@@ -67,9 +93,12 @@ export async function finalizeAndGradeAttempt(
     return attempt;
   }
 
-  const existingMap = new Map<string, string | null>();
+  const existingMap = new Map<string, { answerValue: string | null; isFlagged: boolean }>();
   for (const a of attempt.answers) {
-    existingMap.set(a.questionId, a.answerValue);
+    existingMap.set(a.questionId, {
+      answerValue: a.answerValue,
+      isFlagged: a.isFlagged,
+    });
   }
 
   let totalScore = 0;
@@ -77,10 +106,16 @@ export async function finalizeAndGradeAttempt(
 
   const upsertOps = attempt.test.questions.map((q) => {
     maxScore += q.points;
+    const prev = existingMap.get(q.id);
     const rawVal =
       submittedAnswers && q.id in submittedAnswers
         ? submittedAnswers[q.id]
-        : existingMap.get(q.id) ?? null;
+        : prev?.answerValue ?? null;
+
+    const isFlagged =
+      flaggedIds && q.id in flaggedIds
+        ? Boolean(flaggedIds[q.id])
+        : prev?.isFlagged ?? false;
 
     const answerValue =
       rawVal !== null && rawVal !== undefined ? String(rawVal) : null;
@@ -99,12 +134,14 @@ export async function finalizeAndGradeAttempt(
       update: {
         answerValue,
         isCorrect: correct,
+        isFlagged,
       },
       create: {
         attemptId: attempt.id,
         questionId: q.id,
         answerValue,
         isCorrect: correct,
+        isFlagged,
       },
     });
   });
@@ -131,11 +168,12 @@ export async function finalizeAndGradeAttempt(
 }
 
 /**
- * Closes any abandoned IN_PROGRESS attempts for a student whose effective deadline has passed.
+ * Closes any abandoned EXAM IN_PROGRESS attempts for a student whose effective deadline has passed.
+ * PRACTICE mode attempts are never auto-expired.
  */
 export async function closeExpiredAttemptsForStudent(studentId: string) {
   const inProgress = await prisma.testAttempt.findMany({
-    where: { studentId, status: "IN_PROGRESS" },
+    where: { studentId, status: "IN_PROGRESS", mode: "EXAM" },
     include: {
       test: {
         select: { durationMinutes: true, closeAt: true },

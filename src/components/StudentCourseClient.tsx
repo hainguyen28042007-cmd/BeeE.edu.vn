@@ -35,6 +35,7 @@ interface Flashcard {
 
 interface Attempt {
   id: string;
+  mode?: string;
   status: string;
   score: number;
   maxScore: number;
@@ -51,6 +52,7 @@ interface Test {
   closeAt: string | null;
   maxTabSwitches: number;
   allowRetake: boolean;
+  reviewPolicy?: string;
   _count: { questions: number };
   attempts: Attempt[];
 }
@@ -204,24 +206,36 @@ export default function StudentCourseClient({ course }: Props) {
                       </p>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                       {canStart ? (
                         <Link
-                          href={`/student/tests/${t.id}/take`}
-                          className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
+                          href={`/student/tests/${t.id}/take?mode=EXAM`}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
                         >
                           <Play className="h-4 w-4" />
-                          {inProgress ? "Tiếp tục làm bài" : "Bắt đầu làm bài"}
+                          {inProgress && inProgress.mode !== "PRACTICE"
+                            ? "Tiếp tục thi thử"
+                            : "Thi thử (Tính giờ)"}
                         </Link>
                       ) : (
                         <span className="inline-block rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-500">
                           {notOpenYet
                             ? "Chưa đến giờ mở"
                             : closed
-                              ? "Đã hết hạn làm bài"
-                              : "Đã hoàn thành"}
+                              ? "Đã hết hạn thi thử"
+                              : "Đã hoàn thành thi"}
                         </span>
                       )}
+
+                      {t._count.questions > 0 &&
+                        (t.reviewPolicy !== "AFTER_CLOSE" || closed) && (
+                          <Link
+                            href={`/student/tests/${t.id}/take?mode=PRACTICE`}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
+                          >
+                            Luyện tập (Không giới hạn giờ)
+                          </Link>
+                        )}
                     </div>
                   </div>
 
@@ -240,6 +254,15 @@ export default function StudentCourseClient({ course }: Props) {
                             <div className="flex flex-wrap items-center gap-3">
                               <span className="font-semibold text-slate-700">
                                 Lần #{completedAttempts.length - idx}
+                              </span>
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                  a.mode === "PRACTICE"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : "bg-sky-100 text-sky-700"
+                                }`}
+                              >
+                                {a.mode === "PRACTICE" ? "Luyện tập" : "Thi thử"}
                               </span>
                               <span className="font-bold text-sky-700">
                                 Điểm: {a.score} / {a.maxScore}
