@@ -1,36 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fbff;
-  --surface: #ffffff;
-  --foreground: #0f172a;
-  --muted-foreground: #475569;
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
-  --primary-soft: #e0f2fe;
-  --border: #dbeafe;
-  --border-subtle: #e2e8f0;
-  --accent-amber: #d97706;
-  --accent-amber-soft: #fef3c7;
-  --success: #059669;
-  --success-soft: #d1fae5;
-  --danger: #dc2626;
+  /* Brand & Accent */
+  --color-primary: #1E3A8A;
+  --color-primary-hover: #172554;
+  --color-primary-soft: #EFF6FF;
+  --color-accent: #D97706;
+  --color-accent-danger: #DC2626;
+
+  /* Neutral & Surfaces */
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-default: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Typography Colors */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+
+  /* Semantic / Grading Colors */
+  --status-correct-bg: #ECFDF5;
+  --status-correct-text: #065F46;
+  --status-correct-border: #10B981;
+  --status-wrong-bg: #FEF2F2;
+  --status-wrong-text: #991B1B;
+  --status-wrong-border: #EF4444;
+  --status-flagged: #FEF3C7;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-soft: var(--primary-soft);
-  --color-border: var(--border);
-  --color-border-subtle: var(--border-subtle);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+  --color-brand: var(--color-primary);
+  --color-brand-hover: var(--color-primary-hover);
+  --color-brand-soft: var(--color-primary-soft);
+  --color-accent: var(--color-accent);
+  --color-accent-danger: var(--color-accent-danger);
+
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  --color-ink-primary: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-correct-bg: var(--status-correct-bg);
+  --color-correct-text: var(--status-correct-text);
+  --color-correct-border: var(--status-correct-border);
+  --color-wrong-bg: var(--status-wrong-bg);
+  --color-wrong-text: var(--status-wrong-text);
+  --color-wrong-border: var(--status-wrong-border);
+  --color-flagged: var(--status-flagged);
+
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-reading: "Source Serif 4", "Merriweather", "Inter", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
 }
 
 html {
@@ -38,14 +67,28 @@ html {
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.academic-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 

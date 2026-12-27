@@ -3,24 +3,30 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-sky-600 text-white hover:bg-sky-700",
+        default:
+          "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]",
         secondary:
-          "border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100",
+          "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]",
+        soft:
+          "border border-[var(--border-default)] bg-[var(--color-primary-soft)] text-[var(--color-primary)] hover:bg-[var(--bg-subtle)]",
         outline:
-          "border border-slate-200 bg-white text-slate-700 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-800",
-        ghost: "text-slate-600 hover:bg-sky-50 hover:text-sky-800",
-        success: "bg-emerald-600 text-white hover:bg-emerald-700",
-        destructive: "bg-red-600 text-white hover:bg-red-700",
+          "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]",
+        ghost:
+          "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]",
+        success:
+          "bg-[var(--status-correct-text)] text-white hover:opacity-95",
+        destructive:
+          "bg-[var(--color-accent-danger)] text-white hover:opacity-95",
       },
       size: {
-        default: "px-4 py-2",
-        sm: "px-3 py-1.5 text-xs",
-        lg: "px-6 py-3 text-sm",
-        icon: "h-9 w-9 p-0",
+        default: "h-10 px-5",
+        lg: "h-11 px-5",
+        sm: "h-9 px-3.5 text-sm",
+        icon: "h-10 w-10 p-0",
       },
     },
     defaultVariants: {
