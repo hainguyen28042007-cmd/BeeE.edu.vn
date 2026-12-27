@@ -77,31 +77,65 @@ export default async function HomePage() {
     <div className="min-h-screen bg-[var(--bg-page)]">
       <Navbar user={null} />
 
-      <main className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        {/* Hero: Reading-First Academic Split */}
-        <section className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-6">
-            <h1 className="max-w-[18ch] text-[34px] font-bold leading-[1.25] tracking-tight text-[var(--text-primary)] sm:text-[36px]">
-              Nền tảng giao bài và luyện thi Tiếng Anh trực tuyến
-            </h1>
-            <p className="max-w-[60ch] text-[16px] leading-[1.6] text-[var(--text-secondary)]">
-              BeeE tổ chức khóa học theo 6 chuyên mục riêng biệt. Giáo viên cấp tài khoản, phân quyền từng môn và theo dõi tiến độ; học sinh luyện đề chia đôi màn hình, định vị bằng chứng và ôn lại lỗi sai có hệ thống.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link href="/login" className={buttonVariants({ size: "lg" })}>
-                Đăng nhập
-              </Link>
-              <a
-                href="#subjects"
-                className={buttonVariants({ variant: "secondary", size: "lg" })}
-              >
-                Xem 6 chuyên mục
-              </a>
+      <main className="mx-auto max-w-[1280px] space-y-14 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        {/* 6 Subjects — Placed right at the top */}
+        <section id="subjects">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-[32px] font-bold leading-[1.25] tracking-tight text-[var(--text-primary)] sm:text-[36px]">
+                Sáu chuyên mục học tập
+              </h1>
+              <p className="mt-1 max-w-[68ch] text-[15px] text-[var(--text-secondary)]">
+                Chọn chuyên mục được phân công hoặc truy cập kho Từ vựng chung mở cho tất cả học sinh.
+              </p>
             </div>
+            <Link href="/login" className={buttonVariants({ size: "lg" })}>
+              Đăng nhập vào học
+            </Link>
           </div>
 
-          {/* Academic Exam Workspace Preview */}
-          <div className="academic-card p-6 lg:col-span-6">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {SUBJECT_PREVIEWS.map((sub) => (
+              <Link
+                key={sub.name}
+                href="/login"
+                className="academic-card flex flex-col justify-between p-6 transition-colors hover:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-[18px] font-semibold leading-[1.4] text-[var(--text-primary)]">
+                      {sub.isPublic ? (
+                        <Sparkles className="h-4 w-4 text-[var(--status-correct-text)]" />
+                      ) : (
+                        <Award className="h-4 w-4 text-[var(--color-primary)]" />
+                      )}
+                      {sub.name}
+                    </span>
+                    <Badge variant={sub.isPublic ? "success" : "default"}>
+                      {sub.isPublic ? "Mở chung" : "Phân công"}
+                    </Badge>
+                  </div>
+                  <p className="mt-2 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
+                    {sub.desc}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Academic Exam Workspace Preview */}
+        <section className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-5">
+            <h2 className="text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
+              Trải nghiệm phòng thi tập trung
+            </h2>
+            <p className="max-w-[54ch] text-[15px] leading-[1.6] text-[var(--text-secondary)]">
+              Giao diện chia đôi màn hình (Bài đọc bên trái, Câu hỏi bên phải), đồng hồ đếm ngược chuẩn và lưu nháp tự động giúp học sinh làm bài như phòng thi thật.
+            </p>
+          </div>
+
+          <div className="academic-card p-6 lg:col-span-7">
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
               <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                 IELTS Reading Practice 01
@@ -161,7 +195,7 @@ export default async function HomePage() {
         </section>
 
         {/* Core Capabilities */}
-        <section className="mt-16 grid gap-6 sm:grid-cols-3">
+        <section className="grid gap-6 sm:grid-cols-3">
           {CAPABILITIES.map((item) => {
             const Icon = item.icon;
             return (
@@ -180,41 +214,6 @@ export default async function HomePage() {
               </article>
             );
           })}
-        </section>
-
-        {/* 6 Subjects */}
-        <section id="subjects" className="mt-16 scroll-mt-24">
-          <div className="mb-6">
-            <h2 className="text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
-              Sáu chuyên mục học tập
-            </h2>
-            <p className="mt-1 max-w-[68ch] text-[15px] text-[var(--text-secondary)]">
-              Mỗi học sinh truy cập đầy đủ tài liệu và bài kiểm tra của chuyên mục được phân công, cùng kho Từ vựng chung.
-            </p>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {SUBJECT_PREVIEWS.map((sub) => (
-              <article key={sub.name} className="academic-card p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-[18px] font-semibold leading-[1.4] text-[var(--text-primary)]">
-                    {sub.isPublic ? (
-                      <Sparkles className="h-4 w-4 text-[var(--status-correct-text)]" />
-                    ) : (
-                      <Award className="h-4 w-4 text-[var(--color-primary)]" />
-                    )}
-                    {sub.name}
-                  </span>
-                  <Badge variant={sub.isPublic ? "success" : "default"}>
-                    {sub.isPublic ? "Mở chung" : "Phân công"}
-                  </Badge>
-                </div>
-                <p className="mt-2 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
-                  {sub.desc}
-                </p>
-              </article>
-            ))}
-          </div>
         </section>
       </main>
     </div>

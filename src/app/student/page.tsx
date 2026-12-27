@@ -76,15 +76,15 @@ export default async function StudentDashboardPage() {
     <div className="min-h-screen bg-[var(--bg-page)]">
       <Navbar user={user} />
       <main className="mx-auto max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Summary Card */}
-        <section className="academic-card p-6 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+        {/* 6 Subjects — Placed right at the top */}
+        <section>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-[32px] font-bold leading-[1.25] text-[var(--text-primary)]">
-                Xin chào, {user.name}
+              <h1 className="text-[28px] font-bold leading-[1.25] text-[var(--text-primary)]">
+                Chuyên mục học tập
               </h1>
-              <p className="mt-1 max-w-[68ch] text-[15px] text-[var(--text-secondary)]">
-                Truy cập các chuyên mục được phân công và kho Từ vựng chung.
+              <p className="mt-1 text-[15px] text-[var(--text-secondary)]">
+                Xin chào, {user.name}. Chọn chuyên mục được phân công hoặc Từ vựng chung.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -103,57 +103,7 @@ export default async function StudentDashboardPage() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
-                <Award className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                  Chuyên mục mở khóa
-                </p>
-                <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
-                  {unlockedCount} / {subjects.length}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                <BookOpenCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                  Bài kiểm tra đã nộp
-                </p>
-                <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
-                  {completedAttempts.length}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]">
-                <TrendingUp className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                  Tỉ lệ chính xác TB
-                </p>
-                <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
-                  {completedAttempts.length > 0 ? `${avgPercent}%` : "—"}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 6 Subjects Grid */}
-        <section>
-          <h2 className="mb-6 text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
-            6 Chuyên mục học tập
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {subjects.map((sub) => {
               const isAssigned = assignedIds.has(sub.id);
               const hasAccess = sub.isPublic || isAssigned;
@@ -213,6 +163,51 @@ export default async function StudentDashboardPage() {
                 </Link>
               );
             })}
+          </div>
+        </section>
+
+        {/* Progress Stats (Below Subjects) */}
+        <section className="grid gap-4 sm:grid-cols-3">
+          <div className="academic-card flex items-center gap-3.5 p-5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
+              <Award className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+                Chuyên mục mở khóa
+              </p>
+              <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+                {unlockedCount} / {subjects.length}
+              </p>
+            </div>
+          </div>
+
+          <div className="academic-card flex items-center gap-3.5 p-5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+              <BookOpenCheck className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+                Bài kiểm tra đã nộp
+              </p>
+              <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+                {completedAttempts.length}
+              </p>
+            </div>
+          </div>
+
+          <div className="academic-card flex items-center gap-3.5 p-5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]">
+              <TrendingUp className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+                Tỉ lệ chính xác TB
+              </p>
+              <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+                {completedAttempts.length > 0 ? `${avgPercent}%` : "—"}
+              </p>
+            </div>
           </div>
         </section>
 
