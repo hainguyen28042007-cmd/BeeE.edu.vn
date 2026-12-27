@@ -20,7 +20,17 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/student", request.url));
     }
 
-    if (pathname.startsWith("/student") && session.role !== "STUDENT") {
+    // Allow TEACHER to preview student exam workspace & attempt review pages
+    const isTeacherPreviewRoute =
+      session.role === "TEACHER" &&
+      ( /^\/student\/tests\/[^/]+\/take/.test(pathname) ||
+        /^\/student\/attempts\/[^/]+/.test(pathname) );
+
+    if (
+      pathname.startsWith("/student") &&
+      session.role !== "STUDENT" &&
+      !isTeacherPreviewRoute
+    ) {
       return NextResponse.redirect(new URL("/teacher", request.url));
     }
   }

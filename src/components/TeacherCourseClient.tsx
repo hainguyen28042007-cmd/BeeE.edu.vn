@@ -700,6 +700,15 @@ export default function TeacherCourseClient({ course }: Props) {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/student/tests/${t.id}/take?mode=PRACTICE`}
+                        target="_blank"
+                        title="Xem thử giao diện phòng thi giống học sinh"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-2.5 py-2 text-xs font-semibold text-[var(--color-primary)] hover:opacity-90"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Xem thử
+                      </Link>
                       <button
                         onClick={() => openScheduleModal(t)}
                         title="Đổi giữa Mở thoải mái và Đặt hạn giờ"

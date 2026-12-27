@@ -372,6 +372,15 @@ export default function TeacherTestClient({ test }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/student/tests/${test.id}/take?mode=PRACTICE`}
+            target="_blank"
+            title="Mở giao diện phòng thi giống học sinh (chế độ xem thử)"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] hover:opacity-90"
+          >
+            <Eye className="h-4 w-4" />
+            Xem thử như học sinh
+          </Link>
           <button
             onClick={openScheduleModal}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"

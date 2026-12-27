@@ -72,8 +72,9 @@ export async function POST(
   const now = new Date();
   await closeExpiredAttemptsForStudent(user.id);
 
-  // Never allow PRACTICE mode before closeAt on AFTER_CLOSE tests
+  // Never allow students into PRACTICE mode before closeAt on AFTER_CLOSE tests
   if (
+    user.role === "STUDENT" &&
     requestedMode === "PRACTICE" &&
     test.reviewPolicy === "AFTER_CLOSE" &&
     test.closeAt &&
@@ -113,7 +114,7 @@ export async function POST(
       });
     }
   } else if (!attempt) {
-    if (requestedMode === "EXAM") {
+    if (requestedMode === "EXAM" && user.role === "STUDENT") {
       if (now < test.openAt) {
         return NextResponse.json(
           { error: "Chưa đến thời gian mở bài kiểm tra." },
