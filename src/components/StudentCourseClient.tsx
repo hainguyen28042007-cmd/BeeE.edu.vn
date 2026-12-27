@@ -156,23 +156,6 @@ export default function StudentCourseClient({ course }: Props) {
             Ôn Flashcard ({course.flashcards.length})
           </button>
         )}
-
-        {course.dictationItems.length > 0 && (
-          <button
-            role="tab"
-            aria-selected={tab === "dictation"}
-            onClick={() => setTab("dictation")}
-            className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] tabular-nums",
-              tab === "dictation"
-                ? "bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-primary)]"
-                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] hover:bg-[var(--bg-subtle)]"
-            )}
-          >
-            <Headphones className="h-4 w-4" />
-            Chép chính tả ({course.dictationItems.length})
-          </button>
-        )}
       </div>
 
       {/* Test List Area — Strictly follows STYLE.md */}
@@ -400,8 +383,6 @@ export default function StudentCourseClient({ course }: Props) {
       {/* Flashcards Tab (Leitner 5-box SRS + 3 modes) */}
       {tab === "flashcards" && <FlashcardPractice cards={course.flashcards} />}
 
-      {/* Dictation Tab */}
-      {tab === "dictation" && <DictationPractice items={course.dictationItems} />}
     </div>
   );
 }

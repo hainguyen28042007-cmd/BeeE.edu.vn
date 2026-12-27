@@ -410,16 +410,6 @@ export default function TeacherCourseClient({ course }: Props) {
           <Sparkles className="h-4 w-4" />
           Flashcard ({flashcards.length})
         </button>
-        <button
-          onClick={() => setTab("dictation")}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            tab === "dictation"
-              ? "bg-[var(--color-primary)] text-white"
-              : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-          }`}
-        >
-          Chép chính tả ({dictations.length})
-        </button>
       </div>
 
       {tab === "tests" && (
