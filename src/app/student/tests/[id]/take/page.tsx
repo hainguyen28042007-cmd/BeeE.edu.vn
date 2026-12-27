@@ -528,15 +528,15 @@ function TakeTestInner() {
             );
           }
 
-          // "A Chapter 1 Text..." format (Test 02 Passage 1)
-          const chapterMatch = block.match(/^([A-Z])\s+(Chapter\s+\d+)\s+([\s\S]+)$/);
+          // "A Chapter 1 Text..." format -> display cleanly as "A. Text..." (or keep Chapter subtle)
+          const chapterMatch = block.match(/^([A-Z])\s+Chapter\s+\d+\s+([\s\S]+)$/);
           if (chapterMatch) {
             return (
               <p key={i} className="leading-[1.8]">
-                <span className="mr-2 font-bold text-[var(--color-accent)]">
-                  {chapterMatch[1]}. {chapterMatch[2]} —
+                <span className="mr-1.5 font-bold text-[var(--color-accent)]">
+                  {chapterMatch[1]}.
                 </span>
-                {renderHighlightedText(chapterMatch[3].trim(), groupId)}
+                {renderHighlightedText(chapterMatch[2].trim(), groupId)}
               </p>
             );
           }
@@ -794,18 +794,24 @@ function TakeTestInner() {
                 <div className="flex flex-wrap gap-1.5">
                   {q.options.map((opt) => {
                     const active = opt.value.toLowerCase() === currentKey;
+                    const isRoman = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/i.test(
+                      opt.value.trim()
+                    );
+                    const displayKey = isRoman
+                      ? opt.value.toLowerCase()
+                      : opt.value.toUpperCase();
                     return (
                       <button
                         key={opt.value}
                         type="button"
                         onClick={() => updateAnswer(q.id, active ? "" : opt.value)}
-                        className={`rounded-lg border px-3.5 py-1.5 text-xs font-bold lowercase transition ${
+                        className={`rounded-lg border px-3.5 py-1.5 text-xs font-bold transition ${
                           active
                             ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                             : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
                         }`}
                       >
-                        {opt.value}
+                        {displayKey}
                       </button>
                     );
                   })}
