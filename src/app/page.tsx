@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -75,10 +76,10 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)]">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-page)]">
       <Navbar user={null} />
 
-      <main className="mx-auto max-w-[1280px] space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* Centered Academic Hero (echoing ieltsonlinetests.com/vi balance, adhering to STYLE.md) */}
         <section className="academic-card px-6 py-12 text-center sm:px-12 sm:py-16">
           <h1 className="mx-auto max-w-[26ch] text-[32px] font-bold leading-[1.25] tracking-tight text-[var(--text-primary)] sm:text-[36px]">
@@ -229,6 +230,8 @@ export default async function HomePage() {
           })}
         </section>
       </main>
+
+      <Footer />
     </div>
   );
 }

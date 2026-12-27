@@ -259,6 +259,34 @@ export default function TeacherDashboardClient({
         </div>
       )}
 
+      {/* Teacher KPI Overview Strip */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="academic-card p-4">
+          <p className="text-[12px] text-[var(--text-secondary)]">Chuyên mục</p>
+          <p className="mt-0.5 font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+            {subjects.length}
+          </p>
+        </div>
+        <div className="academic-card p-4">
+          <p className="text-[12px] text-[var(--text-secondary)]">Khóa học</p>
+          <p className="mt-0.5 font-mono text-[20px] font-bold text-[var(--color-primary)] tabular-nums">
+            {courses.length}
+          </p>
+        </div>
+        <div className="academic-card p-4">
+          <p className="text-[12px] text-[var(--text-secondary)]">Học sinh</p>
+          <p className="mt-0.5 font-mono text-[20px] font-bold text-[var(--status-correct-text)] tabular-nums">
+            {students.length}
+          </p>
+        </div>
+        <div className="academic-card p-4">
+          <p className="text-[12px] text-[var(--text-secondary)]">Đề kiểm tra</p>
+          <p className="mt-0.5 font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+            {allTests.length}
+          </p>
+        </div>
+      </div>
+
       {activeTab === "classes" ? (
         <TeacherClassesPanel
           students={students.map((s) => ({

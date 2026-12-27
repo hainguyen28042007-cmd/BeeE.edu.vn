@@ -9,6 +9,7 @@ import {
   computeStudyStreak,
 } from "@/lib/progress";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -108,7 +109,7 @@ export default async function StudentDashboardPage() {
       ],
     },
     orderBy: { dueAt: "asc" },
-    take: 8,
+    take: 6,
     include: {
       test: {
         select: {
@@ -160,221 +161,217 @@ export default async function StudentDashboardPage() {
   const chartAttempts = [...completedAttempts].slice(0, 6).reverse();
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)]">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-page)]">
       <Navbar user={user} />
-      <main className="mx-auto max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        {/* 6 Subjects — Placed right at the top */}
-        <section>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-[28px] font-bold leading-[1.25] text-[var(--text-primary)]">
-                Chuyên mục học tập
-              </h1>
-              <p className="mt-1 text-[15px] text-[var(--text-secondary)]">
-                Xin chào, {user.name}. Chọn chuyên mục được phân công hoặc Từ vựng chung.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/student/mistakes"
-                className={buttonVariants({ variant: "secondary", size: "sm" })}
-              >
-                Sổ lỗi sai
-              </Link>
-              <Link
-                href="/student/vocabulary"
-                className={buttonVariants({ variant: "soft", size: "sm" })}
-              >
-                Sổ từ vựng đã lưu
-              </Link>
-            </div>
+
+      <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+        {/* Compact Header + Action Links */}
+        <section className="flex flex-col justify-between gap-4 border-b border-[var(--border-default)] pb-6 sm:flex-row sm:items-end">
+          <div>
+            <h1 className="text-[28px] font-bold leading-[1.25] tracking-tight text-[var(--text-primary)]">
+              Xin chào, {user.name}
+            </h1>
+            <p className="mt-1 text-[15px] text-[var(--text-secondary)]">
+              Chọn chuyên mục học tập hoặc tiếp tục bài đang làm dở.
+            </p>
           </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {subjects.map((sub) => {
-              const isAssigned = assignedIds.has(sub.id);
-              const hasAccess = sub.isPublic || isAssigned;
-
-              return (
-                <Link
-                  key={sub.id}
-                  href={`/student/subjects/${sub.slug}`}
-                  className={`flex flex-col justify-between rounded-xl border p-6 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
-                    hasAccess
-                      ? "academic-card hover:border-[var(--color-primary)]"
-                      : "border-[var(--border-default)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[18px] font-semibold leading-[1.4] text-[var(--text-primary)]">
-                        {sub.name}
-                      </span>
-                      {sub.isPublic ? (
-                        <Badge variant="success">
-                          <Globe className="h-3 w-3" />
-                          Mở chung
-                        </Badge>
-                      ) : isAssigned ? (
-                        <Badge variant="default">
-                          <CheckCircle2 className="h-3 w-3" />
-                          Đã phân công
-                        </Badge>
-                      ) : (
-                        <Badge variant="neutral">
-                          <Lock className="h-3 w-3" />
-                          Chưa phân công
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-2 line-clamp-2 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
-                      {sub.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-[var(--border-default)] pt-4 text-[13px] font-semibold tabular-nums">
-                    <span className="text-[var(--text-secondary)]">
-                      {sub._count.courses} khóa học
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 ${
-                        hasAccess
-                          ? "text-[var(--color-primary)]"
-                          : "text-[var(--text-secondary)]"
-                      }`}
-                    >
-                      {hasAccess ? "Vào học" : "Xem tổng quan"}
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/student/mistakes"
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+            >
+              Sổ lỗi sai
+            </Link>
+            <Link
+              href="/student/vocabulary"
+              className={buttonVariants({ variant: "soft", size: "sm" })}
+            >
+              Sổ từ vựng đã lưu
+            </Link>
           </div>
         </section>
 
-        {/* Progress Stats + Streak */}
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="academic-card flex items-center gap-3.5 p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
-              <Award className="h-5 w-5" />
+        {/* Compact 4-Stat Strip */}
+        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="academic-card flex items-center gap-3 p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
+              <Award className="h-4 w-4" />
             </span>
-            <div>
-              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                Chuyên mục mở khóa
+            <div className="min-w-0">
+              <p className="truncate text-[12px] text-[var(--text-secondary)]">
+                Chuyên mục mở
               </p>
-              <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
-                {unlockedCount} / {subjects.length}
+              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
+                {unlockedCount}/{subjects.length}
               </p>
             </div>
           </div>
 
-          <div className="academic-card flex items-center gap-3.5 p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-              <BookOpenCheck className="h-5 w-5" />
+          <div className="academic-card flex items-center gap-3 p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+              <BookOpenCheck className="h-4 w-4" />
             </span>
-            <div>
-              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <div className="min-w-0">
+              <p className="truncate text-[12px] text-[var(--text-secondary)]">
                 Bài đã nộp
               </p>
-              <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
                 {completedAttempts.length}
               </p>
             </div>
           </div>
 
-          <div className="academic-card flex items-center gap-3.5 p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]">
-              <TrendingUp className="h-5 w-5" />
+          <div className="academic-card flex items-center gap-3 p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]">
+              <TrendingUp className="h-4 w-4" />
             </span>
-            <div>
-              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                Tỉ lệ chính xác TB
+            <div className="min-w-0">
+              <p className="truncate text-[12px] text-[var(--text-secondary)]">
+                Độ chính xác TB
               </p>
-              <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
                 {completedAttempts.length > 0 ? `${avgPercent}%` : "—"}
               </p>
             </div>
           </div>
 
-          <div className="academic-card flex items-center gap-3.5 p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--status-flagged)] text-[var(--color-accent)]">
-              <Flame className="h-5 w-5" />
+          <div className="academic-card flex items-center gap-3 p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--status-flagged)] text-[var(--color-accent)]">
+              <Flame className="h-4 w-4" />
             </span>
-            <div>
-              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <div className="min-w-0">
+              <p className="truncate text-[12px] text-[var(--text-secondary)]">
                 Chuỗi ngày học
               </p>
-              <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
+              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
                 {streakDays} ngày
               </p>
             </div>
           </div>
         </section>
 
-        {/* Today's Tasks & Progress Chart */}
-        <section className="grid gap-6 lg:grid-cols-12">
-          {/* Today's Tasks / Assignments */}
-          <div className="academic-card p-6 lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-[18px] font-semibold text-[var(--text-primary)]">
-                <CalendarClock className="h-5 w-5 text-[var(--color-primary)]" />
-                Việc cần làm hôm nay
+        {/* Main 8/4 Above-the-fold Split Layout */}
+        <section className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          {/* Left: 6 Subjects Grid */}
+          <div className="space-y-4 lg:col-span-8">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+                Chuyên mục học tập
               </h2>
-              <div className="flex gap-2">
-                {dueFlashcardsCount > 0 && (
-                  <Badge variant="warning">
-                    {dueFlashcardsCount} từ cần ôn
-                  </Badge>
-                )}
-                {inProgressAttempts.length > 0 && (
-                  <Badge variant="default">
-                    {inProgressAttempts.length} bài đang làm
-                  </Badge>
-                )}
-              </div>
+              <span className="text-[12px] font-medium text-[var(--text-muted)] tabular-nums">
+                {subjects.length} chuyên mục
+              </span>
             </div>
 
-            {myAssignments.length === 0 && inProgressAttempts.length === 0 ? (
-              <p className="py-6 text-center text-[14px] text-[var(--text-secondary)]">
-                Chưa có bài được giao nào sắp đến hạn.
-              </p>
-            ) : (
-              <div className="divide-y divide-[var(--border-default)]">
-                {inProgressAttempts.map((ip) => (
-                  <div
-                    key={ip.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-[14px]"
+            <div className="grid gap-4 sm:grid-cols-2">
+              {subjects.map((sub) => {
+                const isAssigned = assignedIds.has(sub.id);
+                const hasAccess = sub.isPublic || isAssigned;
+
+                return (
+                  <Link
+                    key={sub.id}
+                    href={`/student/subjects/${sub.slug}`}
+                    className={`flex flex-col justify-between rounded-xl border p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                      hasAccess
+                        ? "academic-card hover:border-[var(--color-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]"
+                    }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <Badge variant="warning">Đang làm dở</Badge>
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        {ip.test.title}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[17px] font-semibold leading-[1.35] text-[var(--text-primary)]">
+                          {sub.name}
+                        </span>
+                        {sub.isPublic ? (
+                          <Badge variant="success">
+                            <Globe className="h-3 w-3" />
+                            Mở chung
+                          </Badge>
+                        ) : isAssigned ? (
+                          <Badge variant="default">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Đã gán
+                          </Badge>
+                        ) : (
+                          <Badge variant="neutral">
+                            <Lock className="h-3 w-3" />
+                            Khóa
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-[14px] leading-[1.55] text-[var(--text-secondary)]">
+                        {sub.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[var(--border-default)] pt-3 text-[13px] font-semibold tabular-nums">
+                      <span className="text-[var(--text-secondary)]">
+                        {sub._count.courses} khóa học
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 ${
+                          hasAccess
+                            ? "text-[var(--color-primary)]"
+                            : "text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {hasAccess ? "Vào học" : "Giới thiệu"}
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                    <Link
-                      href={`/student/tests/${ip.test.id}/take?mode=${ip.mode}`}
-                      className={buttonVariants({ variant: "default", size: "sm" })}
-                    >
-                      Làm tiếp
-                    </Link>
-                  </div>
-                ))}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
 
-                {myAssignments.map((asg) => {
-                  const submittedAt = asg.test.attempts[0]?.submittedAt ?? null;
-                  const status = computeAssignmentStatus(
-                    asg.dueAt,
-                    submittedAt,
-                    now
-                  );
-                  return (
-                    <div
-                      key={asg.id}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3 text-[14px]"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
+          {/* Right Sidebar: Today's Tasks + Mini Progress Chart */}
+          <aside className="space-y-5 lg:col-span-4">
+            <div className="academic-card p-5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-[16px] font-semibold text-[var(--text-primary)]">
+                  <CalendarClock className="h-4 w-4 text-[var(--color-primary)]" />
+                  Việc cần làm
+                </h2>
+                {dueFlashcardsCount > 0 && (
+                  <Badge variant="warning">{dueFlashcardsCount} từ ôn</Badge>
+                )}
+              </div>
+
+              {myAssignments.length === 0 && inProgressAttempts.length === 0 ? (
+                <p className="py-4 text-[13px] text-[var(--text-secondary)]">
+                  Hiện chưa có bài được giao nào sắp đến hạn.
+                </p>
+              ) : (
+                <div className="divide-y divide-[var(--border-default)]">
+                  {inProgressAttempts.map((ip) => (
+                    <div key={ip.id} className="space-y-2 py-3 text-[13px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge variant="warning">Đang làm dở</Badge>
+                        <Link
+                          href={`/student/tests/${ip.test.id}/take?mode=${ip.mode}`}
+                          className="font-semibold text-[var(--color-primary)] hover:underline"
+                        >
+                          Làm tiếp
+                        </Link>
+                      </div>
+                      <p className="font-medium text-[var(--text-primary)]">
+                        {ip.test.title}
+                      </p>
+                    </div>
+                  ))}
+
+                  {myAssignments.map((asg) => {
+                    const submittedAt = asg.test.attempts[0]?.submittedAt ?? null;
+                    const status = computeAssignmentStatus(
+                      asg.dueAt,
+                      submittedAt,
+                      now
+                    );
+                    return (
+                      <div key={asg.id} className="space-y-1.5 py-3 text-[13px]">
+                        <div className="flex items-center justify-between gap-2">
                           <Badge
                             variant={
                               status === "SUBMITTED"
@@ -392,117 +389,127 @@ export default async function StudentDashboardPage() {
                                   ? "Quá hạn"
                                   : "Chưa làm"}
                           </Badge>
-                          <span className="font-semibold text-[var(--text-primary)]">
-                            {asg.test.title}
-                          </span>
+                          <Link
+                            href={`/student/courses/${asg.test.courseId}`}
+                            className="font-semibold text-[var(--color-primary)] hover:underline"
+                          >
+                            Mở đề
+                          </Link>
                         </div>
-                        <p className="mt-0.5 text-[12px] text-[var(--text-secondary)] tabular-nums">
-                          {asg.test.course.subject.name} — Hạn nộp:{" "}
-                          {new Date(asg.dueAt).toLocaleString("vi-VN")}
+                        <p className="font-medium text-[var(--text-primary)]">
+                          {asg.test.title}
+                        </p>
+                        <p className="text-[12px] text-[var(--text-muted)] tabular-nums">
+                          Hạn: {new Date(asg.dueAt).toLocaleString("vi-VN")}
                         </p>
                       </div>
-                      <Link
-                        href={`/student/courses/${asg.test.courseId}`}
-                        className={buttonVariants({
-                          variant: "secondary",
-                          size: "sm",
-                        })}
-                      >
-                        Mở đề
-                      </Link>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
-          {/* Pure CSS Progress Bar Chart */}
-          <div className="academic-card p-6 lg:col-span-5">
-            <h2 className="mb-4 text-[18px] font-semibold text-[var(--text-primary)]">
-              Biểu đồ tiến bộ (% đúng)
-            </h2>
-            {chartAttempts.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-[var(--text-secondary)]">
-                Hãy hoàn thành bài kiểm tra đầu tiên để xem biểu đồ.
-              </p>
-            ) : (
-              <div className="flex h-48 items-end justify-between gap-3 border-b border-[var(--border-default)] pb-2 pt-4">
-                {chartAttempts.map((a, idx) => {
-                  const pct =
-                    a.maxScore > 0
-                      ? Math.round((a.score / a.maxScore) * 100)
-                      : 0;
-                  return (
-                    <div
-                      key={a.id}
-                      className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
-                    >
-                      <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
-                        {pct}%
-                      </span>
+            <div className="academic-card p-5">
+              <h2 className="mb-3 text-[16px] font-semibold text-[var(--text-primary)]">
+                Biểu đồ tiến bộ
+              </h2>
+              {chartAttempts.length === 0 ? (
+                <p className="py-6 text-center text-[13px] text-[var(--text-secondary)]">
+                  Hoàn thành bài kiểm tra để xem biểu đồ.
+                </p>
+              ) : (
+                <div className="flex h-36 items-end justify-between gap-2 border-b border-[var(--border-default)] pb-2 pt-3">
+                  {chartAttempts.map((a, idx) => {
+                    const pct =
+                      a.maxScore > 0
+                        ? Math.round((a.score / a.maxScore) * 100)
+                        : 0;
+                    return (
                       <div
-                        className="w-full max-w-[40px] rounded-t-md bg-[var(--color-primary)]"
-                        style={{ height: `${Math.max(8, pct)}%` }}
-                        title={`${a.test.title}: ${a.score}/${a.maxScore}`}
-                      />
-                      <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
-                        #{idx + 1}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                        key={a.id}
+                        className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+                      >
+                        <span className="font-mono text-[10px] font-semibold text-[var(--text-primary)] tabular-nums">
+                          {pct}%
+                        </span>
+                        <div
+                          className="w-full max-w-[32px] rounded-t-sm bg-[var(--color-primary)]"
+                          style={{ height: `${Math.max(8, pct)}%` }}
+                          title={`${a.test.title}: ${a.score}/${a.maxScore}`}
+                        />
+                        <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+                          #{idx + 1}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </aside>
         </section>
 
-        {/* Recent Attempts */}
+        {/* Recent Attempts Table */}
         {completedAttempts.length > 0 && (
-          <section className="academic-card p-6">
-            <h2 className="mb-4 text-[18px] font-semibold leading-[1.4] text-[var(--text-primary)]">
-              Lịch sử làm bài gần đây
-            </h2>
-            <div className="divide-y divide-[var(--border-default)]">
-              {completedAttempts.slice(0, 5).map((a) => (
-                <div
-                  key={a.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-[14px]"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="default">
-                        {a.test.course.subject.name}
-                      </Badge>
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        {a.test.title}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[13px] text-[var(--text-secondary)] tabular-nums">
-                      {a.test.course.title}
-                      {a.submittedAt
-                        ? ` — ${new Date(a.submittedAt).toLocaleString("vi-VN")}`
-                        : ""}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono font-semibold text-[var(--color-primary)] tabular-nums">
-                      {a.score} / {a.maxScore}
-                    </span>
-                    <Link
-                      href={`/student/attempts/${a.id}`}
-                      className={buttonVariants({ variant: "soft", size: "sm" })}
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      Xem lỗi sai
-                    </Link>
-                  </div>
-                </div>
-              ))}
+          <section className="academic-card overflow-hidden">
+            <div className="border-b border-[var(--border-default)] px-6 py-4">
+              <h2 className="text-[18px] font-semibold text-[var(--text-primary)]">
+                Lịch sử làm bài gần đây
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[14px]">
+                <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <tr>
+                    <th className="px-6 py-3">Chuyên mục & Đề thi</th>
+                    <th className="px-4 py-3">Thời gian nộp</th>
+                    <th className="px-4 py-3 text-center">Điểm</th>
+                    <th className="px-6 py-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {completedAttempts.slice(0, 6).map((a) => (
+                    <tr key={a.id} className="hover:bg-[var(--bg-subtle)]">
+                      <td className="px-6 py-3.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="default">
+                            {a.test.course.subject.name}
+                          </Badge>
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {a.test.title}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-[13px] text-[var(--text-secondary)] tabular-nums">
+                        {a.submittedAt
+                          ? new Date(a.submittedAt).toLocaleString("vi-VN")
+                          : "—"}
+                      </td>
+                      <td className="px-4 py-3.5 text-center font-mono font-semibold text-[var(--color-primary)] tabular-nums">
+                        {a.score} / {a.maxScore}
+                      </td>
+                      <td className="px-6 py-3.5 text-right">
+                        <Link
+                          href={`/student/attempts/${a.id}`}
+                          className={buttonVariants({
+                            variant: "soft",
+                            size: "sm",
+                          })}
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Xem lỗi sai
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}
       </main>
+
+      <Footer />
     </div>
   );
 }
