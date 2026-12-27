@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import ThemeToggle from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
@@ -69,6 +70,7 @@ export default function Navbar({ user }: NavbarProps) {
 
         {user ? (
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <Link
               href={homeHref}
               className={cn(
@@ -94,9 +96,12 @@ export default function Navbar({ user }: NavbarProps) {
             </Button>
           </div>
         ) : (
-          <Link href="/login" className={buttonVariants({ size: "default" })}>
-            Đăng nhập
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Link href="/login" className={buttonVariants({ size: "default" })}>
+              Đăng nhập
+            </Link>
+          </div>
         )}
       </div>
 

@@ -30,6 +30,36 @@
   --status-flagged: #FEF3C7;
 }
 
+[data-theme="dark"] {
+  /* Brand & Accent */
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-soft: #172554;
+  --color-accent: #F59E0B;
+  --color-accent-danger: #EF4444;
+
+  /* Neutral & Surfaces (Low eye-strain academic dark) */
+  --bg-page: #0B1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1E293B;
+  --border-default: #1E293B;
+  --border-strong: #334155;
+
+  /* Typography Colors */
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  /* Semantic / Grading Colors */
+  --status-correct-bg: #064E3B;
+  --status-correct-text: #A7F3D0;
+  --status-correct-border: #10B981;
+  --status-wrong-bg: #7F1D1D;
+  --status-wrong-text: #FECACA;
+  --status-wrong-border: #EF4444;
+  --status-flagged: #451A03;
+}
+
 @theme inline {
   --color-brand: var(--color-primary);
   --color-brand-hover: var(--color-primary-hover);
