@@ -127,13 +127,10 @@ export default function Navbar({ user }: NavbarProps) {
             </Link>
 
             {NAV_SUBJECTS.map((sub) => {
-              const targetHref =
-                user?.role === "TEACHER"
-                  ? "/teacher"
-                  : user?.role === "STUDENT"
-                    ? `/student/subjects/${sub.slug}`
-                    : "/login";
-              const isActive = pathname === `/student/subjects/${sub.slug}`;
+              const targetHref = `/subjects/${sub.slug}`;
+              const isActive =
+                pathname === `/subjects/${sub.slug}` ||
+                pathname === `/student/subjects/${sub.slug}`;
 
               return (
                 <Link

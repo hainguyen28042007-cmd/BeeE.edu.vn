@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 export interface CourseCardProps {
   id: string;
+  href?: string;
   skillLabel: string;
   title: string;
   materialsCount: number;
@@ -24,6 +25,7 @@ export interface CourseCardProps {
  */
 export default function CourseCard({
   id,
+  href,
   skillLabel,
   title,
   materialsCount,
@@ -114,7 +116,7 @@ export default function CourseCard({
         )}
 
         <Link
-          href={`/student/courses/${id}`}
+          href={href ?? `/student/courses/${id}`}
           className={cn(
             buttonVariants({ variant: "default", size: "default" }),
             "w-full justify-between"

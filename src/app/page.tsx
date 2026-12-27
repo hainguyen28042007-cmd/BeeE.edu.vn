@@ -17,31 +17,37 @@ import {
 
 const SUBJECT_PREVIEWS = [
   {
+    slug: "sat",
     name: "SAT",
     desc: "Reading, Writing & Language chuẩn hóa quốc tế.",
     isPublic: false,
   },
   {
+    slug: "ielts",
     name: "IELTS",
     desc: "Luyện đề Academic Reading, Listening và từ vựng học thuật.",
     isPublic: false,
   },
   {
+    slug: "tieng-anh-co-ban",
     name: "Tiếng Anh cơ bản",
     desc: "Củng cố ngữ pháp, phát âm và nền tảng cốt lõi.",
     isPublic: false,
   },
   {
+    slug: "tieng-anh-cambridge",
     name: "Tiếng Anh Cambridge",
     desc: "Lộ trình Starters, Movers, Flyers, KET, PET, FCE.",
     isPublic: false,
   },
   {
+    slug: "tieng-anh-hsg",
     name: "Tiếng Anh HSG",
     desc: "Chuyên đề nâng cao bồi dưỡng Học sinh giỏi các cấp.",
     isPublic: false,
   },
   {
+    slug: "tu-vung-chung",
     name: "Từ vựng chung",
     desc: "Flashcard và bài kiểm tra từ vựng mở cho mọi học sinh.",
     isPublic: true,
@@ -111,8 +117,8 @@ export default async function HomePage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {SUBJECT_PREVIEWS.map((sub) => (
               <Link
-                key={sub.name}
-                href="/login"
+                key={sub.slug}
+                href={`/subjects/${sub.slug}`}
                 className="academic-card flex flex-col justify-between p-6 transition-colors hover:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
               >
                 <div>
