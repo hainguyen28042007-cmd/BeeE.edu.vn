@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccessSubjectContent } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { createReadStream } from "fs";
-import { stat } from "fs/promises";
-import path from "path";
+import { getStoredObject } from "@/lib/storage";
 
 export async function GET(
   req: Request,
@@ -54,89 +52,51 @@ export async function GET(
     }
   }
 
-  const filePath = path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    stored.storageName
-  );
-
-  let fileStat;
+  let objectRes;
   try {
-    fileStat = await stat(filePath);
-  } catch {
+    objectRes = await getStoredObject({
+      storageName: stored.storageName,
+      rangeHeader: req.headers.get("range"),
+    });
+  } catch (err) {
+    console.error("File storage fetch error:", err);
     return NextResponse.json(
-      { error: "Tệp không tồn tại trên đĩa" },
+      { error: "Không thể đọc tệp từ kho lưu trữ" },
+      { status: 500 }
+    );
+  }
+
+  if (!objectRes) {
+    return NextResponse.json(
+      { error: "Tệp không tồn tại trên kho lưu trữ" },
       { status: 404 }
     );
   }
 
-  const totalSize = fileStat.size;
-  const rangeHeader = req.headers.get("range");
-  const safeFilename = encodeURIComponent(stored.originalName);
-
-  if (rangeHeader && rangeHeader.startsWith("bytes=")) {
-    const [startStr, endStr] = rangeHeader.replace("bytes=", "").split("-");
-    const start = parseInt(startStr, 10);
-    const end = endStr ? parseInt(endStr, 10) : totalSize - 1;
-
-    if (
-      Number.isNaN(start) ||
-      Number.isNaN(end) ||
-      start < 0 ||
-      end >= totalSize ||
-      start > end
-    ) {
-      return new NextResponse(null, {
-        status: 416,
-        headers: { "Content-Range": `bytes */${totalSize}` },
-      });
-    }
-
-    const chunkSize = end - start + 1;
-    const stream = createReadStream(filePath, { start, end });
-    const webStream = new ReadableStream({
-      start(controller) {
-        stream.on("data", (chunk) => controller.enqueue(chunk));
-        stream.on("end", () => controller.close());
-        stream.on("error", (err) => controller.error(err));
-      },
-      cancel() {
-        stream.destroy();
-      },
-    });
-
-    return new NextResponse(webStream, {
-      status: 206,
-      headers: {
-        "Content-Range": `bytes ${start}-${end}/${totalSize}`,
-        "Accept-Ranges": "bytes",
-        "Content-Length": String(chunkSize),
-        "Content-Type": stored.mimeType,
-        "Content-Disposition": `inline; filename*=UTF-8''${safeFilename}`,
-      },
+  if (objectRes.status === 416) {
+    return new NextResponse(null, {
+      status: 416,
+      headers: objectRes.contentRange
+        ? { "Content-Range": objectRes.contentRange }
+        : undefined,
     });
   }
 
-  const stream = createReadStream(filePath);
-  const webStream = new ReadableStream({
-    start(controller) {
-      stream.on("data", (chunk) => controller.enqueue(chunk));
-      stream.on("end", () => controller.close());
-      stream.on("error", (err) => controller.error(err));
-    },
-    cancel() {
-      stream.destroy();
-    },
-  });
+  const safeFilename = encodeURIComponent(stored.originalName);
+  const headers: Record<string, string> = {
+    "Accept-Ranges": "bytes",
+    "Content-Type": stored.mimeType,
+    "Content-Disposition": `inline; filename*=UTF-8''${safeFilename}`,
+  };
+  if (objectRes.contentLength !== undefined) {
+    headers["Content-Length"] = String(objectRes.contentLength);
+  }
+  if (objectRes.contentRange) {
+    headers["Content-Range"] = objectRes.contentRange;
+  }
 
-  return new NextResponse(webStream, {
-    status: 200,
-    headers: {
-      "Accept-Ranges": "bytes",
-      "Content-Length": String(totalSize),
-      "Content-Type": stored.mimeType,
-      "Content-Disposition": `inline; filename*=UTF-8''${safeFilename}`,
-    },
+  return new NextResponse(objectRes.stream, {
+    status: objectRes.status,
+    headers,
   });
 }

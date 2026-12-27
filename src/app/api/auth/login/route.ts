@@ -88,6 +88,7 @@ export async function POST(req: Request) {
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
+      secure: process.env.VERCEL === "1" || req.headers.get("x-forwarded-proto") === "https",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });

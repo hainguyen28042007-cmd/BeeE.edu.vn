@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
+    "build:vercel": "prisma generate --schema=prisma/schema.postgres.prisma && next build --webpack",
+    "db:push:pg": "prisma db push --schema=prisma/schema.postgres.prisma",
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test tests/*.test.ts",

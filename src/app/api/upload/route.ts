@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { writeFile, mkdir } from "fs/promises";
+import { putStoredObject } from "@/lib/storage";
 import crypto from "crypto";
 import path from "path";
 
@@ -66,12 +66,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "storage", "uploads");
-    await mkdir(uploadDir, { recursive: true });
-
     const storageName = `${crypto.randomUUID()}${ext}`;
     const bytes = await file.arrayBuffer();
-    await writeFile(path.join(uploadDir, storageName), Buffer.from(bytes));
+    await putStoredObject({
+      storageName,
+      body: Buffer.from(bytes),
+      contentType: mime,
+    });
 
     const stored = await prisma.storedFile.create({
       data: {
