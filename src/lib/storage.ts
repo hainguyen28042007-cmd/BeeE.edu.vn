@@ -18,6 +18,16 @@ export function isRemoteStorageEnabled(): boolean {
   return getSupabaseConfig() !== null;
 }
 
+function buildSupabaseAuthHeaders(serviceKey: string): Record<string, string> {
+  const headers: Record<string, string> = { apikey: serviceKey };
+  // Legacy service_role keys are JWTs (start with "eyJ") and use Bearer auth;
+  // new sb_secret_ keys authenticate via the apikey header only.
+  if (serviceKey.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 export async function putStoredObject(params: {
   storageName: string;
   body: Buffer;
@@ -29,8 +39,7 @@ export async function putStoredObject(params: {
     const res = await fetch(endpoint, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${supa.serviceKey}`,
-        apikey: supa.serviceKey,
+        ...buildSupabaseAuthHeaders(supa.serviceKey),
         "Content-Type": params.contentType,
         "x-upsert": "true",
       },
@@ -61,10 +70,7 @@ export async function getStoredObject(params: {
   const supa = getSupabaseConfig();
   if (supa) {
     const endpoint = `${supa.url}/storage/v1/object/${encodeURIComponent(supa.bucket)}/${encodeURIComponent(params.storageName)}`;
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${supa.serviceKey}`,
-      apikey: supa.serviceKey,
-    };
+    const headers: Record<string, string> = buildSupabaseAuthHeaders(supa.serviceKey);
     if (params.rangeHeader) {
       headers.Range = params.rangeHeader;
     }
