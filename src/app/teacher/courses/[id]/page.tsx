@@ -43,9 +43,9 @@ export default async function TeacherCoursePage({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg-page)]">
       <Navbar user={user} />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6">
         <TeacherCourseClient course={serializedCourse} />
       </main>
     </div>

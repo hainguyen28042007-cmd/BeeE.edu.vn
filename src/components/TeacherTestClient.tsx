@@ -235,26 +235,26 @@ export default function TeacherTestClient({ test }: Props) {
       <div>
         <Link
           href={`/teacher/courses/${test.course.id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--color-primary)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Quay lại {test.course.title}
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">{test.title}</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="mt-2 text-2xl font-bold text-[var(--text-primary)]">{test.title}</h1>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
           {test.course.subject.name} • {test.durationMinutes} phút • Tối đa{" "}
           {test.maxTabSwitches} lần chuyển tab
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-default)] pb-3">
         <div className="flex gap-2">
           <button
             onClick={() => setTab("questions")}
             className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
               tab === "questions"
-                ? "bg-sky-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-100"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             }`}
           >
             Câu hỏi ({questions.length})
@@ -263,8 +263,8 @@ export default function TeacherTestClient({ test }: Props) {
             onClick={() => setTab("results")}
             className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
               tab === "results"
-                ? "bg-sky-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-100"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             }`}
           >
             Kết quả học sinh ({test.attempts.length})
@@ -273,8 +273,8 @@ export default function TeacherTestClient({ test }: Props) {
             onClick={() => setTab("settings")}
             className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
               tab === "settings"
-                ? "bg-sky-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-100"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             }`}
           >
             Từ vựng & Quy đổi Band ({vocabList.length})
@@ -284,7 +284,7 @@ export default function TeacherTestClient({ test }: Props) {
         {tab === "questions" && (
           <button
             onClick={() => setShowImport((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--color-primary-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
           >
             <FileUp className="h-4 w-4" />
             Import nhanh JSON
@@ -293,11 +293,11 @@ export default function TeacherTestClient({ test }: Props) {
       </div>
 
       {showImport && tab === "questions" && (
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-5">
-          <h3 className="text-sm font-bold text-slate-900">
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--color-primary-soft)] p-5">
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">
             Import hàng loạt câu hỏi (JSON Array)
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Mẫu: <code>{`[{"type":"MULTIPLE_CHOICE","prompt":"...","options":["A","B","C","D"],"correctAnswer":"0","points":1,"explanation":"..."}]`}</code>
           </p>
           <form onSubmit={handleBulkImport} className="mt-3 space-y-3">
@@ -307,11 +307,11 @@ export default function TeacherTestClient({ test }: Props) {
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               placeholder='[{"type":"MULTIPLE_CHOICE","prompt":"...","options":["...","...","...","..."],"correctAnswer":"1","points":1,"explanation":"..."}]'
-              className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 font-mono text-xs"
             />
             <button
               type="submit"
-              className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+              className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
             >
               Import ngay
             </button>
@@ -323,8 +323,8 @@ export default function TeacherTestClient({ test }: Props) {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left column: Add Group & Add Question */}
           <div className="space-y-5 lg:col-span-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-bold text-slate-900">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
                 1. Thêm Nhóm Reading / Audio (tùy chọn)
               </h2>
               <form onSubmit={handleCreateGroup} className="mt-3 space-y-3 text-sm">
@@ -333,16 +333,16 @@ export default function TeacherTestClient({ test }: Props) {
                   value={groupTitle}
                   onChange={(e) => setGroupTitle(e.target.value)}
                   placeholder="Tiêu đề đoạn văn / bài nghe"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                 />
                 <textarea
                   rows={3}
                   value={passageText}
                   onChange={(e) => setPassageText(e.target.value)}
                   placeholder="Nội dung đoạn văn Reading..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                 />
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-page)]">
                   <Upload className="h-3.5 w-3.5" />
                   {uploadingAudio
                     ? "Đang tải audio..."
@@ -363,26 +363,26 @@ export default function TeacherTestClient({ test }: Props) {
                   value={audioPlayLimit}
                   onChange={(e) => setAudioPlayLimit(e.target.value)}
                   placeholder="Giới hạn số lần nghe trong chế độ Thi (trống = không giới hạn)"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                 />
                 <textarea
                   rows={2}
                   value={transcript}
                   onChange={(e) => setTranscript(e.target.value)}
                   placeholder="Transcript audio (chỉ hiện sau khi nộp bài)..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                 />
                 <button
                   type="submit"
-                  className="block w-full rounded-xl border border-sky-600 py-2 text-xs font-semibold text-sky-600 hover:bg-sky-50"
+                  className="block w-full rounded-xl border border-[var(--color-primary)] py-2 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
                 >
                   + Thêm nhóm câu hỏi
                 </button>
               </form>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-bold text-slate-900">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
                 2. Thêm Câu hỏi mới
               </h2>
               <form onSubmit={handleAddQuestion} className="mt-3 space-y-3 text-sm">
@@ -390,7 +390,7 @@ export default function TeacherTestClient({ test }: Props) {
                   <select
                     value={groupId}
                     onChange={(e) => setGroupId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                   >
                     <option value="">-- Câu hỏi độc lập --</option>
                     {groups.map((g) => (
@@ -412,7 +412,7 @@ export default function TeacherTestClient({ test }: Props) {
                       else if (next === "YES_NO_NOT_GIVEN") setCorrectAnswer("YES");
                       else setCorrectAnswer("");
                     }}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                    className="rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                   >
                     <option value="MULTIPLE_CHOICE">Trắc nghiệm A/B/C/D</option>
                     <option value="MULTI_SELECT">Chọn nhiều đáp án</option>
@@ -428,7 +428,7 @@ export default function TeacherTestClient({ test }: Props) {
                     value={points}
                     onChange={(e) => setPoints(Number(e.target.value))}
                     placeholder="Điểm"
-                    className="rounded-xl border border-slate-300 px-3 py-2"
+                    className="rounded-xl border border-[var(--border-strong)] px-3 py-2"
                   />
                 </div>
 
@@ -438,7 +438,7 @@ export default function TeacherTestClient({ test }: Props) {
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Nội dung câu hỏi..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                 />
 
                 {qType === "MULTIPLE_CHOICE" || qType === "MULTI_SELECT" ? (
@@ -483,7 +483,7 @@ export default function TeacherTestClient({ test }: Props) {
                               setOpts(copy);
                             }}
                             placeholder={`Đáp án ${letter}`}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                            className="w-full rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs"
                           />
                         </div>
                       );
@@ -493,7 +493,7 @@ export default function TeacherTestClient({ test }: Props) {
                   <select
                     value={correctAnswer}
                     onChange={(e) => setCorrectAnswer(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                   >
                     <option value="TRUE">TRUE</option>
                     <option value="FALSE">FALSE</option>
@@ -503,7 +503,7 @@ export default function TeacherTestClient({ test }: Props) {
                   <select
                     value={correctAnswer}
                     onChange={(e) => setCorrectAnswer(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                   >
                     <option value="YES">YES</option>
                     <option value="NO">NO</option>
@@ -516,7 +516,7 @@ export default function TeacherTestClient({ test }: Props) {
                     value={correctAnswer}
                     onChange={(e) => setCorrectAnswer(e.target.value)}
                     placeholder="Đáp án đúng (nhiều đáp án cách nhau bằng |)"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                   />
                 )}
 
@@ -525,7 +525,7 @@ export default function TeacherTestClient({ test }: Props) {
                   value={skillTag}
                   onChange={(e) => setSkillTag(e.target.value)}
                   placeholder="Dạng câu / kỹ năng (VD: TFNG, Main Idea, Vocab)"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                 />
 
                 <textarea
@@ -533,7 +533,7 @@ export default function TeacherTestClient({ test }: Props) {
                   value={evidence}
                   onChange={(e) => setEvidence(e.target.value)}
                   placeholder="Vị trí bằng chứng (trích đoạn trong passage/transcript)..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                 />
 
                 <textarea
@@ -541,12 +541,12 @@ export default function TeacherTestClient({ test }: Props) {
                   value={explanation}
                   onChange={(e) => setExplanation(e.target.value)}
                   placeholder="Giải thích lỗi sai (hiện khi học sinh xem lại bài)..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                 />
 
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 py-2.5 font-semibold text-white hover:bg-sky-700"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] py-2.5 font-semibold text-white hover:bg-[var(--color-primary-hover)]"
                 >
                   <Plus className="h-4 w-4" />
                   Thêm câu hỏi
@@ -558,7 +558,7 @@ export default function TeacherTestClient({ test }: Props) {
           {/* Right column: Question List */}
           <div className="space-y-4 lg:col-span-7">
             {questions.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
                 Bài kiểm tra chưa có câu hỏi nào.
               </div>
             ) : (
@@ -570,21 +570,21 @@ export default function TeacherTestClient({ test }: Props) {
                 return (
                   <div
                     key={q.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                    className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="rounded-md bg-sky-100 px-2 py-0.5 font-bold text-sky-700">
+                          <span className="rounded-md bg-[var(--color-primary-soft)] px-2 py-0.5 font-bold text-[var(--color-primary)]">
                             Câu {idx + 1} ({q.points}đ)
                           </span>
                           {grp && (
-                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">
+                            <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-[var(--text-secondary)]">
                               Nhóm: {grp.title || "Passage"}
                             </span>
                           )}
                         </div>
-                        <p className="font-medium text-slate-900">{q.prompt}</p>
+                        <p className="font-medium text-[var(--text-primary)]">{q.prompt}</p>
                         {parsedOpts ? (
                           <ul className="space-y-1 text-xs">
                             {parsedOpts.map((opt, oIdx) => (
@@ -592,8 +592,8 @@ export default function TeacherTestClient({ test }: Props) {
                                 key={oIdx}
                                 className={`rounded-lg px-2.5 py-1.5 ${
                                   String(oIdx) === q.correctAnswer
-                                    ? "bg-emerald-50 font-semibold text-emerald-700"
-                                    : "text-slate-600"
+                                    ? "bg-[var(--status-correct-bg)] font-semibold text-[var(--status-correct-text)]"
+                                    : "text-[var(--text-secondary)]"
                                 }`}
                               >
                                 {String.fromCharCode(65 + oIdx)}. {opt}
@@ -601,19 +601,19 @@ export default function TeacherTestClient({ test }: Props) {
                             ))}
                           </ul>
                         ) : (
-                          <p className="text-xs font-semibold text-emerald-700">
+                          <p className="text-xs font-semibold text-[var(--status-correct-text)]">
                             Đáp án đúng: {q.correctAnswer}
                           </p>
                         )}
                         {q.explanation && (
-                          <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
+                          <p className="rounded-lg bg-[var(--bg-page)] p-2 text-xs text-[var(--text-secondary)]">
                             <strong>Giải thích:</strong> {q.explanation}
                           </p>
                         )}
                       </div>
                       <button
                         onClick={() => handleDeleteQuestion(q.id)}
-                        className="rounded-xl border border-slate-200 p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="rounded-xl border border-[var(--border-default)] p-2 text-[var(--text-muted)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -625,10 +625,10 @@ export default function TeacherTestClient({ test }: Props) {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+              <thead className="border-b border-[var(--border-default)] bg-[var(--bg-page)] text-xs font-semibold uppercase text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-4 py-3.5">Học sinh</th>
                   <th className="px-4 py-3.5">Điểm số</th>
@@ -638,38 +638,38 @@ export default function TeacherTestClient({ test }: Props) {
                   <th className="px-4 py-3.5 text-right">Chi tiết</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-[var(--border-default)]">
                 {test.attempts.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-8 text-center text-slate-500"
+                      className="px-4 py-8 text-center text-[var(--text-secondary)]"
                     >
                       Chưa có học sinh nào làm bài kiểm tra này.
                     </td>
                   </tr>
                 ) : (
                   test.attempts.map((a) => (
-                    <tr key={a.id} className="hover:bg-slate-50">
+                    <tr key={a.id} className="hover:bg-[var(--bg-page)]">
                       <td className="px-4 py-3.5">
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-[var(--text-primary)]">
                           {a.student.name}
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[var(--text-secondary)]">
                           {a.student.email}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 font-bold text-sky-700">
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-primary)]">
                         {a.score} / {a.maxScore}
                       </td>
                       <td className="px-4 py-3.5">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             a.status === "AUTO_SUBMITTED_TAB"
-                              ? "bg-red-100 text-red-700"
+                              ? "bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
                               : a.status === "SUBMITTED"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-amber-100 text-amber-700"
+                                ? "bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                                : "bg-[var(--status-flagged)] text-[var(--color-accent)]"
                           }`}
                         >
                           {a.status === "SUBMITTED" ? (
@@ -684,14 +684,14 @@ export default function TeacherTestClient({ test }: Props) {
                         <span
                           className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                             a.tabSwitchCount > 0
-                              ? "bg-red-50 text-red-700"
-                              : "bg-slate-100 text-slate-600"
+                              ? "bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
+                              : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
                           }`}
                         >
                           {a.tabSwitchCount} lần
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-slate-500">
+                      <td className="px-4 py-3.5 text-xs text-[var(--text-secondary)]">
                         {a.submittedAt
                           ? new Date(a.submittedAt).toLocaleString("vi-VN")
                           : "—"}
@@ -700,7 +700,7 @@ export default function TeacherTestClient({ test }: Props) {
                         {a.status !== "IN_PROGRESS" && (
                           <Link
                             href={`/student/attempts/${a.id}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-sky-600 hover:bg-sky-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-default)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             Xem bài
@@ -719,11 +719,11 @@ export default function TeacherTestClient({ test }: Props) {
       {tab === "settings" && (
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Curated Vocabulary for Test */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs">
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
               Từ vựng kèm theo đề
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Hiển thị trên trang kết quả để học sinh lưu nhanh vào sổ từ.
             </p>
             <form
@@ -757,14 +757,14 @@ export default function TeacherTestClient({ test }: Props) {
                   value={vWord}
                   onChange={(e) => setVWord(e.target.value)}
                   placeholder="Từ vựng"
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                 />
                 <input
                   type="text"
                   value={vPhonetic}
                   onChange={(e) => setVPhonetic(e.target.value)}
                   placeholder="Phiên âm"
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
                 />
               </div>
               <input
@@ -773,18 +773,18 @@ export default function TeacherTestClient({ test }: Props) {
                 value={vMeaning}
                 onChange={(e) => setVMeaning(e.target.value)}
                 placeholder="Nghĩa tiếng Việt"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
               />
               <input
                 type="text"
                 value={vExample}
                 onChange={(e) => setVExample(e.target.value)}
                 placeholder="Câu ví dụ..."
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 text-xs"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+                className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
               >
                 + Thêm từ vựng
               </button>
@@ -794,12 +794,12 @@ export default function TeacherTestClient({ test }: Props) {
               {vocabList.map((v) => (
                 <div
                   key={v.id}
-                  className="flex items-start justify-between rounded-xl bg-slate-50 p-3 text-xs"
+                  className="flex items-start justify-between rounded-xl bg-[var(--bg-page)] p-3 text-xs"
                 >
                   <div>
                     <strong>{v.word}</strong>{" "}
-                    <span className="text-slate-500">{v.phonetic}</span> —{" "}
-                    <span className="text-sky-700">{v.meaning}</span>
+                    <span className="text-[var(--text-secondary)]">{v.phonetic}</span> —{" "}
+                    <span className="text-[var(--color-primary)]">{v.meaning}</span>
                   </div>
                   <button
                     type="button"
@@ -812,7 +812,7 @@ export default function TeacherTestClient({ test }: Props) {
                         setVocabList((p) => p.filter((item) => item.id !== v.id));
                       }
                     }}
-                    className="text-slate-400 hover:text-red-600"
+                    className="text-[var(--text-muted)] hover:text-[var(--status-wrong-text)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -822,18 +822,18 @@ export default function TeacherTestClient({ test }: Props) {
           </div>
 
           {/* Band Conversion Table */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs">
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
               Bảng quy đổi điểm → Band (ước tính)
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Cấu hình mảng JSON gồm <code>minScore</code> và <code>band</code>. Hệ thống luôn ghi rõ đây là điểm ước tính.
             </p>
             <textarea
               rows={8}
               value={bandJson}
               onChange={(e) => setBandJson(e.target.value)}
-              className="mt-4 w-full rounded-xl border border-slate-300 p-3 font-mono text-xs"
+              className="mt-4 w-full rounded-xl border border-[var(--border-strong)] p-3 font-mono text-xs"
             />
             <div className="mt-3 flex gap-2">
               <button
@@ -852,7 +852,7 @@ export default function TeacherTestClient({ test }: Props) {
                   });
                   if (res.ok) alert("Đã lưu bảng quy đổi band!");
                 }}
-                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+                className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
               >
                 Lưu bảng quy đổi
               </button>
@@ -866,7 +866,7 @@ export default function TeacherTestClient({ test }: Props) {
                   });
                   if (res.ok) alert("Đã xóa bảng quy đổi band");
                 }}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[var(--border-default)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-page)]"
               >
                 Tắt quy đổi
               </button>

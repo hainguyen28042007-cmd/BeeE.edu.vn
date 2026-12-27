@@ -226,30 +226,30 @@ export default function TeacherCourseClient({ course }: Props) {
       <div>
         <Link
           href="/teacher"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--color-primary)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Quay lại Dashboard
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-2.5">
-          <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
+          <span className="rounded-lg bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-primary)]">
             {course.subject.name}
           </span>
-          <h1 className="text-2xl font-bold text-slate-900">{course.title}</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">{course.title}</h1>
         </div>
         {course.description && (
-          <p className="mt-1 text-sm text-slate-500">{course.description}</p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{course.description}</p>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-3">
         <button
           onClick={() => setTab("tests")}
           className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             tab === "tests"
-              ? "bg-sky-600 text-white"
-              : "bg-white text-slate-600 hover:bg-slate-100"
+              ? "bg-[var(--color-primary)] text-white"
+              : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           }`}
         >
           <Clock className="h-4 w-4" />
@@ -259,8 +259,8 @@ export default function TeacherCourseClient({ course }: Props) {
           onClick={() => setTab("materials")}
           className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             tab === "materials"
-              ? "bg-sky-600 text-white"
-              : "bg-white text-slate-600 hover:bg-slate-100"
+              ? "bg-[var(--color-primary)] text-white"
+              : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           }`}
         >
           <FileText className="h-4 w-4" />
@@ -270,8 +270,8 @@ export default function TeacherCourseClient({ course }: Props) {
           onClick={() => setTab("flashcards")}
           className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             tab === "flashcards"
-              ? "bg-sky-600 text-white"
-              : "bg-white text-slate-600 hover:bg-slate-100"
+              ? "bg-[var(--color-primary)] text-white"
+              : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           }`}
         >
           <Sparkles className="h-4 w-4" />
@@ -281,8 +281,8 @@ export default function TeacherCourseClient({ course }: Props) {
 
       {tab === "tests" && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
-            <h2 className="text-base font-semibold text-slate-900">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs lg:col-span-5">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Tạo bài kiểm tra mới
             </h2>
             <form onSubmit={handleCreateTest} className="mt-4 space-y-3 text-sm">
@@ -292,18 +292,18 @@ export default function TeacherCourseClient({ course }: Props) {
                 value={testTitle}
                 onChange={(e) => setTestTitle(e.target.value)}
                 placeholder="Tiêu đề bài kiểm tra"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <textarea
                 rows={2}
                 value={testDesc}
                 onChange={(e) => setTestDesc(e.target.value)}
                 placeholder="Hướng dẫn / mô tả bài kiểm tra"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Thời gian làm (phút)
                   </label>
                   <input
@@ -312,11 +312,11 @@ export default function TeacherCourseClient({ course }: Props) {
                     max={300}
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Giới hạn chuyển tab
                   </label>
                   <input
@@ -325,12 +325,12 @@ export default function TeacherCourseClient({ course }: Props) {
                     max={20}
                     value={maxTabSwitches}
                     onChange={(e) => setMaxTabSwitches(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                   />
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Ngày giờ mở bài
                 </label>
                 <input
@@ -338,22 +338,22 @@ export default function TeacherCourseClient({ course }: Props) {
                   required
                   value={openAt}
                   onChange={(e) => setOpenAt(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Ngày giờ đóng bài (tùy chọn)
                 </label>
                 <input
                   type="datetime-local"
                   value={closeAt}
                   onChange={(e) => setCloseAt(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Xem lại lỗi sai & đáp án đúng
                 </label>
                 <select
@@ -363,7 +363,7 @@ export default function TeacherCourseClient({ course }: Props) {
                       e.target.value as "IMMEDIATE" | "AFTER_CLOSE"
                     )
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
                 >
                   <option value="IMMEDIATE">Xem ngay sau khi nộp bài</option>
                   <option value="AFTER_CLOSE">
@@ -371,7 +371,7 @@ export default function TeacherCourseClient({ course }: Props) {
                   </option>
                 </select>
               </div>
-              <div className="space-y-1.5 pt-1 text-xs text-slate-700">
+              <div className="space-y-1.5 pt-1 text-xs text-[var(--text-primary)]">
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -398,13 +398,13 @@ export default function TeacherCourseClient({ course }: Props) {
                 </label>
               </div>
               {allowRetake && reviewPolicy === "IMMEDIATE" && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <div className="rounded-xl border border-[var(--color-accent)] bg-[var(--status-flagged)] p-3 text-xs text-[var(--text-primary)]">
                   <strong>Cảnh báo cấu hình:</strong> Cho phép làm lại nhiều lần kết hợp với &ldquo;Xem ngay sau khi nộp&rdquo; sẽ khiến học sinh biết đáp án đúng trước khi làm lại lần sau.
                 </div>
               )}
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 py-2.5 font-semibold text-white hover:bg-sky-700"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] py-2.5 font-semibold text-white hover:bg-[var(--color-primary-hover)]"
               >
                 <Plus className="h-4 w-4" />
                 Tạo bài kiểm tra
@@ -414,38 +414,38 @@ export default function TeacherCourseClient({ course }: Props) {
 
           <div className="space-y-3 lg:col-span-7">
             {tests.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
                 Chưa có bài kiểm tra nào trong khóa học này.
               </div>
             ) : (
               tests.map((t) => (
                 <div
                   key={t.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold text-slate-900">{t.title}</h3>
+                      <h3 className="font-semibold text-[var(--text-primary)]">{t.title}</h3>
                       {t.description && (
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           {t.description}
                         </p>
                       )}
-                      <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-slate-600">
-                        <span className="rounded-md bg-slate-100 px-2 py-1">
+                      <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-[var(--text-secondary)]">
+                        <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-1">
                           {t.durationMinutes} phút
                         </span>
-                        <span className="rounded-md bg-slate-100 px-2 py-1">
+                        <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-1">
                           {t._count.questions} câu hỏi
                         </span>
-                        <span className="rounded-md bg-amber-50 px-2 py-1 text-amber-700">
+                        <span className="rounded-md bg-[var(--status-flagged)] px-2 py-1 text-[var(--color-accent)]">
                           Tối đa {t.maxTabSwitches} lần chuyển tab
                         </span>
-                        <span className="rounded-md bg-sky-50 px-2 py-1 text-sky-700">
+                        <span className="rounded-md bg-[var(--color-primary-soft)] px-2 py-1 text-[var(--color-primary)]">
                           {t._count.attempts} lượt làm
                         </span>
                       </div>
-                      <p className="mt-2 text-xs text-slate-400">
+                      <p className="mt-2 text-xs text-[var(--text-muted)]">
                         Mở: {new Date(t.openAt).toLocaleString("vi-VN")}
                         {t.closeAt
                           ? ` • Đóng: ${new Date(t.closeAt).toLocaleString("vi-VN")}`
@@ -455,14 +455,14 @@ export default function TeacherCourseClient({ course }: Props) {
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/teacher/tests/${t.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
                       >
                         <Layers className="h-3.5 w-3.5" />
                         Soạn đề & Điểm
                       </Link>
                       <button
                         onClick={() => handleDeleteTest(t.id)}
-                        className="rounded-xl border border-slate-200 p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="rounded-xl border border-[var(--border-default)] p-2 text-[var(--text-muted)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -477,8 +477,8 @@ export default function TeacherCourseClient({ course }: Props) {
 
       {tab === "materials" && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
-            <h2 className="text-base font-semibold text-slate-900">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs lg:col-span-5">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Đăng tài liệu học tập
             </h2>
             <form onSubmit={handleAddMaterial} className="mt-4 space-y-3 text-sm">
@@ -488,24 +488,24 @@ export default function TeacherCourseClient({ course }: Props) {
                 value={matTitle}
                 onChange={(e) => setMatTitle(e.target.value)}
                 placeholder="Tiêu đề tài liệu"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <input
                 type="text"
                 value={matDesc}
                 onChange={(e) => setMatDesc(e.target.value)}
                 placeholder="Mô tả ngắn"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <textarea
                 rows={4}
                 value={matContent}
                 onChange={(e) => setMatContent(e.target.value)}
                 placeholder="Nội dung ghi chú / bài giảng..."
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <div>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-strong)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-page)]">
                   <Upload className="h-4 w-4" />
                   {uploading
                     ? "Đang tải lên..."
@@ -521,7 +521,7 @@ export default function TeacherCourseClient({ course }: Props) {
               </div>
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 py-2.5 font-semibold text-white hover:bg-sky-700"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] py-2.5 font-semibold text-white hover:bg-[var(--color-primary-hover)]"
               >
                 <Plus className="h-4 w-4" />
                 Thêm tài liệu
@@ -531,25 +531,25 @@ export default function TeacherCourseClient({ course }: Props) {
 
           <div className="space-y-3 lg:col-span-7">
             {materials.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
                 Chưa có tài liệu nào.
               </div>
             ) : (
               materials.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold text-slate-900">{m.title}</h3>
+                      <h3 className="font-semibold text-[var(--text-primary)]">{m.title}</h3>
                       {m.description && (
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
                           {m.description}
                         </p>
                       )}
                       {m.content && (
-                        <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 font-sans text-xs text-slate-700">
+                        <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-[var(--bg-page)] p-3 font-sans text-xs text-[var(--text-primary)]">
                           {m.content}
                         </pre>
                       )}
@@ -558,7 +558,7 @@ export default function TeacherCourseClient({ course }: Props) {
                           href={m.fileUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:underline"
+                          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:underline"
                         >
                           <BookOpen className="h-3.5 w-3.5" />
                           Tải xuống: {m.fileName || "Tệp đính kèm"}
@@ -567,7 +567,7 @@ export default function TeacherCourseClient({ course }: Props) {
                     </div>
                     <button
                       onClick={() => handleDeleteMaterial(m.id)}
-                      className="rounded-xl border border-slate-200 p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="rounded-xl border border-[var(--border-default)] p-2 text-[var(--text-muted)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -581,8 +581,8 @@ export default function TeacherCourseClient({ course }: Props) {
 
       {tab === "flashcards" && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
-            <h2 className="text-base font-semibold text-slate-900">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs lg:col-span-5">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Thêm Flashcard từ vựng
             </h2>
             <form onSubmit={handleAddFlashcard} className="mt-4 space-y-3 text-sm">
@@ -592,14 +592,14 @@ export default function TeacherCourseClient({ course }: Props) {
                 value={fcWord}
                 onChange={(e) => setFcWord(e.target.value)}
                 placeholder="Từ vựng (VD: Ubiquitous)"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <input
                 type="text"
                 value={fcPhonetic}
                 onChange={(e) => setFcPhonetic(e.target.value)}
                 placeholder="Phiên âm (VD: /juːˈbɪk.wɪ.təs/)"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <input
                 type="text"
@@ -607,18 +607,18 @@ export default function TeacherCourseClient({ course }: Props) {
                 value={fcMeaning}
                 onChange={(e) => setFcMeaning(e.target.value)}
                 placeholder="Nghĩa tiếng Việt"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <textarea
                 rows={2}
                 value={fcExample}
                 onChange={(e) => setFcExample(e.target.value)}
                 placeholder="Câu ví dụ minh họa..."
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 py-2.5 font-semibold text-white hover:bg-sky-700"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] py-2.5 font-semibold text-white hover:bg-[var(--color-primary-hover)]"
               >
                 <Plus className="h-4 w-4" />
                 Thêm Flashcard
@@ -628,36 +628,36 @@ export default function TeacherCourseClient({ course }: Props) {
 
           <div className="space-y-3 lg:col-span-7">
             {flashcards.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
                 Chưa có flashcard nào.
               </div>
             ) : (
               flashcards.map((fc) => (
                 <div
                   key={fc.id}
-                  className="flex items-start justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="flex items-start justify-between rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900">{fc.word}</span>
+                      <span className="font-bold text-[var(--text-primary)]">{fc.word}</span>
                       {fc.phonetic && (
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-[var(--text-secondary)]">
                           {fc.phonetic}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm font-medium text-sky-700">
+                    <p className="mt-1 text-sm font-medium text-[var(--color-primary)]">
                       {fc.meaning}
                     </p>
                     {fc.example && (
-                      <p className="mt-1 text-xs italic text-slate-500">
+                      <p className="mt-1 text-xs italic text-[var(--text-secondary)]">
                         &ldquo;{fc.example}&rdquo;
                       </p>
                     )}
                   </div>
                   <button
                     onClick={() => handleDeleteFlashcard(fc.id)}
-                    className="rounded-xl border border-slate-200 p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    className="rounded-xl border border-[var(--border-default)] p-2 text-[var(--text-muted)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
