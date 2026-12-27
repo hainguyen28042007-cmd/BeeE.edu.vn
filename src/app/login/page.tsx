@@ -125,7 +125,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@eduassign.local"
+                  placeholder="ten@beee.edu.vn"
                   className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-10 pr-3 text-[15px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus-visible:border-[var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
                 />
               </div>
@@ -156,47 +156,6 @@ export default function LoginPage() {
               {loading ? "Đang đăng nhập..." : "Đăng nhập"}
             </Button>
           </form>
-
-          <div className="mt-6 rounded-lg border-l-4 border-[var(--color-primary)] bg-[var(--color-primary-soft)] p-4 text-[13px] text-[var(--text-secondary)]">
-            <p className="font-semibold text-[var(--text-primary)]">
-              Tài khoản mẫu (mật khẩu: 123456):
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setEmail("teacher@eduassign.local");
-                  setPassword("123456");
-                }}
-              >
-                Giáo viên
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setEmail("student.ielts@eduassign.local");
-                  setPassword("123456");
-                }}
-              >
-                Học sinh IELTS
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setEmail("student.sat@eduassign.local");
-                  setPassword("123456");
-                }}
-              >
-                Học sinh SAT
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
