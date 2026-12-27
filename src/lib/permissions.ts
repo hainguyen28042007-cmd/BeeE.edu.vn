@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "./prisma";
 
 export interface AuthUser {
@@ -36,12 +37,15 @@ export async function canAccessSubjectContent(
   return Boolean(assignment);
 }
 
-export async function getStudentAssignedSubjectIds(
-  studentId: string
-): Promise<Set<string>> {
-  const rows = await prisma.studentSubject.findMany({
-    where: { studentId },
-    select: { subjectId: true },
-  });
-  return new Set(rows.map((r) => r.subjectId));
-}
+/**
+ * Deduplicated per server request with React.cache() (Vercel best practice: server-cache-react).
+ */
+export const getStudentAssignedSubjectIds = cache(
+  async (studentId: string): Promise<Set<string>> => {
+    const rows = await prisma.studentSubject.findMany({
+      where: { studentId },
+      select: { subjectId: true },
+    });
+    return new Set(rows.map((r) => r.subjectId));
+  }
+);

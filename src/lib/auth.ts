@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
@@ -22,7 +23,10 @@ export async function verifyPassword(
   return bcrypt.compare(password, hash);
 }
 
-export async function getCurrentUser() {
+/**
+ * Deduplicated per server request with React.cache() (Vercel best practice: server-cache-react).
+ */
+export const getCurrentUser = cache(async () => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
@@ -49,4 +53,4 @@ export async function getCurrentUser() {
   }
 
   return user;
-}
+});
