@@ -84,6 +84,8 @@ function TakeTestInner() {
   const [mobileTab, setMobileTab] = useState<"passage" | "questions">("questions");
   const [activeBlockIdx, setActiveBlockIdx] = useState(0);
   const [audioSpeed, setAudioSpeed] = useState(1);
+  const [passageWidthPct, setPassageWidthPct] = useState(50);
+  const [isResizing, setIsResizing] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "offline">("idle");
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
@@ -94,7 +96,56 @@ function TakeTestInner() {
   const answersRef = useRef<Record<string, string>>({});
   const flaggedRef = useRef<Record<string, boolean>>({});
   const attemptIdRef = useRef<string | null>(null);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const isFinalizingRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem("beee_passage_split_pct"));
+      if (saved >= 35 && saved <= 80) setPassageWidthPct(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isResizing) return;
+    const handleMove = (e: MouseEvent) => {
+      const el = splitContainerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const raw = ((e.clientX - rect.left) / rect.width) * 100;
+      const clamped = Math.round(Math.max(35, Math.min(80, raw)));
+      setPassageWidthPct(clamped);
+    };
+    const handleUp = () => {
+      setIsResizing(false);
+      try {
+        localStorage.setItem("beee_passage_split_pct", String(passageWidthPct));
+      } catch {
+        // ignore storage errors
+      }
+    };
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleUp);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    return () => {
+      window.removeEventListener("mousemove", handleMove);
+      window.removeEventListener("mouseup", handleUp);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+  }, [isResizing, passageWidthPct]);
+
+  function applySplitPreset(pct: number) {
+    setPassageWidthPct(pct);
+    try {
+      localStorage.setItem("beee_passage_split_pct", String(pct));
+    } catch {
+      // ignore storage errors
+    }
+  }
   const lastTabEventRef = useRef(0);
   const dirtyRef = useRef(false);
 
@@ -504,12 +555,13 @@ function TakeTestInner() {
   const safeBlockIdx = Math.min(activeBlockIdx, Math.max(0, blocks.length - 1));
   const activeBlock = blocks[safeBlockIdx];
 
+  const widthCap = passageWidthPct > 55 ? "max-w-none" : "max-w-[68ch]";
   const textSizeClass =
     textSize === "sm"
-      ? "max-w-[68ch] text-[14px] leading-[1.7]"
+      ? `${widthCap} text-[14px] leading-[1.7]`
       : textSize === "lg"
-        ? "max-w-[68ch] text-[18px] leading-[1.8]"
-        : "max-w-[68ch] text-[16px] leading-[1.75]";
+        ? `${widthCap} text-[18px] leading-[1.8]`
+        : `${widthCap} text-[16px] leading-[1.75]`;
 
   function renderQuestionCard(q: Question, idx: number) {
     const isFlagged = Boolean(flaggedIds[q.id]);
@@ -899,7 +951,7 @@ function TakeTestInner() {
       </header>
 
       {/* Main Adaptive Exam Workspace (Listening Audio-First vs Reading Split-Screen) */}
-      <main className="mx-auto mt-5 max-w-6xl space-y-5 px-4 sm:px-6">
+      <main className="mx-auto mt-5 max-w-[1440px] space-y-5 px-4 sm:px-6">
         {/* Part / Passage Switcher Tabs */}
         {blocks.length > 1 && (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-2">
@@ -1000,39 +1052,64 @@ function TakeTestInner() {
               </div>
             </div>
           ) : (
-            /* READING: Split-Screen (Passage Left | Questions Right) */
-            <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+            /* READING: Resizable Split-Screen (Passage Left | Drag Handle | Questions Right) */
+            <div
+              ref={splitContainerRef}
+              className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-0"
+            >
               <div
-                className={`rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-xs lg:sticky lg:top-20 lg:col-span-6 lg:block lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto ${
+                className={`w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-xs lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-10rem)] lg:shrink-0 lg:overflow-y-auto lg:[width:var(--split-w)] ${
                   mobileTab === "passage" ? "block" : "hidden"
                 }`}
+                style={{ ["--split-w" as string]: `${passageWidthPct}%` } as React.CSSProperties}
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] pb-3">
                   <h2 className="text-base font-bold text-[var(--color-primary)]">
                     {activeBlock.group.title || "Bài đọc / Nghe"}
                   </h2>
-                  {activeBlock.group.passageText && (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleHighlightSelection(activeBlock.group!.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-flagged)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
-                      >
-                        <Highlighter className="h-3.5 w-3.5" />
-                        Highlight
-                      </button>
-                      {highlights.some((h) => h.groupId === activeBlock.group!.id) && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <div
+                      className="hidden items-center gap-0.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-page)] p-0.5 lg:flex"
+                      title="Tùy chỉnh độ rộng bài đọc / câu hỏi"
+                    >
+                      {[50, 65, 75].map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() => applySplitPreset(pct)}
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums transition ${
+                            Math.abs(passageWidthPct - pct) <= 2
+                              ? "bg-[var(--color-primary)] text-white"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {pct}/{100 - pct}
+                        </button>
+                      ))}
+                    </div>
+                    {activeBlock.group.passageText && (
+                      <>
                         <button
                           type="button"
-                          onClick={() => handleClearHighlights(activeBlock.group!.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-default)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-                          title="Xóa highlight"
+                          onClick={() => handleHighlightSelection(activeBlock.group!.id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-flagged)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
                         >
-                          <Eraser className="h-3.5 w-3.5" />
+                          <Highlighter className="h-3.5 w-3.5" />
+                          Highlight
                         </button>
-                      )}
-                    </div>
-                  )}
+                        {highlights.some((h) => h.groupId === activeBlock.group!.id) && (
+                          <button
+                            type="button"
+                            onClick={() => handleClearHighlights(activeBlock.group!.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-default)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                            title="Xóa highlight"
+                          >
+                            <Eraser className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {activeBlock.group.audioUrl && (
@@ -1093,8 +1170,26 @@ function TakeTestInner() {
                 )}
               </div>
 
+              {/* Draggable Divider Handle (Desktop only) */}
               <div
-                className={`space-y-4 lg:col-span-6 lg:block ${
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Kéo để chỉnh độ rộng bài đọc và câu hỏi"
+                onMouseDown={() => setIsResizing(true)}
+                title="Kéo sang trái/phải để phóng to/thu nhỏ bài đọc"
+                className="group hidden w-4 shrink-0 cursor-col-resize items-center justify-center self-stretch py-6 lg:sticky lg:top-20 lg:flex lg:h-[calc(100vh-10rem)]"
+              >
+                <div
+                  className={`h-20 w-1.5 rounded-full transition ${
+                    isResizing
+                      ? "bg-[var(--color-primary)]"
+                      : "bg-[var(--border-strong)] group-hover:bg-[var(--color-primary)]"
+                  }`}
+                />
+              </div>
+
+              <div
+                className={`min-w-0 flex-1 space-y-4 lg:block ${
                   mobileTab === "questions" ? "block" : "hidden"
                 }`}
               >
