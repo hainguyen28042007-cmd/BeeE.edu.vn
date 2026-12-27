@@ -1317,32 +1317,66 @@ function TakeTestInner() {
                   mobileTab === "questions" ? "block" : "hidden"
                 }`}
               >
-                {/* Separate List of Headings Panel for MATCHING questions */}
+                {/* Dynamic Options Box for MATCHING questions (context-aware by skillTag) */}
                 {(() => {
                   const matchingItems = activeBlock.items.filter(
                     ({ q }) =>
                       q.type === "MATCHING" && q.options && q.options.length > 0
                   );
                   if (matchingItems.length === 0) return null;
-                  const headingOptions = matchingItems[0].q.options!;
+                  const firstMatching = matchingItems[0].q;
+                  const headingOptions = firstMatching.options!;
+                  const skillLower = (firstMatching.skillTag ?? "").toLowerCase();
+
+                  const isHeading = skillLower.includes("heading");
+                  const isEndings = skillLower.includes("ending");
+                  const isReusable =
+                    skillLower.includes("information") ||
+                    skillLower.includes("feature") ||
+                    (!isHeading && !isEndings);
+
+                  // Skip redundant box when options are just "A. Paragraph A" / "A. Chapter 1"
+                  const isTrivialLabels = headingOptions.every((o) =>
+                    /^[A-Z]\.\s*(Paragraph\s+[A-Z]|Chapter\s+\d+|Section\s+[A-Z])$/i.test(
+                      o.label.trim()
+                    )
+                  );
+                  if (isTrivialLabels) return null;
+
+                  const panelTitle = isHeading
+                    ? "List of Headings"
+                    : isEndings
+                      ? "List of Sentence Endings"
+                      : skillLower.includes("feature")
+                        ? "List of Categories"
+                        : "List of Options";
+
                   const usedKeys = new Set(
                     matchingItems
                       .map(({ q }) => (answers[q.id] ?? "").trim().toLowerCase())
                       .filter(Boolean)
                   );
+
                   return (
                     <div className="rounded-xl border border-[var(--color-primary)] bg-[var(--bg-surface)] p-4 shadow-xs">
                       <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                          List of Headings
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                          {panelTitle}
                         </h3>
-                        <span className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
-                          Đã dùng: {usedKeys.size}/{headingOptions.length}
-                        </span>
+                        {!isReusable ? (
+                          <span className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
+                            Đã dùng: {usedKeys.size}/{headingOptions.length}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-[var(--text-muted)]">
+                            Có thể dùng lại đáp án nhiều lần
+                          </span>
+                        )}
                       </div>
                       <ul className="space-y-1.5">
                         {headingOptions.map((opt) => {
-                          const isUsed = usedKeys.has(opt.value.toLowerCase());
+                          const isUsed =
+                            !isReusable && usedKeys.has(opt.value.toLowerCase());
                           return (
                             <li
                               key={opt.value}
