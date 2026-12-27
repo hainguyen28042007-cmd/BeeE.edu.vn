@@ -480,7 +480,7 @@ function TakeTestInner() {
         <mark
           key={i}
           title={match.note || undefined}
-          className="rounded bg-[var(--status-flagged)] px-0.5 text-slate-900"
+          className="rounded bg-[var(--status-flagged)] px-0.5 text-[var(--text-primary)]"
         >
           {part}
         </mark>
@@ -498,7 +498,7 @@ function TakeTestInner() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-slate-600">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-[var(--text-secondary)]">
         Đang chuẩn bị phòng thi...
       </div>
     );
@@ -507,12 +507,12 @@ function TakeTestInner() {
   if (error || !test) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] p-4">
-        <div className="max-w-md rounded-xl border border-[var(--status-wrong-border)] bg-white p-8 text-center shadow-sm">
+        <div className="max-w-md rounded-xl border border-[var(--status-wrong-border)] bg-[var(--bg-surface)] p-8 text-center shadow-sm">
           <AlertTriangle className="mx-auto h-10 w-10 text-red-500" />
-          <h1 className="mt-3 text-lg font-bold text-slate-900">
+          <h1 className="mt-3 text-lg font-bold text-[var(--text-primary)]">
             Không thể mở bài kiểm tra
           </h1>
-          <p className="mt-1 text-sm text-slate-600">{error}</p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{error}</p>
           <Link
             href="/student"
             className="mt-5 inline-block rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white"
@@ -573,7 +573,7 @@ function TakeTestInner() {
       <div
         key={q.id}
         id={`question-card-${idx}`}
-        className="scroll-mt-28 rounded-xl border border-[var(--border-default)] bg-white p-6 shadow-xs"
+        className="scroll-mt-28 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-xs"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -581,7 +581,7 @@ function TakeTestInner() {
               Câu {idx + 1} ({q.points} điểm)
             </span>
             {q.skillTag && (
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+              <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {q.skillTag}
               </span>
             )}
@@ -592,7 +592,7 @@ function TakeTestInner() {
             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
               isFlagged
                 ? "border-[var(--color-accent)] bg-[var(--status-flagged)] text-[var(--color-accent)]"
-                : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             }`}
           >
             <Flag className="h-3.5 w-3.5" />
@@ -601,7 +601,7 @@ function TakeTestInner() {
         </div>
 
         <p
-          className={`font-medium text-slate-900 ${
+          className={`font-medium text-[var(--text-primary)] ${
             textSize === "lg" ? "text-lg" : textSize === "sm" ? "text-sm" : "text-base"
           }`}
         >
@@ -618,7 +618,7 @@ function TakeTestInner() {
                   className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-sm transition ${
                     selected
                       ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary)]"
-                      : "border-slate-200 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)]"
+                      : "border-[var(--border-default)] hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)]"
                   }`}
                 >
                   <input
@@ -666,7 +666,7 @@ function TakeTestInner() {
                   className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-sm transition ${
                     selected
                       ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary)]"
-                      : "border-slate-200 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)]"
+                      : "border-[var(--border-default)] hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)]"
                   }`}
                 >
                   <input
@@ -766,7 +766,7 @@ function TakeTestInner() {
             value={answers[q.id] ?? ""}
             onChange={(e) => updateAnswer(q.id, e.target.value)}
             placeholder="Nhập câu trả lời của bạn..."
-            className="mt-4 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-sky-100"
+            className="mt-4 w-full rounded-xl border border-[var(--border-strong)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-sky-100"
           />
         )}
 
@@ -804,12 +804,12 @@ function TakeTestInner() {
                   )}
                 </p>
                 {fb.evidence && (
-                  <p className="mt-1.5 italic text-slate-700">
+                  <p className="mt-1.5 italic text-[var(--text-primary)]">
                     <strong>Bằng chứng:</strong> &ldquo;{fb.evidence}&rdquo;
                   </p>
                 )}
                 {fb.explanation && (
-                  <p className="mt-1 text-slate-700">
+                  <p className="mt-1 text-[var(--text-primary)]">
                     <strong>Giải thích:</strong> {fb.explanation}
                   </p>
                 )}
@@ -835,7 +835,7 @@ function TakeTestInner() {
       className="min-h-screen bg-[var(--bg-page)] pb-28"
     >
       {/* Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
             <div className="flex items-center gap-2">
@@ -873,11 +873,11 @@ function TakeTestInner() {
                   Full Test
                 </span>
               )}
-              <h1 className="text-base font-bold text-slate-900 sm:text-lg">
+              <h1 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
                 {test.title}
               </h1>
             </div>
-            <div className="mt-0.5 flex items-center gap-3 text-xs text-slate-500">
+            <div className="mt-0.5 flex items-center gap-3 text-xs text-[var(--text-secondary)]">
               <span>
                 Đã trả lời: <strong>{answeredCount}</strong> / {test.questions.length}
               </span>
@@ -900,8 +900,8 @@ function TakeTestInner() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:flex">
-              <Type className="ml-1.5 h-3.5 w-3.5 text-slate-400" />
+            <div className="hidden items-center gap-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-page)] p-1 sm:flex">
+              <Type className="ml-1.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
               {(["sm", "base", "lg"] as const).map((sz, i) => (
                 <button
                   key={sz}
@@ -910,7 +910,7 @@ function TakeTestInner() {
                   className={`rounded-lg px-2 py-0.5 text-xs font-semibold ${
                     textSize === sz
                       ? "bg-[var(--color-primary)] text-white"
-                      : "text-slate-600 hover:bg-white"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]"
                   }`}
                 >
                   {i === 0 ? "A-" : i === 1 ? "A" : "A+"}
@@ -959,14 +959,14 @@ function TakeTestInner() {
 
         {/* Mobile 2-Tab Switcher for Passage / Questions */}
         {hasAnyGroup && !isAudioOnlyTest && (
-          <div className="flex border-t border-[var(--border-default)] bg-white lg:hidden">
+          <div className="flex border-t border-[var(--border-default)] bg-[var(--bg-surface)] lg:hidden">
             <button
               type="button"
               onClick={() => setMobileTab("passage")}
               className={`flex-1 py-2.5 text-xs font-bold transition ${
                 mobileTab === "passage"
                   ? "border-b-2 border-[var(--color-primary)] text-[var(--color-primary)]"
-                  : "text-slate-500"
+                  : "text-[var(--text-secondary)]"
               }`}
             >
               Đề bài / Audio
@@ -977,7 +977,7 @@ function TakeTestInner() {
               className={`flex-1 py-2.5 text-xs font-bold transition ${
                 mobileTab === "questions"
                   ? "border-b-2 border-[var(--color-primary)] text-[var(--color-primary)]"
-                  : "text-slate-500"
+                  : "text-[var(--text-secondary)]"
               }`}
             >
               Câu hỏi ({answeredCount}/{test.questions.length})
@@ -1015,7 +1015,7 @@ function TakeTestInner() {
                   <span
                     className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
                       safeBlockIdx === bIdx
-                        ? "bg-white/20 text-white"
+                        ? "bg-[var(--bg-surface)]/20 text-white"
                         : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
                     }`}
                   >
@@ -1377,10 +1377,10 @@ function TakeTestInner() {
                             }}
                             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[11px] font-bold tabular-nums transition ${
                               flagged
-                                ? "bg-[var(--status-flagged)] text-slate-900 ring-2 ring-amber-200"
+                                ? "bg-[var(--status-flagged)] text-[var(--text-primary)] ring-2 ring-amber-200"
                                 : answered
                                   ? "bg-[var(--color-primary)] text-white"
-                                  : "border border-slate-300 bg-white text-slate-600 hover:border-[var(--color-primary)]"
+                                  : "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--color-primary)]"
                             }`}
                           >
                             {idx + 1}
@@ -1413,10 +1413,10 @@ function TakeTestInner() {
                       }}
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold tabular-nums transition ${
                         flagged
-                          ? "bg-[var(--status-flagged)] text-slate-900 ring-2 ring-amber-200"
+                          ? "bg-[var(--status-flagged)] text-[var(--text-primary)] ring-2 ring-amber-200"
                           : answered
                             ? "bg-[var(--color-primary)] text-white"
-                            : "border border-slate-300 bg-white text-slate-600 hover:border-[var(--color-primary)]"
+                            : "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--color-primary)]"
                       }`}
                     >
                       {idx + 1}
@@ -1427,7 +1427,7 @@ function TakeTestInner() {
             )}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-3 text-[11px] font-medium text-slate-500 sm:flex">
+          <div className="hidden shrink-0 items-center gap-3 text-[11px] font-medium text-[var(--text-secondary)] sm:flex">
             <span className="flex items-center gap-1">
               <span className="h-3 w-3 rounded bg-[var(--color-primary)]" /> Đã làm
             </span>
@@ -1435,7 +1435,7 @@ function TakeTestInner() {
               <span className="h-3 w-3 rounded bg-[var(--status-flagged)]" /> Đánh dấu
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-3 w-3 rounded border border-slate-300 bg-white" /> Chưa làm
+              <span className="h-3 w-3 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)]" /> Chưa làm
             </span>
           </div>
         </div>
@@ -1444,29 +1444,29 @@ function TakeTestInner() {
       {/* Submit Confirmation Modal */}
       {showSubmitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[var(--border-default)] bg-white p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-slate-900">
+          <div className="w-full max-w-md rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-2xl">
+            <h3 className="text-lg font-bold text-[var(--text-primary)]">
               Xác nhận nộp bài?
             </h3>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
               <div className="rounded-xl bg-[var(--color-primary-soft)] p-3">
                 <p className="text-lg font-extrabold text-[var(--color-primary)]">{answeredCount}</p>
-                <p className="text-slate-600">Đã làm</p>
+                <p className="text-[var(--text-secondary)]">Đã làm</p>
               </div>
-              <div className="rounded-xl bg-slate-100 p-3">
-                <p className="text-lg font-extrabold text-slate-700">{unansweredCount}</p>
-                <p className="text-slate-600">Chưa làm</p>
+              <div className="rounded-xl bg-[var(--bg-subtle)] p-3">
+                <p className="text-lg font-extrabold text-[var(--text-primary)]">{unansweredCount}</p>
+                <p className="text-[var(--text-secondary)]">Chưa làm</p>
               </div>
               <div className="rounded-xl bg-[var(--status-flagged)] p-3">
                 <p className="text-lg font-extrabold text-amber-700">{flaggedCount}</p>
-                <p className="text-slate-600">Đánh dấu</p>
+                <p className="text-[var(--text-secondary)]">Đánh dấu</p>
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowSubmitModal(false)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-[var(--border-default)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
               >
                 Làm tiếp
               </button>
@@ -1485,12 +1485,12 @@ function TakeTestInner() {
       {/* Anti-Tab-Switch Warning Modal */}
       {warningModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[var(--status-wrong-border)] bg-white p-6 text-center shadow-2xl">
+          <div className="w-full max-w-md rounded-xl border border-[var(--status-wrong-border)] bg-[var(--bg-surface)] p-6 text-center shadow-2xl">
             <ShieldAlert className="mx-auto h-12 w-12 text-[var(--status-wrong-text)]" />
-            <h3 className="mt-3 text-lg font-bold text-slate-900">
+            <h3 className="mt-3 text-lg font-bold text-[var(--text-primary)]">
               Cảnh báo chuyển tab!
             </h3>
-            <p className="mt-2 text-sm text-slate-600">{warningModal}</p>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">{warningModal}</p>
             <button
               onClick={() => setWarningModal(null)}
               className="mt-5 w-full rounded-xl bg-[var(--color-accent-danger)] py-2.5 text-sm font-semibold text-white hover:bg-red-700"
@@ -1508,7 +1508,7 @@ export default function TakeTestPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-slate-600">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-[var(--text-secondary)]">
           Đang tải phòng thi...
         </div>
       }
