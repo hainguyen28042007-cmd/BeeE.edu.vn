@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { canAccessSubjectContent } from "@/lib/permissions";
+import {
+  canAccessSubjectContent,
+  getAccessibleCourseIdsInSubject,
+} from "@/lib/permissions";
 import Navbar from "@/components/Navbar";
 import CourseCard from "@/components/CourseCard";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +48,14 @@ export default async function StudentSubjectPage({
 
   if (!subject) notFound();
 
-  const hasAccess = await canAccessSubjectContent(user, subject.id);
+  const hasSubjectAccess = await canAccessSubjectContent(user, subject.id);
+  const accessibleCourseIds = await getAccessibleCourseIdsInSubject(
+    user,
+    subject.id,
+    subject.isPublic,
+    subject.courses.map((c) => c.id)
+  );
+  const hasAccess = hasSubjectAccess || accessibleCourseIds.size > 0;
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)]">
@@ -139,8 +149,10 @@ export default async function StudentSubjectPage({
                     materialsCount={c._count.materials}
                     flashcardsCount={c._count.flashcards}
                     testsCount={c._count.tests}
-                    hasAccess={hasAccess}
-                    progressPercent={progressPercent}
+                    hasAccess={accessibleCourseIds.has(c.id)}
+                    progressPercent={
+                      accessibleCourseIds.has(c.id) ? progressPercent : undefined
+                    }
                   />
                 );
               })}

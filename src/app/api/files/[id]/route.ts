@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { canAccessSubjectContent } from "@/lib/permissions";
+import { canAccessCourseContent } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getStoredObject } from "@/lib/storage";
 
@@ -25,28 +25,27 @@ export async function GET(
     const [material, group] = await Promise.all([
       prisma.material.findFirst({
         where: { fileUrl },
-        select: { course: { select: { subjectId: true } } },
+        select: { courseId: true },
       }),
       prisma.questionGroup.findFirst({
         where: { audioUrl: fileUrl },
-        select: { test: { select: { course: { select: { subjectId: true } } } } },
+        select: { test: { select: { courseId: true } } },
       }),
     ]);
 
-    const subjectId =
-      material?.course.subjectId ?? group?.test.course.subjectId ?? null;
+    const courseId = material?.courseId ?? group?.test.courseId ?? null;
 
-    if (!subjectId) {
+    if (!courseId) {
       return NextResponse.json(
         { error: "Không có quyền truy cập tệp này" },
         { status: 403 }
       );
     }
 
-    const hasAccess = await canAccessSubjectContent(user, subjectId);
+    const hasAccess = await canAccessCourseContent(user, courseId);
     if (!hasAccess) {
       return NextResponse.json(
-        { error: "Bạn chưa được phân công vào chuyên mục chứa tệp này." },
+        { error: "Bạn chưa được phân công vào khóa học chứa tệp này." },
         { status: 403 }
       );
     }

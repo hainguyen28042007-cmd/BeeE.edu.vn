@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { canAccessSubjectContent } from "@/lib/permissions";
+import {
+  canAccessSubjectContent,
+  getAccessibleCourseIdsInSubject,
+} from "@/lib/permissions";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseCard from "@/components/CourseCard";
@@ -49,9 +52,18 @@ export default async function PublicSubjectPage({
 
   if (!subject) notFound();
 
-  const hasAccess = user
+  const hasSubjectAccess = user
     ? await canAccessSubjectContent(user, subject.id)
     : false;
+  const accessibleCourseIds = user
+    ? await getAccessibleCourseIdsInSubject(
+        user,
+        subject.id,
+        subject.isPublic,
+        subject.courses.map((c) => c.id)
+      )
+    : new Set<string>();
+  const hasAccess = hasSubjectAccess || accessibleCourseIds.size > 0;
 
   const backHref = user
     ? user.role === "TEACHER"
@@ -185,8 +197,10 @@ export default async function PublicSubjectPage({
                     materialsCount={c._count.materials}
                     flashcardsCount={c._count.flashcards}
                     testsCount={c._count.tests}
-                    hasAccess={hasAccess}
-                    progressPercent={progressPercent}
+                    hasAccess={accessibleCourseIds.has(c.id)}
+                    progressPercent={
+                      accessibleCourseIds.has(c.id) ? progressPercent : undefined
+                    }
                   />
                 );
               })}

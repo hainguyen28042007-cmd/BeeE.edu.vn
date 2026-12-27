@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { canAccessSubjectContent } from "@/lib/permissions";
+import { canAccessCourseContent } from "@/lib/permissions";
 import {
   closeExpiredAttemptsForStudent,
   finalizeAndGradeAttempt,
@@ -47,10 +47,10 @@ export async function POST(
     );
   }
 
-  const hasAccess = await canAccessSubjectContent(user, test.course.subjectId);
+  const hasAccess = await canAccessCourseContent(user, test.courseId);
   if (!hasAccess) {
     return NextResponse.json(
-      { error: "Bạn chưa được phân công vào chuyên mục này." },
+      { error: "Bạn chưa được phân công vào khóa học này." },
       { status: 403 }
     );
   }

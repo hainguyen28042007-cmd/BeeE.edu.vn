@@ -27,6 +27,14 @@ export async function GET() {
           },
         },
       },
+      assignedCourses: {
+        select: {
+          courseId: true,
+          course: {
+            select: { id: true, title: true, subjectId: true },
+          },
+        },
+      },
       _count: {
         select: { testAttempts: true },
       },

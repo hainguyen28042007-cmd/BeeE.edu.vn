@@ -38,6 +38,106 @@ export async function canAccessSubjectContent(
 }
 
 /**
+ * Checks whether a user can view materials/flashcards/dictation/tests inside a specific course.
+ * Rules:
+ * - TEACHER always has full access.
+ * - Public subject ("Từ vựng chung") is always open to every student.
+ * - If the student has ANY explicit StudentCourse row in the course's subject,
+ *   ONLY those explicitly assigned courses are accessible (all other courses in that subject are locked).
+ * - Otherwise (no course-level restriction set for that subject), fall back to StudentSubject assignment.
+ */
+export async function canAccessCourseContent(
+  user: AuthUser,
+  courseId: string
+): Promise<boolean> {
+  if (user.role === "TEACHER") return true;
+
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: {
+      id: true,
+      subjectId: true,
+      subject: { select: { isPublic: true } },
+    },
+  });
+
+  if (!course) return false;
+  if (course.subject.isPublic) return true;
+
+  const [directCourse, subjectCourseCount] = await Promise.all([
+    prisma.studentCourse.findUnique({
+      where: {
+        studentId_courseId: {
+          studentId: user.id,
+          courseId: course.id,
+        },
+      },
+      select: { id: true },
+    }),
+    prisma.studentCourse.count({
+      where: {
+        studentId: user.id,
+        course: { subjectId: course.subjectId },
+      },
+    }),
+  ]);
+
+  if (directCourse) return true;
+  if (subjectCourseCount > 0) return false;
+
+  const subjectAssignment = await prisma.studentSubject.findUnique({
+    where: {
+      studentId_subjectId: {
+        studentId: user.id,
+        subjectId: course.subjectId,
+      },
+    },
+    select: { id: true },
+  });
+
+  return Boolean(subjectAssignment);
+}
+
+/**
+ * Given a list of courses in a single subject, returns the set of course IDs
+ * the student is allowed to access.
+ */
+export async function getAccessibleCourseIdsInSubject(
+  user: AuthUser,
+  subjectId: string,
+  subjectIsPublic: boolean,
+  courseIds: string[]
+): Promise<Set<string>> {
+  if (user.role === "TEACHER" || subjectIsPublic) {
+    return new Set(courseIds);
+  }
+
+  const assignedInSubject = await prisma.studentCourse.findMany({
+    where: {
+      studentId: user.id,
+      course: { subjectId },
+    },
+    select: { courseId: true },
+  });
+
+  if (assignedInSubject.length > 0) {
+    return new Set(assignedInSubject.map((r) => r.courseId));
+  }
+
+  const subjectAssignment = await prisma.studentSubject.findUnique({
+    where: {
+      studentId_subjectId: {
+        studentId: user.id,
+        subjectId,
+      },
+    },
+    select: { id: true },
+  });
+
+  return subjectAssignment ? new Set(courseIds) : new Set();
+}
+
+/**
  * Deduplicated per server request with React.cache() (Vercel best practice: server-cache-react).
  */
 export const getStudentAssignedSubjectIds = cache(
@@ -47,5 +147,15 @@ export const getStudentAssignedSubjectIds = cache(
       select: { subjectId: true },
     });
     return new Set(rows.map((r) => r.subjectId));
+  }
+);
+
+export const getStudentAssignedCourseIds = cache(
+  async (studentId: string): Promise<Set<string>> => {
+    const rows = await prisma.studentCourse.findMany({
+      where: { studentId },
+      select: { courseId: true },
+    });
+    return new Set(rows.map((r) => r.courseId));
   }
 );

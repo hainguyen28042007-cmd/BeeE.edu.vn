@@ -29,6 +29,12 @@ export default async function TeacherPage() {
             subject: { select: { id: true, name: true, slug: true } },
           },
         },
+        assignedCourses: {
+          select: {
+            courseId: true,
+            course: { select: { id: true, title: true, subjectId: true } },
+          },
+        },
         _count: { select: { testAttempts: true } },
       },
     }),

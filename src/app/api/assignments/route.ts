@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { canAccessSubjectContent } from "@/lib/permissions";
+import { canAccessCourseContent } from "@/lib/permissions";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -75,17 +75,17 @@ export async function POST(req: Request) {
     );
   }
 
-  // Enforce subject access rule: NEVER assign a test bypassing subject permissions
+  // Enforce course access rule: NEVER assign a test bypassing course/subject permissions
   if (!test.course.subject.isPublic) {
     if (studentId) {
-      const ok = await canAccessSubjectContent(
+      const ok = await canAccessCourseContent(
         { id: studentId, role: "STUDENT" },
-        test.course.subjectId
+        test.courseId
       );
       if (!ok) {
         return NextResponse.json(
           {
-            error: `Học sinh này chưa được phân công vào chuyên mục ${test.course.subject.name}. Hãy phân công chuyên mục trước khi giao bài.`,
+            error: `Học sinh này chưa được phân công vào khóa học "${test.course.title}". Hãy phân công khóa học hoặc chuyên mục trước khi giao bài.`,
           },
           { status: 400 }
         );
@@ -99,16 +99,16 @@ export async function POST(req: Request) {
       });
       const denied: string[] = [];
       for (const m of members) {
-        const ok = await canAccessSubjectContent(
+        const ok = await canAccessCourseContent(
           { id: m.student.id, role: "STUDENT" },
-          test.course.subjectId
+          test.courseId
         );
         if (!ok) denied.push(m.student.name);
       }
       if (denied.length > 0) {
         return NextResponse.json(
           {
-            error: `Không thể giao bài vì các học sinh sau chưa được phân công chuyên mục ${test.course.subject.name}: ${denied.join(", ")}`,
+            error: `Không thể giao bài vì các học sinh sau chưa được phân công khóa học "${test.course.title}": ${denied.join(", ")}`,
           },
           { status: 400 }
         );

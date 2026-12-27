@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { canAccessSubjectContent } from "@/lib/permissions";
+import { canAccessCourseContent } from "@/lib/permissions";
 import Navbar from "@/components/Navbar";
 import StudentCourseClient from "@/components/StudentCourseClient";
 import { Lock } from "lucide-react";
@@ -57,7 +57,7 @@ export default async function StudentCoursePage({
 
   if (!course) notFound();
 
-  const hasAccess = await canAccessSubjectContent(user, course.subjectId);
+  const hasAccess = await canAccessCourseContent(user, course.id);
   if (!hasAccess) {
     return (
       <div className="min-h-screen bg-slate-50">
@@ -66,7 +66,7 @@ export default async function StudentCoursePage({
           <div className="rounded-3xl border border-amber-200 bg-white p-8 shadow-sm">
             <Lock className="mx-auto h-10 w-10 text-amber-500" />
             <h1 className="mt-4 text-xl font-bold text-slate-900">
-              Chưa được phân công vào chuyên mục {course.subject.name}
+              Chưa được phân công vào khóa học {course.title}
             </h1>
             <p className="mt-2 text-sm text-slate-600">
               Bạn không thể xem tài liệu hoặc làm bài kiểm tra của khóa học này. Vui lòng liên hệ giáo viên để được cấp quyền.

@@ -16,6 +16,10 @@ export const assignSubjectsSchema = z.object({
   subjectIds: z.array(z.string()),
 });
 
+export const assignCoursesSchema = z.object({
+  courseIds: z.array(z.string()),
+});
+
 export const resetPasswordSchema = z.object({
   password: z.string().min(6, "Mật khẩu mới tối thiểu 6 ký tự"),
 });
