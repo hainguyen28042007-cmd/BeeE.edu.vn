@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
+  ArrowRight,
   Award,
   BookOpenCheck,
   CheckCircle2,
@@ -77,22 +78,34 @@ export default async function HomePage() {
     <div className="min-h-screen bg-[var(--bg-page)]">
       <Navbar user={null} />
 
-      <main className="mx-auto max-w-[1280px] space-y-14 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        {/* 6 Subjects — Placed right at the top */}
-        <section id="subjects">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="text-[32px] font-bold leading-[1.25] tracking-tight text-[var(--text-primary)] sm:text-[36px]">
-                Sáu chuyên mục học tập
-              </h1>
-              <p className="mt-1 max-w-[68ch] text-[15px] text-[var(--text-secondary)]">
-                Chọn chuyên mục được phân công hoặc truy cập kho Từ vựng chung mở cho tất cả học sinh.
-              </p>
-            </div>
+      <main className="mx-auto max-w-[1280px] space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+        {/* Centered Academic Hero (echoing ieltsonlinetests.com/vi balance, adhering to STYLE.md) */}
+        <section className="academic-card px-6 py-12 text-center sm:px-12 sm:py-16">
+          <h1 className="mx-auto max-w-[26ch] text-[32px] font-bold leading-[1.25] tracking-tight text-[var(--text-primary)] sm:text-[36px]">
+            Nền tảng giao bài và luyện thi Tiếng Anh trực tuyến
+          </h1>
+          <p className="mx-auto mt-3 max-w-[60ch] text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+            Chọn chuyên mục trực tiếp trên thanh điều hướng phía trên hoặc đăng nhập để truy cập tài liệu, flashcard và phòng thi tính giờ.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link href="/login" className={buttonVariants({ size: "lg" })}>
               Đăng nhập vào học
+              <ArrowRight className="h-4 w-4" />
             </Link>
+            <a
+              href="#subjects"
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
+            >
+              Xem 6 chuyên mục
+            </a>
           </div>
+        </section>
+
+        {/* 6 Subjects Grid */}
+        <section id="subjects" className="scroll-mt-32">
+          <h2 className="mb-6 text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
+            Sáu chuyên mục học tập
+          </h2>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {SUBJECT_PREVIEWS.map((sub) => (
@@ -124,7 +137,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Academic Exam Workspace Preview */}
+        {/* Exam Workspace Preview */}
         <section className="grid items-center gap-10 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <h2 className="text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
