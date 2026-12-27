@@ -5,7 +5,11 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/jwt";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/teacher") || pathname.startsWith("/student")) {
+  if (
+    pathname.startsWith("/teacher") ||
+    pathname.startsWith("/student") ||
+    pathname.startsWith("/settings")
+  ) {
     const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
     if (!token) {
       return NextResponse.redirect(new URL("/login", request.url));
@@ -39,5 +43,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/teacher/:path*", "/student/:path*"],
+  matcher: ["/teacher/:path*", "/student/:path*", "/settings/:path*"],
 };

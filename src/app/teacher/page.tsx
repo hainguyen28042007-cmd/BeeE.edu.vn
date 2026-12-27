@@ -22,6 +22,7 @@ export default async function TeacherPage() {
         id: true,
         name: true,
         email: true,
+        avatarUrl: true,
         isActive: true,
         assignedSubjects: {
           select: {

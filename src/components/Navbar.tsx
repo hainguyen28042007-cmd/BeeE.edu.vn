@@ -6,7 +6,7 @@ import {
   Home,
   LayoutDashboard,
   LogOut,
-  User as UserIcon,
+  Settings,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ interface NavbarProps {
     name: string;
     email: string;
     role: string;
+    avatarUrl?: string | null;
   } | null;
 }
 
@@ -82,15 +83,38 @@ export default function Navbar({ user }: NavbarProps) {
               <LayoutDashboard className="h-4 w-4" />
               Bảng điều khiển
             </Link>
-            <div className="hidden items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[14px] md:flex">
-              <UserIcon className="h-4 w-4 text-[var(--color-primary)]" />
-              <span className="font-medium text-[var(--text-primary)]">
+            <Link
+              href="/settings"
+              title="Cài đặt tài khoản"
+              className={cn(
+                "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[14px] transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--bg-subtle)]",
+                pathname === "/settings"
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]"
+                  : "border-[var(--border-default)] bg-[var(--bg-subtle)]"
+              )}
+            >
+              {user.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user.name}
+                  className="h-6 w-6 rounded-full border border-[#FACC15] object-cover"
+                />
+              ) : (
+                <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#FACC15] bg-[var(--color-primary-soft)] text-[11px] font-bold text-[var(--text-primary)]">
+                  {(user.name || user.email).trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+              <span className="hidden max-w-[140px] truncate font-medium text-[var(--text-primary)] md:inline">
                 {user.name}
               </span>
-              <Badge variant={user.role === "TEACHER" ? "solid" : "success"}>
+              <Badge
+                variant={user.role === "TEACHER" ? "solid" : "success"}
+                className="hidden md:inline-flex"
+              >
                 {user.role === "TEACHER" ? "Giáo viên" : "Học sinh"}
               </Badge>
-            </div>
+              <Settings className="h-4 w-4 text-[var(--text-secondary)]" />
+            </Link>
             <Button variant="outline" size="sm" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
               Đăng xuất
