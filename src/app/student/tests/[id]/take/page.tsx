@@ -19,6 +19,10 @@ import {
   XCircle,
 } from "lucide-react";
 import SpeakingRecorder from "@/components/SpeakingRecorder";
+import {
+  groupReadingQuestions,
+  IeltsSectionHeader,
+} from "@/components/IeltsReadingSection";
 
 interface QuestionGroup {
   id: string;
@@ -1313,93 +1317,18 @@ function TakeTestInner() {
               </div>
 
               <div
-                className={`min-w-0 flex-1 space-y-4 lg:block ${
+                className={`min-w-0 flex-1 space-y-5 lg:block ${
                   mobileTab === "questions" ? "block" : "hidden"
                 }`}
               >
-                {/* Dynamic Options Box for MATCHING questions (context-aware by skillTag) */}
-                {(() => {
-                  const matchingItems = activeBlock.items.filter(
-                    ({ q }) =>
-                      q.type === "MATCHING" && q.options && q.options.length > 0
-                  );
-                  if (matchingItems.length === 0) return null;
-                  const firstMatching = matchingItems[0].q;
-                  const headingOptions = firstMatching.options!;
-                  const skillLower = (firstMatching.skillTag ?? "").toLowerCase();
-
-                  const isHeading = skillLower.includes("heading");
-                  const isEndings = skillLower.includes("ending");
-                  const isReusable =
-                    skillLower.includes("information") ||
-                    skillLower.includes("feature") ||
-                    (!isHeading && !isEndings);
-
-                  // Skip redundant box when options are just "A. Paragraph A" / "A. Chapter 1"
-                  const isTrivialLabels = headingOptions.every((o) =>
-                    /^[A-Z]\.\s*(Paragraph\s+[A-Z]|Chapter\s+\d+|Section\s+[A-Z])$/i.test(
-                      o.label.trim()
-                    )
-                  );
-                  if (isTrivialLabels) return null;
-
-                  const panelTitle = isHeading
-                    ? "List of Headings"
-                    : isEndings
-                      ? "List of Sentence Endings"
-                      : skillLower.includes("feature")
-                        ? "List of Categories"
-                        : "List of Options";
-
-                  const usedKeys = new Set(
-                    matchingItems
-                      .map(({ q }) => (answers[q.id] ?? "").trim().toLowerCase())
-                      .filter(Boolean)
-                  );
-
-                  return (
-                    <div className="rounded-xl border border-[var(--color-primary)] bg-[var(--bg-surface)] p-4 shadow-xs">
-                      <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
-                          {panelTitle}
-                        </h3>
-                        {!isReusable ? (
-                          <span className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
-                            Đã dùng: {usedKeys.size}/{headingOptions.length}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-[var(--text-muted)]">
-                            Có thể dùng lại đáp án nhiều lần
-                          </span>
-                        )}
-                      </div>
-                      <ul className="space-y-1.5">
-                        {headingOptions.map((opt) => {
-                          const isUsed =
-                            !isReusable && usedKeys.has(opt.value.toLowerCase());
-                          return (
-                            <li
-                              key={opt.value}
-                              className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
-                                isUsed
-                                  ? "border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-muted)] line-through"
-                                  : "border-[var(--border-default)] bg-[var(--color-primary-soft)] font-medium text-[var(--text-primary)]"
-                              }`}
-                            >
-                              <span>{opt.label}</span>
-                              {isUsed && (
-                                <span className="shrink-0 rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold no-underline text-[var(--status-correct-text)]">
-                                  Đã chọn
-                                </span>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
+                {groupReadingQuestions(activeBlock.items).map((section) => (
+                  <section key={section.key + "_" + section.startNum} className="space-y-3">
+                    <IeltsSectionHeader section={section} answers={answers} />
+                    <div className="space-y-3">
+                      {section.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
                     </div>
-                  );
-                })()}
-                {activeBlock.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
+                  </section>
+                ))}
                 {blocks.length > 1 && (
                   <div className="flex items-center justify-between gap-3 pt-2">
                     <button
