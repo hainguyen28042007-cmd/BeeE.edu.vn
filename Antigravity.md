@@ -183,10 +183,10 @@ edu-assign/
 - [x] Bảng quy đổi điểm thô → band (IELTS) do giáo viên cấu hình theo từng đề; ghi rõ là **ước tính**.
 
 ### Phase 10: Ôn từ vựng & Chép chính tả
-- [ ] Spaced repetition kiểu Leitner 5 hộp (ôn sau 1, 2, 4, 7, 14 ngày).
-- [ ] Chế độ ôn: lật thẻ, trắc nghiệm, gõ lại từ; phát âm bằng Web Speech API.
-- [ ] Chép chính tả: nghe từng câu, chỉnh tốc độ, so sánh và tô màu từ đúng/sai.
-- [ ] Import flashcard và câu chính tả từ CSV.
+- [x] Spaced repetition kiểu Leitner 5 hộp (ôn sau 1, 2, 4, 7, 14 ngày).
+- [x] Chế độ ôn: lật thẻ, trắc nghiệm, gõ lại từ; phát âm bằng Web Speech API.
+- [x] Chép chính tả: nghe từng câu, chỉnh tốc độ, so sánh và tô màu từ đúng/sai.
+- [x] Import flashcard và câu chính tả từ CSV.
 
 ### Phase 11: Lớp học, giao bài & tiến độ
 - [ ] Lớp học, giao bài, hạn nộp, trạng thái (chưa làm / đã nộp / trễ). Giao bài không vượt quyền chuyên mục.

@@ -23,7 +23,24 @@ export default async function StudentCoursePage({
     include: {
       subject: true,
       materials: { orderBy: { createdAt: "desc" } },
-      flashcards: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
+      flashcards: {
+        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+        include: {
+          progress: {
+            where: { studentId: user.id },
+            take: 1,
+          },
+        },
+      },
+      dictationItems: {
+        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+        include: {
+          progress: {
+            where: { studentId: user.id },
+            take: 1,
+          },
+        },
+      },
       tests: {
         orderBy: { createdAt: "desc" },
         include: {
@@ -67,6 +84,23 @@ export default async function StudentCoursePage({
 
   const serializedCourse = {
     ...course,
+    flashcards: course.flashcards.map((fc) => ({
+      id: fc.id,
+      word: fc.word,
+      phonetic: fc.phonetic,
+      meaning: fc.meaning,
+      example: fc.example,
+      box: fc.progress[0]?.box ?? 1,
+      nextReviewAt: fc.progress[0]?.nextReviewAt
+        ? fc.progress[0].nextReviewAt.toISOString()
+        : null,
+    })),
+    dictationItems: course.dictationItems.map((d) => ({
+      id: d.id,
+      audioUrl: d.audioUrl,
+      sentence: d.sentence,
+      bestAccuracy: d.progress[0]?.accuracy,
+    })),
     tests: course.tests.map((t) => ({
       ...t,
       openAt: t.openAt.toISOString(),
@@ -80,9 +114,9 @@ export default async function StudentCoursePage({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg-page)]">
       <Navbar user={user} />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
         <StudentCourseClient course={serializedCourse} />
       </main>
     </div>

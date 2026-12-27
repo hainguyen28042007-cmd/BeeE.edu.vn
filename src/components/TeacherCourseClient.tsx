@@ -46,6 +46,12 @@ interface Test {
   _count: { questions: number; attempts: number };
 }
 
+interface DictationItem {
+  id: string;
+  sentence: string;
+  audioUrl: string | null;
+}
+
 interface Props {
   course: {
     id: string;
@@ -54,6 +60,7 @@ interface Props {
     subject: { name: string; slug: string };
     materials: Material[];
     flashcards: Flashcard[];
+    dictationItems?: DictationItem[];
     tests: Test[];
   };
 }
@@ -66,10 +73,15 @@ function toLocalInputValue(date: Date): string {
 }
 
 export default function TeacherCourseClient({ course }: Props) {
-  const [tab, setTab] = useState<"tests" | "materials" | "flashcards">("tests");
+  const [tab, setTab] = useState<"tests" | "materials" | "flashcards" | "dictation">("tests");
   const [materials, setMaterials] = useState<Material[]>(course.materials);
   const [flashcards, setFlashcards] = useState<Flashcard[]>(course.flashcards);
+  const [dictations, setDictations] = useState<DictationItem[]>(course.dictationItems ?? []);
   const [tests, setTests] = useState<Test[]>(course.tests);
+  const [fcCsv, setFcCsv] = useState("");
+  const [dicSentence, setDicSentence] = useState("");
+  const [dicAudioUrl, setDicAudioUrl] = useState<string | null>(null);
+  const [dicCsv, setDicCsv] = useState("");
 
   // Material form
   const [matTitle, setMatTitle] = useState("");
@@ -276,6 +288,16 @@ export default function TeacherCourseClient({ course }: Props) {
         >
           <Sparkles className="h-4 w-4" />
           Flashcard ({flashcards.length})
+        </button>
+        <button
+          onClick={() => setTab("dictation")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            tab === "dictation"
+              ? "bg-[var(--color-primary)] text-white"
+              : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+          }`}
+        >
+          Chép chính tả ({dictations.length})
         </button>
       </div>
 
@@ -624,6 +646,48 @@ export default function TeacherCourseClient({ course }: Props) {
                 Thêm Flashcard
               </button>
             </form>
+
+            <div className="mt-6 border-t border-[var(--border-default)] pt-4">
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
+                Import nhanh CSV (word,phonetic,meaning,example)
+              </p>
+              <textarea
+                rows={3}
+                value={fcCsv}
+                onChange={(e) => setFcCsv(e.target.value)}
+                placeholder={"Resilient,/rɪˈzɪl.jənt/,Kiên cường,She is very resilient."}
+                className="mt-2 w-full rounded-lg border border-[var(--border-strong)] p-2.5 font-mono text-xs"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  const lines = fcCsv
+                    .split(/\r?\n/)
+                    .map((l) => l.trim())
+                    .filter(Boolean);
+                  const items = lines.map((line) => {
+                    const [word = "", phonetic = "", meaning = "", example = ""] =
+                      line.split(",").map((c) => c.trim());
+                    return { word, phonetic, meaning, example };
+                  });
+                  const res = await fetch("/api/flashcards", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ courseId: course.id, items }),
+                  });
+                  const data = await res.json();
+                  if (res.ok) {
+                    alert(`Đã import ${data.count} flashcard!`);
+                    window.location.reload();
+                  } else {
+                    alert(data.error || "Lỗi import CSV");
+                  }
+                }}
+                className="mt-2 rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)]"
+              >
+                Import Flashcard CSV
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3 lg:col-span-7">
@@ -658,6 +722,158 @@ export default function TeacherCourseClient({ course }: Props) {
                   <button
                     onClick={() => handleDeleteFlashcard(fc.id)}
                     className="rounded-xl border border-[var(--border-default)] p-2 text-[var(--text-muted)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === "dictation" && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs lg:col-span-5">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Thêm câu chép chính tả
+            </h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch("/api/dictation", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    courseId: course.id,
+                    sentence: dicSentence,
+                    audioUrl: dicAudioUrl,
+                  }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  setDictations((prev) => [...prev, data.item]);
+                  setDicSentence("");
+                  setDicAudioUrl(null);
+                } else {
+                  alert(data.error || "Lỗi thêm câu chính tả");
+                }
+              }}
+              className="mt-4 space-y-3 text-sm"
+            >
+              <textarea
+                rows={3}
+                required
+                value={dicSentence}
+                onChange={(e) => setDicSentence(e.target.value)}
+                placeholder="Nhập câu tiếng Anh (VD: The quick brown fox jumps over the lazy dog.)"
+                className="w-full rounded-lg border border-[var(--border-strong)] p-3 text-sm outline-none focus:border-[var(--color-primary)]"
+              />
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]">
+                <Upload className="h-3.5 w-3.5" />
+                {dicAudioUrl
+                  ? "Đã tải Audio"
+                  : "Upload Audio (tùy chọn — nếu bỏ trống sẽ dùng Web Speech)"}
+                <input
+                  type="file"
+                  accept="audio/*"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const fd = new FormData();
+                    fd.append("file", file);
+                    const res = await fetch("/api/upload", {
+                      method: "POST",
+                      body: fd,
+                    });
+                    const data = await res.json();
+                    if (res.ok) setDicAudioUrl(data.fileUrl);
+                  }}
+                  className="hidden"
+                />
+              </label>
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--color-primary)] py-2.5 font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+              >
+                <Plus className="h-4 w-4" />
+                Thêm câu chính tả
+              </button>
+            </form>
+
+            <div className="mt-6 border-t border-[var(--border-default)] pt-4">
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
+                Import nhiều câu (mỗi dòng 1 câu)
+              </p>
+              <textarea
+                rows={3}
+                value={dicCsv}
+                onChange={(e) => setDicCsv(e.target.value)}
+                placeholder={"Practice makes perfect.\nConsistency is the key to success."}
+                className="mt-2 w-full rounded-lg border border-[var(--border-strong)] p-2.5 font-mono text-xs"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  const items = dicCsv
+                    .split(/\r?\n/)
+                    .map((l) => l.trim())
+                    .filter(Boolean)
+                    .map((sentence) => ({ sentence }));
+                  const res = await fetch("/api/dictation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ courseId: course.id, items }),
+                  });
+                  const data = await res.json();
+                  if (res.ok) {
+                    alert(`Đã import ${data.count} câu chính tả!`);
+                    window.location.reload();
+                  } else {
+                    alert(data.error || "Lỗi import");
+                  }
+                }}
+                className="mt-2 rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)]"
+              >
+                Import danh sách câu
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3 lg:col-span-7">
+            {dictations.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
+                Chưa có câu chép chính tả nào.
+              </div>
+            ) : (
+              dictations.map((d, idx) => (
+                <div
+                  key={d.id}
+                  className="flex items-start justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs"
+                >
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+                      Câu {idx + 1}
+                    </span>
+                    <p className="mt-1 text-sm text-[var(--text-primary)]">
+                      {d.sentence}
+                    </p>
+                    {d.audioUrl && (
+                      <audio controls className="mt-2 h-8 w-64" src={d.audioUrl} />
+                    )}
+                  </div>
+                  <button
+                    onClick={async () => {
+                      const res = await fetch(`/api/dictation/${d.id}`, {
+                        method: "DELETE",
+                      });
+                      if (res.ok) {
+                        setDictations((prev) =>
+                          prev.filter((item) => item.id !== d.id)
+                        );
+                      }
+                    }}
+                    className="rounded-lg border border-[var(--border-default)] p-2 text-[var(--text-muted)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

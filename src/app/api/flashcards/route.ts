@@ -11,6 +11,36 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
+
+    // Bulk import support: { courseId, items: [...] }
+    if (Array.isArray(body?.items)) {
+      const courseId = String(body.courseId || "");
+      if (!courseId) {
+        return NextResponse.json({ error: "Thiếu courseId" }, { status: 400 });
+      }
+      const existingCount = await prisma.flashcard.count({ where: { courseId } });
+      const validItems = (body.items as Array<Record<string, unknown>>)
+        .map((it, idx) => ({
+          courseId,
+          word: String(it?.word ?? "").trim(),
+          phonetic: String(it?.phonetic ?? "").trim(),
+          meaning: String(it?.meaning ?? "").trim(),
+          example: String(it?.example ?? "").trim(),
+          order: existingCount + idx + 1,
+        }))
+        .filter((it) => it.word && it.meaning);
+
+      if (validItems.length === 0) {
+        return NextResponse.json(
+          { error: "Không có dòng flashcard hợp lệ" },
+          { status: 400 }
+        );
+      }
+
+      await prisma.flashcard.createMany({ data: validItems });
+      return NextResponse.json({ count: validItems.length }, { status: 201 });
+    }
+
     const parsed = flashcardSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

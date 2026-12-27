@@ -5,18 +5,22 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Eye,
   FileText,
+  Headphones,
   Play,
-  RotateCw,
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import FlashcardPractice, {
+  type FlashcardWithProgress,
+} from "@/components/FlashcardPractice";
+import DictationPractice, {
+  type DictationItemClient,
+} from "@/components/DictationPractice";
 import { cn } from "@/lib/utils";
 
 interface Material {
@@ -67,18 +71,16 @@ interface Props {
     description: string;
     subject: { name: string; slug: string };
     materials: Material[];
-    flashcards: Flashcard[];
+    flashcards: FlashcardWithProgress[];
+    dictationItems: DictationItemClient[];
     tests: Test[];
   };
 }
 
 export default function StudentCourseClient({ course }: Props) {
-  const [tab, setTab] = useState<"tests" | "materials" | "flashcards">("tests");
-  const [fcIndex, setFcIndex] = useState(0);
-  const [flipped, setFlipped] = useState(false);
+  const [tab, setTab] = useState<"tests" | "materials" | "flashcards" | "dictation">("tests");
 
   const now = new Date();
-  const currentCard = course.flashcards[fcIndex];
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-6">
@@ -150,7 +152,24 @@ export default function StudentCourseClient({ course }: Props) {
             )}
           >
             <Sparkles className="h-4 w-4" />
-            Flashcard ({course.flashcards.length})
+            Ôn Flashcard ({course.flashcards.length})
+          </button>
+        )}
+
+        {course.dictationItems.length > 0 && (
+          <button
+            role="tab"
+            aria-selected={tab === "dictation"}
+            onClick={() => setTab("dictation")}
+            className={cn(
+              "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] tabular-nums",
+              tab === "dictation"
+                ? "bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-primary)]"
+                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] hover:bg-[var(--bg-subtle)]"
+            )}
+          >
+            <Headphones className="h-4 w-4" />
+            Chép chính tả ({course.dictationItems.length})
           </button>
         )}
       </div>
@@ -382,83 +401,11 @@ export default function StudentCourseClient({ course }: Props) {
         </section>
       )}
 
-      {/* Flashcards Tab */}
-      {tab === "flashcards" && currentCard && (
-        <div className="mx-auto max-w-xl space-y-5">
-          <button
-            type="button"
-            onClick={() => setFlipped((f) => !f)}
-            className="academic-card flex min-h-[240px] w-full flex-col items-center justify-center p-8 text-center transition-colors hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-          >
-            {!flipped ? (
-              <>
-                <Badge variant="default" className="mb-3">
-                  Mặt trước
-                </Badge>
-                <h3 className="text-[32px] font-bold leading-[1.25] text-[var(--text-primary)]">
-                  {currentCard.word}
-                </h3>
-                {currentCard.phonetic && (
-                  <p className="mt-2 font-mono text-[14px] text-[var(--text-secondary)]">
-                    {currentCard.phonetic}
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <Badge variant="success" className="mb-3">
-                  Nghĩa & Ví dụ
-                </Badge>
-                <h3 className="text-[24px] font-bold leading-[1.3] text-[var(--status-correct-text)]">
-                  {currentCard.meaning}
-                </h3>
-                {currentCard.example && (
-                  <p className="mt-3 max-w-[48ch] text-[15px] italic text-[var(--text-secondary)]">
-                    &ldquo;{currentCard.example}&rdquo;
-                  </p>
-                )}
-              </>
-            )}
-          </button>
+      {/* Flashcards Tab (Leitner 5-box SRS + 3 modes) */}
+      {tab === "flashcards" && <FlashcardPractice cards={course.flashcards} />}
 
-          <div className="flex items-center justify-between">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setFlipped(false);
-                setFcIndex((i) =>
-                  i === 0 ? course.flashcards.length - 1 : i - 1
-                );
-              }}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Thẻ trước
-            </Button>
-
-            <button
-              type="button"
-              onClick={() => setFlipped((f) => !f)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[13px] font-semibold text-[var(--color-primary)] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-              {fcIndex + 1} / {course.flashcards.length}
-            </button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setFlipped(false);
-                setFcIndex((i) => (i + 1) % course.flashcards.length);
-              }}
-            >
-              Thẻ tiếp
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* Dictation Tab */}
+      {tab === "dictation" && <DictationPractice items={course.dictationItems} />}
     </div>
   );
 }

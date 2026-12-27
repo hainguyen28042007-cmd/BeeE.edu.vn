@@ -21,6 +21,7 @@ export default async function TeacherCoursePage({
       subject: true,
       materials: { orderBy: { createdAt: "desc" } },
       flashcards: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
+      dictationItems: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
       tests: {
         orderBy: { createdAt: "desc" },
         include: {
