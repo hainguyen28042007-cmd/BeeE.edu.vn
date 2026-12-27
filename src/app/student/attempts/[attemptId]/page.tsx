@@ -137,7 +137,7 @@ export default function AttemptReviewPage() {
     return (
       <>
         {text.slice(0, idx)}
-        <mark className="rounded bg-amber-300 px-1 font-medium text-slate-900 ring-2 ring-amber-400">
+        <mark className="rounded bg-[var(--status-flagged)] px-1 font-medium text-slate-900 ring-2 ring-amber-400">
           {text.slice(idx, idx + term.length)}
         </mark>
         {text.slice(idx + term.length)}
@@ -147,12 +147,12 @@ export default function AttemptReviewPage() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-sky-50/40 p-4">
-        <div className="rounded-2xl border border-red-200 bg-white p-8 text-center">
-          <p className="font-semibold text-red-600">{error}</p>
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] p-4">
+        <div className="rounded-xl border border-[var(--status-wrong-border)] bg-white p-8 text-center">
+          <p className="font-semibold text-[var(--status-wrong-text)]">{error}</p>
           <Link
             href="/"
-            className="mt-4 inline-block text-sm font-semibold text-sky-600 underline"
+            className="mt-4 inline-block text-sm font-semibold text-[var(--color-primary)] underline"
           >
             Về trang chủ
           </Link>
@@ -163,7 +163,7 @@ export default function AttemptReviewPage() {
 
   if (!attempt) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-sky-50/40 text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-slate-500">
         Đang tải kết quả bài làm...
       </div>
     );
@@ -184,12 +184,12 @@ export default function AttemptReviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-sky-50/40 py-8">
+    <div className="min-h-screen bg-[var(--bg-page)] py-8">
       <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/student/courses/${attempt.test.courseId}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-[var(--color-primary)]"
           >
             <ArrowLeft className="h-4 w-4" />
             Quay lại {attempt.test.courseTitle}
@@ -199,21 +199,21 @@ export default function AttemptReviewPage() {
             <button
               type="button"
               onClick={() => handleSaveSelectedWord()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-correct-text)] hover:bg-[var(--status-correct-bg)]"
             >
               <BookmarkPlus className="h-4 w-4" />
               Lưu từ đang bôi đen
             </button>
             <Link
               href="/student/mistakes"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
             >
               <BookOpen className="h-4 w-4" />
               Sổ lỗi sai
             </Link>
             <Link
               href="/student/vocabulary"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
             >
               <Sparkles className="h-4 w-4" />
               Sổ từ vựng
@@ -222,23 +222,23 @@ export default function AttemptReviewPage() {
         </div>
 
         {savedToast && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">
+          <div className="rounded-xl border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] px-4 py-2.5 text-xs font-semibold text-[var(--status-correct-text)]">
             {savedToast}
           </div>
         )}
 
         {/* Summary Card */}
-        <div className="rounded-3xl border border-sky-200 bg-white p-6 shadow-xs sm:p-8">
+        <div className="rounded-xl border border-[var(--border-default)] bg-white p-6 shadow-xs sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
+                <span className="rounded-lg bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-primary)]">
                   {attempt.test.subjectName}
                 </span>
                 <span
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
                     attempt.mode === "PRACTICE"
-                      ? "bg-emerald-100 text-emerald-700"
+                      ? "bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
                       : "bg-slate-100 text-slate-700"
                   }`}
                 >
@@ -257,23 +257,23 @@ export default function AttemptReviewPage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <div className="rounded-2xl bg-sky-50 px-6 py-4 text-center">
-                <p className="text-xs font-semibold uppercase text-sky-600">
+              <div className="rounded-xl bg-[var(--color-primary-soft)] px-6 py-4 text-center">
+                <p className="text-xs font-semibold uppercase text-[var(--color-primary)]">
                   Tổng điểm
                 </p>
-                <p className="mt-1 text-3xl font-extrabold text-sky-700">
+                <p className="mt-1 text-3xl font-extrabold text-[var(--color-primary)]">
                   {attempt.score} / {attempt.maxScore}
                 </p>
               </div>
               {attempt.estimatedBand !== null && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-center">
-                  <p className="text-[11px] font-semibold uppercase text-emerald-700">
+                <div className="rounded-xl border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] px-5 py-4 text-center">
+                  <p className="text-[11px] font-semibold uppercase text-[var(--status-correct-text)]">
                     Band ước tính
                   </p>
-                  <p className="mt-1 text-3xl font-extrabold text-emerald-700">
+                  <p className="mt-1 text-3xl font-extrabold text-[var(--status-correct-text)]">
                     {attempt.estimatedBand.toFixed(1)}
                   </p>
-                  <p className="text-[10px] text-emerald-600">
+                  <p className="text-[10px] text-[var(--status-correct-text)]">
                     (Chỉ mang tính tham khảo)
                   </p>
                 </div>
@@ -282,8 +282,8 @@ export default function AttemptReviewPage() {
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 p-3.5 text-sm text-emerald-800">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+            <div className="flex items-center gap-2.5 rounded-xl bg-[var(--status-correct-bg)] p-3.5 text-sm text-[var(--status-correct-text)]">
+              <CheckCircle2 className="h-5 w-5 text-[var(--status-correct-text)]" />
               <span>
                 Đúng: <strong>{correctCount}</strong> / Sai:{" "}
                 <strong>{wrongCount}</strong>
@@ -292,7 +292,7 @@ export default function AttemptReviewPage() {
             <div
               className={`flex items-center gap-2.5 rounded-xl p-3.5 text-sm ${
                 attempt.tabSwitchCount > 0
-                  ? "bg-red-50 text-red-800"
+                  ? "bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
                   : "bg-slate-100 text-slate-700"
               }`}
             >
@@ -316,16 +316,16 @@ export default function AttemptReviewPage() {
 
         {/* Teacher-provided vocab list for this test */}
         {attempt.canReviewDetails && attempt.test.vocabList.length > 0 && (
-          <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-xs">
+          <div className="rounded-xl border border-[var(--border-default)] bg-white p-6 shadow-xs">
             <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
-              <Sparkles className="h-5 w-5 text-sky-600" />
+              <Sparkles className="h-5 w-5 text-[var(--color-primary)]" />
               Từ vựng trọng tâm của đề ({attempt.test.vocabList.length})
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {attempt.test.vocabList.map((v) => (
                 <div
                   key={v.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-sky-50/40 p-3.5"
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[var(--bg-page)] p-3.5"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -334,7 +334,7 @@ export default function AttemptReviewPage() {
                         <span className="text-xs text-slate-500">{v.phonetic}</span>
                       )}
                     </div>
-                    <p className="mt-1 text-xs font-medium text-sky-800">
+                    <p className="mt-1 text-xs font-medium text-[var(--color-primary)]">
                       {v.meaning}
                     </p>
                     {v.example && (
@@ -346,7 +346,7 @@ export default function AttemptReviewPage() {
                   <button
                     type="button"
                     onClick={() => saveWord(v.word, v.meaning)}
-                    className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-lg border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
+                    className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-lg border border-[var(--border-default)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
                   >
                     <BookmarkPlus className="h-3 w-3" />
                     Lưu vào sổ từ
@@ -359,7 +359,7 @@ export default function AttemptReviewPage() {
 
         {/* Review Policy Notice or Details */}
         {!attempt.canReviewDetails ? (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+          <div className="flex items-start gap-3 rounded-xl border border-[var(--color-accent)] bg-[var(--status-flagged)] p-5 text-sm text-[var(--text-primary)]">
             <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
             <div>
               <p className="font-semibold">
@@ -382,9 +382,9 @@ export default function AttemptReviewPage() {
                   <div
                     key={grp.id}
                     id={`review-group-${grp.id}`}
-                    className="rounded-2xl border border-sky-200 bg-white p-5 shadow-xs"
+                    className="rounded-xl border border-[var(--border-default)] bg-white p-5 shadow-xs"
                   >
-                    <h3 className="text-sm font-bold text-sky-800">
+                    <h3 className="text-sm font-bold text-[var(--color-primary)]">
                       {grp.title || "Bài đọc / Nghe"}
                     </h3>
                     {grp.audioUrl && (
@@ -407,7 +407,7 @@ export default function AttemptReviewPage() {
                               [grp.id]: !prev[grp.id],
                             }))
                           }
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:underline"
                         >
                           <FileText className="h-3.5 w-3.5" />
                           {openTranscripts[grp.id]
@@ -442,7 +442,7 @@ export default function AttemptReviewPage() {
                   onClick={() => setOnlyWrong((v) => !v)}
                   className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
                     onlyWrong
-                      ? "border-red-600 bg-red-50 text-red-700"
+                      ? "border-red-600 bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
                       : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -453,7 +453,7 @@ export default function AttemptReviewPage() {
               </div>
 
               {displayedQuestions.length === 0 ? (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center text-sm font-medium text-emerald-800">
+                <div className="rounded-xl border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] p-6 text-center text-sm font-medium text-[var(--status-correct-text)]">
                   Tuyệt vời! Bạn không có câu nào làm sai.
                 </div>
               ) : (
@@ -462,8 +462,8 @@ export default function AttemptReviewPage() {
                   return (
                     <div
                       key={q.id}
-                      className={`rounded-2xl border bg-white p-6 shadow-xs ${
-                        q.isCorrect ? "border-emerald-200" : "border-red-200"
+                      className={`rounded-xl border bg-white p-6 shadow-xs ${
+                        q.isCorrect ? "border-[var(--status-correct-border)]" : "border-[var(--status-wrong-border)]"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -499,19 +499,19 @@ export default function AttemptReviewPage() {
                                     block: "center",
                                   });
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-200"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-flagged)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--status-flagged)]"
                             >
                               <Crosshair className="h-3.5 w-3.5" />
                               Định vị
                             </button>
                           )}
                           {q.isCorrect ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-correct-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-correct-text)]">
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Đúng
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-wrong-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-wrong-text)]">
                               <XCircle className="h-3.5 w-3.5" />
                               Sai
                             </span>
@@ -534,9 +534,9 @@ export default function AttemptReviewPage() {
                                 key={oIdx}
                                 className={`rounded-xl border px-3.5 py-2 ${
                                   isRightAns
-                                    ? "border-emerald-500 bg-emerald-50 font-semibold text-emerald-800"
+                                    ? "border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] font-semibold text-[var(--status-correct-text)]"
                                     : isStudentChoice
-                                      ? "border-red-400 bg-red-50 text-red-800"
+                                      ? "border-[var(--status-wrong-border)] bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
                                       : "border-slate-100 text-slate-600"
                                 }`}
                               >
@@ -553,14 +553,14 @@ export default function AttemptReviewPage() {
                             Bạn trả lời:{" "}
                             <strong
                               className={
-                                q.isCorrect ? "text-emerald-700" : "text-red-600"
+                                q.isCorrect ? "text-[var(--status-correct-text)]" : "text-[var(--status-wrong-text)]"
                               }
                             >
                               {q.studentAnswer || "(Bỏ trống)"}
                             </strong>
                           </p>
                           {!q.isCorrect && q.correctAnswer && (
-                            <p className="text-emerald-700">
+                            <p className="text-[var(--status-correct-text)]">
                               Đáp án đúng: <strong>{q.correctAnswer}</strong>
                             </p>
                           )}
@@ -568,14 +568,14 @@ export default function AttemptReviewPage() {
                       )}
 
                       {q.evidence && (
-                        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs italic text-amber-900">
+                        <div className="mt-3 rounded-xl border border-[var(--color-accent)] bg-[var(--status-flagged)]/70 p-2.5 text-xs italic text-[var(--text-primary)]">
                           <strong>Bằng chứng:</strong> &ldquo;{q.evidence}&rdquo;
                         </div>
                       )}
 
                       {q.explanation && (
-                        <div className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
-                          <strong>Giải thích:</strong> {q.explanation}
+                        <div className="mt-2 rounded-r-lg border-l-4 border-[var(--color-primary)] bg-[var(--color-primary-soft)] p-4 text-[14px] leading-[1.6] text-[var(--text-primary)]">
+                          <strong className="text-[var(--color-primary)]">Giải thích:</strong> {q.explanation}
                         </div>
                       )}
                     </div>

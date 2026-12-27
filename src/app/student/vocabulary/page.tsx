@@ -54,18 +54,18 @@ export default function SavedVocabularyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-sky-50/40 py-8">
+    <div className="min-h-screen bg-[var(--bg-page)] py-8">
       <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
         <div>
           <Link
             href="/student"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-[var(--color-primary)]"
           >
             <ArrowLeft className="h-4 w-4" />
             Quay lại Dashboard
           </Link>
           <h1 className="mt-2 flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <Sparkles className="h-6 w-6 text-sky-600" />
+            <Sparkles className="h-6 w-6 text-[var(--color-primary)]" />
             Sổ từ vựng đã lưu ({words.length})
           </h1>
           <p className="text-sm text-slate-500">
@@ -75,7 +75,7 @@ export default function SavedVocabularyPage() {
 
         <form
           onSubmit={handleAdd}
-          className="flex flex-col gap-3 rounded-2xl border border-sky-100 bg-white p-5 shadow-xs sm:flex-row"
+          className="flex flex-col gap-3 rounded-xl border border-[var(--border-default)] bg-white p-5 shadow-xs sm:flex-row"
         >
           <input
             type="text"
@@ -95,7 +95,7 @@ export default function SavedVocabularyPage() {
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
           >
             <Plus className="h-4 w-4" />
             Thêm từ
@@ -105,7 +105,7 @@ export default function SavedVocabularyPage() {
         {loading ? (
           <p className="py-8 text-center text-sm text-slate-500">Đang tải...</p>
         ) : words.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-sky-200 bg-white p-10 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-dashed border-[var(--border-default)] bg-white p-10 text-center text-sm text-slate-500">
             Bạn chưa lưu từ vựng nào.
           </div>
         ) : (
@@ -113,11 +113,11 @@ export default function SavedVocabularyPage() {
             {words.map((w) => (
               <div
                 key={w.id}
-                className="flex items-start justify-between rounded-2xl border border-sky-100 bg-white p-4 shadow-xs"
+                className="flex items-start justify-between rounded-xl border border-[var(--border-default)] bg-white p-4 shadow-xs"
               >
                 <div>
                   <p className="font-bold text-slate-900">{w.word}</p>
-                  <p className="mt-1 text-sm font-medium text-sky-700">
+                  <p className="mt-1 text-sm font-medium text-[var(--color-primary)]">
                     {w.meaning}
                   </p>
                   {w.sourceQuestion && (
@@ -130,7 +130,7 @@ export default function SavedVocabularyPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(w.id)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

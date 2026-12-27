@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { getStudentAssignedSubjectIds } from "@/lib/permissions";
 import { closeExpiredAttemptsForStudent } from "@/lib/grading";
 import Navbar from "@/components/Navbar";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   ArrowRight,
   Award,
@@ -71,88 +73,87 @@ export default async function StudentDashboardPage() {
       : 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50/60 to-white">
+    <div className="min-h-screen bg-[var(--bg-page)]">
       <Navbar user={user} />
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
-        {/* Welcome Banner */}
-        <div className="rounded-3xl border border-sky-200 bg-white p-6 shadow-xs sm:p-8">
+      <main className="mx-auto max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+        {/* Summary Card */}
+        <section className="academic-card p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">
-                Xin chào, <span className="text-sky-600">{user.name}</span>
+              <h1 className="text-[32px] font-bold leading-[1.25] text-[var(--text-primary)]">
+                Xin chào, {user.name}
               </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                Truy cập các chuyên mục được phân công và mục Từ vựng chung. Các chuyên mục chưa phân công chỉ xem được giới thiệu tổng quan.
+              <p className="mt-1 max-w-[68ch] text-[15px] text-[var(--text-secondary)]">
+                Truy cập các chuyên mục được phân công và kho Từ vựng chung.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/student/mistakes"
-                className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
               >
                 Sổ lỗi sai
               </Link>
               <Link
                 href="/student/vocabulary"
-                className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                className={buttonVariants({ variant: "soft", size: "sm" })}
               >
                 Sổ từ vựng đã lưu
               </Link>
             </div>
           </div>
 
-          {/* Progress Summary Cards */}
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="flex items-center gap-3.5 rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
                 <Award className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
                   Chuyên mục mở khóa
                 </p>
-                <p className="text-xl font-extrabold text-slate-900">
+                <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
                   {unlockedCount} / {subjects.length}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500 text-white shadow-xs">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                 <BookOpenCheck className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
                   Bài kiểm tra đã nộp
                 </p>
-                <p className="text-xl font-extrabold text-slate-900">
+                <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
                   {completedAttempts.length}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]">
                 <TrendingUp className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
                   Tỉ lệ chính xác TB
                 </p>
-                <p className="text-xl font-extrabold text-slate-900">
+                <p className="font-mono text-[20px] font-bold text-[var(--text-primary)] tabular-nums">
                   {completedAttempts.length > 0 ? `${avgPercent}%` : "—"}
                 </p>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* 6 Subjects Grid */}
         <section>
-          <h2 className="mb-4 text-lg font-bold text-slate-900">
+          <h2 className="mb-6 text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
             6 Chuyên mục học tập
           </h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {subjects.map((sub) => {
               const isAssigned = assignedIds.has(sub.id);
               const hasAccess = sub.isPublic || isAssigned;
@@ -161,59 +162,52 @@ export default async function StudentDashboardPage() {
                 <Link
                   key={sub.id}
                   href={`/student/subjects/${sub.slug}`}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-6 shadow-xs transition ${
+                  className={`flex flex-col justify-between rounded-xl border p-6 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
                     hasAccess
-                      ? "border-sky-200 bg-white hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md"
-                      : "border-slate-200 bg-slate-50/90 hover:border-slate-300"
+                      ? "academic-card hover:border-[var(--color-primary)]"
+                      : "border-[var(--border-default)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]"
                   }`}
                 >
-                  <div
-                    className={`absolute inset-x-0 top-0 h-1 ${
-                      sub.isPublic
-                        ? "bg-emerald-500"
-                        : isAssigned
-                          ? "bg-sky-500"
-                          : "bg-slate-300"
-                    }`}
-                  />
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-lg font-bold text-slate-900">
+                      <span className="text-[18px] font-semibold leading-[1.4] text-[var(--text-primary)]">
                         {sub.name}
                       </span>
                       {sub.isPublic ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                          <Globe className="h-3.5 w-3.5" />
+                        <Badge variant="success">
+                          <Globe className="h-3 w-3" />
                           Mở chung
-                        </span>
+                        </Badge>
                       ) : isAssigned ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-700">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        <Badge variant="default">
+                          <CheckCircle2 className="h-3 w-3" />
                           Đã phân công
-                        </span>
+                        </Badge>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                          <Lock className="h-3.5 w-3.5" />
+                        <Badge variant="neutral">
+                          <Lock className="h-3 w-3" />
                           Chưa phân công
-                        </span>
+                        </Badge>
                       )}
                     </div>
-                    <p className="mt-2.5 text-sm text-slate-600">
+                    <p className="mt-2 line-clamp-2 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
                       {sub.description}
                     </p>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-semibold">
-                    <span className="text-slate-500">
+                  <div className="mt-5 flex items-center justify-between border-t border-[var(--border-default)] pt-4 text-[13px] font-semibold tabular-nums">
+                    <span className="text-[var(--text-secondary)]">
                       {sub._count.courses} khóa học
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 transition group-hover:translate-x-0.5 ${
-                        hasAccess ? "text-sky-600" : "text-slate-500"
+                      className={`inline-flex items-center gap-1 ${
+                        hasAccess
+                          ? "text-[var(--color-primary)]"
+                          : "text-[var(--text-secondary)]"
                       }`}
                     >
                       {hasAccess ? "Vào học" : "Xem tổng quan"}
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
                 </Link>
@@ -224,39 +218,39 @@ export default async function StudentDashboardPage() {
 
         {/* Recent Attempts */}
         {completedAttempts.length > 0 && (
-          <section className="rounded-2xl border border-sky-100 bg-white p-6 shadow-xs">
-            <h2 className="mb-4 text-base font-bold text-slate-900">
+          <section className="academic-card p-6">
+            <h2 className="mb-4 text-[18px] font-semibold leading-[1.4] text-[var(--text-primary)]">
               Lịch sử làm bài gần đây
             </h2>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[var(--border-default)]">
               {completedAttempts.map((a) => (
                 <div
                   key={a.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-[14px]"
                 >
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="default">
                         {a.test.course.subject.name}
-                      </span>
-                      <span className="font-semibold text-slate-900">
+                      </Badge>
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {a.test.title}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {a.test.course.title} •{" "}
+                    <p className="mt-1 text-[13px] text-[var(--text-secondary)] tabular-nums">
+                      {a.test.course.title}
                       {a.submittedAt
-                        ? new Date(a.submittedAt).toLocaleString("vi-VN")
+                        ? ` — ${new Date(a.submittedAt).toLocaleString("vi-VN")}`
                         : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-sky-700">
+                    <span className="font-mono font-semibold text-[var(--color-primary)] tabular-nums">
                       {a.score} / {a.maxScore}
                     </span>
                     <Link
                       href={`/student/attempts/${a.id}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100"
+                      className={buttonVariants({ variant: "soft", size: "sm" })}
                     >
                       <Eye className="h-3.5 w-3.5" />
                       Xem lỗi sai

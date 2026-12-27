@@ -25,8 +25,8 @@ export default function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href={
             user
@@ -35,12 +35,12 @@ export default function Navbar({ user }: NavbarProps) {
                 : "/student"
               : "/"
           }
-          className="flex items-center gap-2.5 font-bold text-slate-900"
+          className="flex items-center gap-2.5 rounded-lg font-bold text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
             <BookOpen className="h-5 w-5" />
           </span>
-          <span className="text-lg tracking-tight">BeeE</span>
+          <span className="text-[18px] tracking-tight">BeeE</span>
         </Link>
 
         {user ? (
@@ -55,9 +55,11 @@ export default function Navbar({ user }: NavbarProps) {
               <LayoutDashboard className="h-4 w-4" />
               Bảng điều khiển
             </Link>
-            <div className="hidden items-center gap-2 rounded-full border border-sky-100 bg-sky-50/70 px-3 py-1.5 text-sm sm:flex">
-              <UserIcon className="h-4 w-4 text-sky-600" />
-              <span className="font-medium text-slate-800">{user.name}</span>
+            <div className="hidden items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[14px] sm:flex">
+              <UserIcon className="h-4 w-4 text-[var(--color-primary)]" />
+              <span className="font-medium text-[var(--text-primary)]">
+                {user.name}
+              </span>
               <Badge variant={user.role === "TEACHER" ? "solid" : "success"}>
                 {user.role === "TEACHER" ? "Giáo viên" : "Học sinh"}
               </Badge>

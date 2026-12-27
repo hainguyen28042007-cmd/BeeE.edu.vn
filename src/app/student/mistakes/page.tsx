@@ -99,19 +99,19 @@ export default function MistakesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-sky-50/40 py-8">
+    <div className="min-h-screen bg-[var(--bg-page)] py-8">
       <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link
               href="/student"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-[var(--color-primary)]"
             >
               <ArrowLeft className="h-4 w-4" />
               Quay lại Dashboard
             </Link>
             <h1 className="mt-2 flex items-center gap-2 text-2xl font-bold text-slate-900">
-              <BookOpen className="h-6 w-6 text-sky-600" />
+              <BookOpen className="h-6 w-6 text-[var(--color-primary)]" />
               Sổ lỗi sai
             </h1>
             <p className="text-sm text-slate-500">
@@ -121,7 +121,7 @@ export default function MistakesPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-3 rounded-2xl border border-sky-100 bg-white p-4 shadow-xs text-sm">
+        <div className="flex flex-wrap gap-3 rounded-xl border border-[var(--border-default)] bg-white p-4 shadow-xs text-sm">
           <select
             value={subjectSlug}
             onChange={(e) => setSubjectSlug(e.target.value)}
@@ -158,7 +158,7 @@ export default function MistakesPage() {
         {loading ? (
           <p className="py-8 text-center text-sm text-slate-500">Đang tải...</p>
         ) : mistakes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-sky-200 bg-white p-10 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-dashed border-[var(--border-default)] bg-white p-10 text-center text-sm text-slate-500">
             Không có lỗi sai nào khớp với bộ lọc hiện tại.
           </div>
         ) : (
@@ -168,11 +168,11 @@ export default function MistakesPage() {
               return (
                 <div
                   key={m.questionId}
-                  className="rounded-2xl border border-sky-100 bg-white p-6 shadow-xs"
+                  className="rounded-xl border border-[var(--border-default)] bg-white p-6 shadow-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-md bg-sky-100 px-2 py-0.5 font-semibold text-sky-700">
+                      <span className="rounded-md bg-[var(--color-primary-soft)] px-2 py-0.5 font-semibold text-[var(--color-primary)]">
                         {m.subjectName}
                       </span>
                       <span className="text-slate-500">{m.testTitle}</span>
@@ -187,8 +187,8 @@ export default function MistakesPage() {
                       onClick={() => saveNote(m.questionId, !m.resolved)}
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
                         m.resolved
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-amber-100 text-amber-800"
+                          ? "bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                          : "bg-[var(--status-flagged)] text-[var(--color-accent)]"
                       }`}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -199,8 +199,8 @@ export default function MistakesPage() {
                   <p className="mt-3 font-medium text-slate-900">{m.prompt}</p>
 
                   {/* Retry section */}
-                  <div className="mt-4 rounded-xl bg-sky-50/60 p-4">
-                    <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-sky-800">
+                  <div className="mt-4 rounded-xl bg-[var(--color-primary-soft)] p-4">
+                    <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)]">
                       <RotateCcw className="h-3.5 w-3.5" />
                       Làm lại câu này:
                     </p>
@@ -242,7 +242,7 @@ export default function MistakesPage() {
                     <button
                       type="button"
                       onClick={() => handleRetry(m.questionId)}
-                      className="mt-2.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                      className="mt-2.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
                     >
                       Kiểm tra lại
                     </button>
@@ -251,8 +251,8 @@ export default function MistakesPage() {
                       <div
                         className={`mt-2.5 rounded-lg p-2.5 text-xs ${
                           rr.isCorrect
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-red-100 text-red-800"
+                            ? "bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                            : "bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
                         }`}
                       >
                         <p className="flex items-center gap-1 font-bold">
@@ -290,7 +290,7 @@ export default function MistakesPage() {
                     <button
                       type="button"
                       onClick={() => saveNote(m.questionId)}
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--border-default)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
                     >
                       <Save className="h-3.5 w-3.5" />
                       Lưu ghi chú
