@@ -18,6 +18,7 @@ import {
   Wifi,
   XCircle,
 } from "lucide-react";
+import SpeakingRecorder from "@/components/SpeakingRecorder";
 
 interface QuestionGroup {
   id: string;
@@ -498,6 +499,8 @@ function TakeTestInner() {
   const isReadingTest =
     test.questionGroups.length > 0 &&
     test.questionGroups.some((g) => Boolean(g.passageText.trim()));
+  const hasWriting = test.questions.some((q) => q.type === "WRITING");
+  const hasSpeaking = test.questions.some((q) => q.type === "SPEAKING");
   const safeBlockIdx = Math.min(activeBlockIdx, Math.max(0, blocks.length - 1));
   const activeBlock = blocks[safeBlockIdx];
 
@@ -630,6 +633,45 @@ function TakeTestInner() {
               );
             })}
           </div>
+        ) : q.type === "WRITING" ? (
+          <div className="mt-4 space-y-2">
+            <textarea
+              rows={12}
+              value={answers[q.id] ?? ""}
+              onChange={(e) => updateAnswer(q.id, e.target.value)}
+              placeholder="Viết bài luận của bạn tại đây..."
+              className="min-h-[260px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 text-[15px] leading-[1.7] text-[var(--text-primary)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
+            />
+            {(() => {
+              const words = (answers[q.id] ?? "").trim()
+                ? (answers[q.id] ?? "").trim().split(/\s+/).length
+                : 0;
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+                  <span className="text-[var(--text-muted)]">
+                    Gợi ý IELTS: Task 1 ≥ 150 từ • Task 2 ≥ 250 từ
+                  </span>
+                  <span
+                    className={`rounded-md px-2.5 py-1 font-semibold ${
+                      words >= 250
+                        ? "bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                        : words >= 150
+                          ? "bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                          : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    Số từ: {words}
+                  </span>
+                </div>
+              );
+            })()}
+          </div>
+        ) : q.type === "SPEAKING" && attemptId ? (
+          <SpeakingRecorder
+            attemptId={attemptId}
+            currentAudioUrl={answers[q.id] ?? ""}
+            onUploaded={(url) => updateAnswer(q.id, url)}
+          />
         ) : (
           <input
             type="text"
@@ -641,7 +683,7 @@ function TakeTestInner() {
         )}
 
         {/* Practice Mode: Per-question Check button & inline explanation */}
-        {mode === "PRACTICE" && (
+        {mode === "PRACTICE" && q.type !== "WRITING" && q.type !== "SPEAKING" && (
           <div className="mt-4 space-y-2">
             <button
               type="button"
@@ -726,6 +768,16 @@ function TakeTestInner() {
               {!isAudioOnlyTest && isReadingTest && (
                 <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--text-secondary)]">
                   Reading
+                </span>
+              )}
+              {hasWriting && (
+                <span className="rounded-md bg-[var(--color-primary-soft)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-primary)]">
+                  Writing
+                </span>
+              )}
+              {hasSpeaking && (
+                <span className="rounded-md bg-[var(--status-correct-bg)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--status-correct-text)]">
+                  Speaking
                 </span>
               )}
               <h1 className="text-base font-bold text-slate-900 sm:text-lg">

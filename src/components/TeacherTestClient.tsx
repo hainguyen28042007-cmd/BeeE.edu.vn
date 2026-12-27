@@ -124,6 +124,8 @@ export default function TeacherTestClient({ test }: Props) {
     | "YES_NO_NOT_GIVEN"
     | "MATCHING"
     | "FILL_BLANK"
+    | "WRITING"
+    | "SPEAKING"
   >("MULTIPLE_CHOICE");
   const [prompt, setPrompt] = useState("");
   const [opts, setOpts] = useState(["", "", "", ""]);
@@ -245,7 +247,8 @@ export default function TeacherTestClient({ test }: Props) {
   }
 
   function statusLabel(status: string) {
-    if (status === "SUBMITTED") return "Đã nộp";
+    if (status === "SUBMITTED") return "Đã nộp / Đã chấm";
+    if (status === "PENDING_REVIEW") return "Chờ chấm";
     if (status === "AUTO_SUBMITTED_TIME") return "Hết giờ (Tự nộp)";
     if (status === "AUTO_SUBMITTED_TAB") return "Vi phạm chuyển tab (Tự nộp)";
     return "Đang làm";
@@ -659,6 +662,8 @@ export default function TeacherTestClient({ test }: Props) {
                     <option value="YES_NO_NOT_GIVEN">YES / NO / NOT GIVEN</option>
                     <option value="MATCHING">Matching (Nối / Điền mã)</option>
                     <option value="FILL_BLANK">Điền từ / Đáp án ngắn</option>
+                    <option value="WRITING">IELTS Writing (Tự luận, GV chấm)</option>
+                    <option value="SPEAKING">IELTS Speaking (Ghi âm, GV chấm)</option>
                   </select>
                   <input
                     type="number"
@@ -748,6 +753,12 @@ export default function TeacherTestClient({ test }: Props) {
                     <option value="NO">NO</option>
                     <option value="NOT GIVEN">NOT GIVEN</option>
                   </select>
+                ) : qType === "WRITING" || qType === "SPEAKING" ? (
+                  <div className="rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-soft)] p-3 text-xs text-[var(--color-primary)]">
+                    {qType === "WRITING"
+                      ? "Câu hỏi tự luận Writing sẽ có khung đếm số từ và chuyển sang trạng thái Chờ chấm để giáo viên chấm điểm & nhận xét theo rubric."
+                      : "Câu hỏi Speaking sẽ hiển thị Cue Card, đồng hồ 1:00/2:00 và nút ghi âm trực tiếp trên trình duyệt."}
+                  </div>
                 ) : (
                   <input
                     type="text"
@@ -1044,13 +1055,19 @@ export default function TeacherTestClient({ test }: Props) {
                       </td>
                       <td className="px-4 py-3.5 text-right">
                         {a.status !== "IN_PROGRESS" && (
-                          <Link
-                            href={`/student/attempts/${a.id}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-default)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                            Xem bài
-                          </Link>
+                          <div className="inline-flex items-center gap-1.5">
+                            <Link
+                              href={`/teacher/attempts/${a.id}`}
+                              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                                a.status === "PENDING_REVIEW"
+                                  ? "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+                                  : "border border-[var(--border-default)] text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
+                              }`}
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              {a.status === "PENDING_REVIEW" ? "Chấm bài" : "Chấm / Xem"}
+                            </Link>
+                          </div>
                         )}
                       </td>
                     </tr>

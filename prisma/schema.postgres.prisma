@@ -298,12 +298,14 @@ model TestAttempt {
 }
 
 model AttemptAnswer {
-  id          String  @id @default(cuid())
-  attemptId   String
-  questionId  String
-  answerValue String?
-  isCorrect   Boolean @default(false)
-  isFlagged   Boolean @default(false)
+  id              String  @id @default(cuid())
+  attemptId       String
+  questionId      String
+  answerValue     String?
+  isCorrect       Boolean @default(false)
+  isFlagged       Boolean @default(false)
+  score           Float?
+  teacherFeedback String?
 
   attempt  TestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)

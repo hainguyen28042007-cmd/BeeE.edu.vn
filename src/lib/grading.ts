@@ -3,7 +3,12 @@ import { prisma } from "./prisma";
 export type AttemptSubmitStatus =
   | "SUBMITTED"
   | "AUTO_SUBMITTED_TIME"
-  | "AUTO_SUBMITTED_TAB";
+  | "AUTO_SUBMITTED_TAB"
+  | "PENDING_REVIEW";
+
+export function isManualGradedType(type: string): boolean {
+  return type === "WRITING" || type === "SPEAKING";
+}
 
 export interface BandConversionRow {
   minScore: number;
@@ -60,6 +65,8 @@ export function isAnswerCorrect(
   if (studentAnswer === null || studentAnswer === undefined) return false;
   const trimmed = studentAnswer.trim();
   if (!trimmed) return false;
+
+  if (isManualGradedType(type)) return false;
 
   if (type === "MULTIPLE_CHOICE") {
     return trimmed === correctAnswer.trim();
@@ -138,6 +145,9 @@ export async function finalizeAndGradeAttempt(
 
   let totalScore = 0;
   let maxScore = 0;
+  const hasManualQuestions = attempt.test.questions.some((q) =>
+    isManualGradedType(q.type)
+  );
 
   const upsertOps = attempt.test.questions.map((q) => {
     maxScore += q.points;
@@ -154,7 +164,8 @@ export async function finalizeAndGradeAttempt(
 
     const answerValue =
       rawVal !== null && rawVal !== undefined ? String(rawVal) : null;
-    const correct = isAnswerCorrect(q.type, q.correctAnswer, answerValue);
+    const manual = isManualGradedType(q.type);
+    const correct = manual ? false : isAnswerCorrect(q.type, q.correctAnswer, answerValue);
     if (correct) {
       totalScore += q.points;
     }
@@ -170,6 +181,7 @@ export async function finalizeAndGradeAttempt(
         answerValue,
         isCorrect: correct,
         isFlagged,
+        ...(manual ? { score: null } : { score: correct ? q.points : 0 }),
       },
       create: {
         attemptId: attempt.id,
@@ -177,16 +189,21 @@ export async function finalizeAndGradeAttempt(
         answerValue,
         isCorrect: correct,
         isFlagged,
+        score: manual ? null : correct ? q.points : 0,
       },
     });
   });
+
+  const finalStatus: AttemptSubmitStatus = hasManualQuestions
+    ? "PENDING_REVIEW"
+    : status;
 
   await prisma.$transaction([
     ...upsertOps,
     prisma.testAttempt.update({
       where: { id: attempt.id },
       data: {
-        status,
+        status: finalStatus,
         submittedAt: new Date(),
         score: totalScore,
         maxScore,

@@ -22,32 +22,35 @@ export async function GET(
   const fileUrl = `/api/files/${id}`;
 
   if (user.role !== "TEACHER") {
-    const [material, group] = await Promise.all([
-      prisma.material.findFirst({
-        where: { fileUrl },
-        select: { courseId: true },
-      }),
-      prisma.questionGroup.findFirst({
-        where: { audioUrl: fileUrl },
-        select: { test: { select: { courseId: true } } },
-      }),
-    ]);
+    // Allow students to access their own uploaded Speaking recordings
+    if (stored.uploadedById !== user.id) {
+      const [material, group] = await Promise.all([
+        prisma.material.findFirst({
+          where: { fileUrl },
+          select: { courseId: true },
+        }),
+        prisma.questionGroup.findFirst({
+          where: { audioUrl: fileUrl },
+          select: { test: { select: { courseId: true } } },
+        }),
+      ]);
 
-    const courseId = material?.courseId ?? group?.test.courseId ?? null;
+      const courseId = material?.courseId ?? group?.test.courseId ?? null;
 
-    if (!courseId) {
-      return NextResponse.json(
-        { error: "Không có quyền truy cập tệp này" },
-        { status: 403 }
-      );
-    }
+      if (!courseId) {
+        return NextResponse.json(
+          { error: "Không có quyền truy cập tệp này" },
+          { status: 403 }
+        );
+      }
 
-    const hasAccess = await canAccessCourseContent(user, courseId);
-    if (!hasAccess) {
-      return NextResponse.json(
-        { error: "Bạn chưa được phân công vào khóa học chứa tệp này." },
-        { status: 403 }
-      );
+      const hasAccess = await canAccessCourseContent(user, courseId);
+      if (!hasAccess) {
+        return NextResponse.json(
+          { error: "Bạn chưa được phân công vào khóa học chứa tệp này." },
+          { status: 403 }
+        );
+      }
     }
   }
 

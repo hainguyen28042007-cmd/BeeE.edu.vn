@@ -81,6 +81,8 @@ export const questionTypeEnum = z.enum([
   "YES_NO_NOT_GIVEN",
   "MATCHING",
   "FILL_BLANK",
+  "WRITING",
+  "SPEAKING",
 ]);
 
 export const questionSchema = z.object({
@@ -89,12 +91,18 @@ export const questionSchema = z.object({
   type: questionTypeEnum.default("MULTIPLE_CHOICE"),
   prompt: z.string().min(1, "Nội dung câu hỏi không được trống"),
   options: z.array(z.string()).nullable().optional(),
-  correctAnswer: z.string().min(1, "Vui lòng nhập đáp án đúng"),
+  correctAnswer: z.string().default(""),
   points: z.number().positive().default(1),
   explanation: z.string().default(""),
   evidence: z.string().nullable().optional(),
   skillTag: z.string().nullable().optional(),
-});
+}).refine(
+  (data) =>
+    data.type === "WRITING" ||
+    data.type === "SPEAKING" ||
+    data.correctAnswer.trim().length > 0,
+  { message: "Vui lòng nhập đáp án đúng", path: ["correctAnswer"] }
+);
 
 export const bulkImportQuestionsSchema = z.object({
   questions: z.array(questionSchema).min(1, "Cần ít nhất 1 câu hỏi"),
