@@ -189,9 +189,9 @@ edu-assign/
 - [x] Import flashcard và câu chính tả từ CSV.
 
 ### Phase 11: Lớp học, giao bài & tiến độ
-- [ ] Lớp học, giao bài, hạn nộp, trạng thái (chưa làm / đã nộp / trễ). Giao bài không vượt quyền chuyên mục.
-- [ ] Dashboard học sinh: việc cần làm hôm nay, biểu đồ tiến bộ, chuỗi ngày học.
-- [ ] Dashboard giáo viên: tỷ lệ nộp bài, câu sai nhiều nhất, học sinh cần hỗ trợ.
+- [x] Lớp học, giao bài, hạn nộp, trạng thái (chưa làm / đã nộp / trễ). Giao bài không vượt quyền chuyên mục.
+- [x] Dashboard học sinh: việc cần làm hôm nay, biểu đồ tiến bộ, chuỗi ngày học.
+- [x] Dashboard giáo viên: tỷ lệ nộp bài, câu sai nhiều nhất, học sinh cần hỗ trợ.
 
 ### Phase 12: Mở rộng (chỉ làm khi được yêu cầu)
 - [ ] Writing/Speaking: học sinh nộp bài viết hoặc ghi âm, giáo viên chấm theo rubric và nhận xét (cần thêm trạng thái chờ chấm).

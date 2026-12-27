@@ -28,6 +28,10 @@ model User {
   mistakeNotes     MistakeNote[]
   flashcardProgress FlashcardProgress[]
   dictationProgress DictationProgress[]
+  teachingClasses   Class[]             @relation("TeacherClasses")
+  classMemberships  ClassMember[]
+  assignedTasks     Assignment[]        @relation("StudentAssignments")
+  createdAssignments Assignment[]       @relation("TeacherAssignments")
 }
 
 model StoredFile {
@@ -153,6 +157,46 @@ model DictationProgress {
   @@unique([studentId, itemId])
 }
 
+model Class {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  teacherId   String
+  createdAt   DateTime @default(now())
+
+  teacher     User          @relation("TeacherClasses", fields: [teacherId], references: [id], onDelete: Cascade)
+  members     ClassMember[]
+  assignments Assignment[]
+}
+
+model ClassMember {
+  id        String   @id @default(cuid())
+  classId   String
+  studentId String
+  joinedAt  DateTime @default(now())
+
+  class   Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student User  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, studentId])
+}
+
+model Assignment {
+  id          String   @id @default(cuid())
+  testId      String
+  classId     String?
+  studentId   String?
+  dueAt       DateTime
+  note        String   @default("")
+  createdById String
+  createdAt   DateTime @default(now())
+
+  test      Test   @relation(fields: [testId], references: [id], onDelete: Cascade)
+  class     Class? @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student   User?  @relation("StudentAssignments", fields: [studentId], references: [id], onDelete: Cascade)
+  createdBy User   @relation("TeacherAssignments", fields: [createdById], references: [id])
+}
+
 model Test {
   id               String    @id @default(cuid())
   courseId         String
@@ -178,6 +222,7 @@ model Test {
   questions      Question[]
   attempts       TestAttempt[]
   vocabList      TestVocabulary[]
+  assignments    Assignment[]
 }
 
 model QuestionGroup {

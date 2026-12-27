@@ -26,6 +26,7 @@ export default async function TeacherTestPage({
         orderBy: { createdAt: "desc" },
         include: {
           student: { select: { id: true, name: true, email: true } },
+          answers: { select: { questionId: true, isCorrect: true } },
         },
       },
     },

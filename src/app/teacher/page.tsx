@@ -10,7 +10,7 @@ export default async function TeacherPage() {
     redirect("/login");
   }
 
-  const [subjects, students, courses] = await Promise.all([
+  const [subjects, students, courses, allTests] = await Promise.all([
     prisma.subject.findMany({
       orderBy: { order: "asc" },
       include: { _count: { select: { courses: true } } },
@@ -38,6 +38,14 @@ export default async function TeacherPage() {
         _count: { select: { materials: true, flashcards: true, tests: true } },
       },
     }),
+    prisma.test.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        course: { select: { subject: { select: { name: true } } } },
+      },
+    }),
   ]);
 
   return (
@@ -48,6 +56,11 @@ export default async function TeacherPage() {
           initialSubjects={subjects}
           initialStudents={students}
           initialCourses={courses}
+          allTests={allTests.map((t) => ({
+            id: t.id,
+            title: t.title,
+            subjectName: t.course.subject.name,
+          }))}
         />
       </main>
     </div>

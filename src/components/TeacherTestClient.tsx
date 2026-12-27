@@ -46,6 +46,7 @@ interface Attempt {
   startedAt: string;
   submittedAt: string | null;
   student: { id: string; name: string; email: string };
+  answers?: { questionId: string; isCorrect: boolean }[];
 }
 
 interface TestVocab {
@@ -625,7 +626,114 @@ export default function TeacherTestClient({ test }: Props) {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xs">
+        <div className="space-y-5">
+          {/* Analytics Summary & Export CSV */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+            <div className="text-sm text-[var(--text-secondary)] tabular-nums">
+              Đã nộp:{" "}
+              <strong className="text-[var(--text-primary)]">
+                {test.attempts.filter((a) => a.status !== "IN_PROGRESS").length}
+              </strong>{" "}
+              lượt làm bài
+            </div>
+            <a
+              href={`/api/tests/${test.id}/export-csv`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+            >
+              Xuất bảng điểm CSV
+            </a>
+          </div>
+
+          {(() => {
+            const doneAttempts = test.attempts.filter(
+              (a) => a.status !== "IN_PROGRESS"
+            );
+            const qStats = questions
+              .map((q, idx) => {
+                let total = 0;
+                let wrong = 0;
+                for (const a of doneAttempts) {
+                  const ans = a.answers?.find((x) => x.questionId === q.id);
+                  if (ans) {
+                    total++;
+                    if (!ans.isCorrect) wrong++;
+                  }
+                }
+                const wrongPct = total > 0 ? Math.round((wrong / total) * 100) : 0;
+                return { qId: q.id, idx, prompt: q.prompt, wrong, total, wrongPct };
+              })
+              .filter((s) => s.wrong > 0)
+              .sort((a, b) => b.wrongPct - a.wrongPct)
+              .slice(0, 5);
+
+            const needSupport = doneAttempts.filter(
+              (a) =>
+                (a.maxScore > 0 && a.score / a.maxScore < 0.6) ||
+                a.tabSwitchCount > 0
+            );
+
+            if (qStats.length === 0 && needSupport.length === 0) return null;
+
+            return (
+              <div className="grid gap-4 md:grid-cols-2">
+                {qStats.length > 0 && (
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+                    <h3 className="mb-3 text-sm font-bold text-[var(--text-primary)]">
+                      Top câu học sinh sai nhiều nhất
+                    </h3>
+                    <div className="space-y-2.5 text-xs">
+                      {qStats.map((s) => (
+                        <div key={s.qId} className="space-y-1">
+                          <div className="flex justify-between gap-2">
+                            <span className="line-clamp-1 font-medium text-[var(--text-primary)]">
+                              Câu {s.idx + 1}: {s.prompt}
+                            </span>
+                            <span className="shrink-0 font-mono font-semibold text-[var(--status-wrong-text)] tabular-nums">
+                              {s.wrongPct}% sai
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--status-wrong-border)]"
+                              style={{ width: `${s.wrongPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {needSupport.length > 0 && (
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+                    <h3 className="mb-3 text-sm font-bold text-[var(--text-primary)]">
+                      Học sinh cần lưu ý / hỗ trợ
+                    </h3>
+                    <div className="space-y-2 text-xs">
+                      {needSupport.slice(0, 5).map((a) => (
+                        <div
+                          key={a.id}
+                          className="flex items-center justify-between rounded-lg bg-[var(--bg-subtle)] px-3 py-2"
+                        >
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {a.student.name}
+                          </span>
+                          <span className="tabular-nums text-[var(--text-secondary)]">
+                            {a.score}/{a.maxScore}đ
+                            {a.tabSwitchCount > 0
+                              ? ` • Chuyển tab ${a.tabSwitchCount}`
+                              : ""}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          <div className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[var(--border-default)] bg-[var(--bg-page)] text-xs font-semibold uppercase text-[var(--text-secondary)]">
@@ -712,6 +820,7 @@ export default function TeacherTestClient({ test }: Props) {
                 )}
               </tbody>
             </table>
+          </div>
           </div>
         </div>
       )}

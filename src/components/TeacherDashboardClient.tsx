@@ -12,6 +12,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import TeacherClassesPanel from "@/components/TeacherClassesPanel";
 
 interface Subject {
   id: string;
@@ -43,14 +44,16 @@ interface Props {
   initialSubjects: Subject[];
   initialStudents: Student[];
   initialCourses: Course[];
+  allTests?: { id: string; title: string; subjectName: string }[];
 }
 
 export default function TeacherDashboardClient({
   initialSubjects,
   initialStudents,
   initialCourses,
+  allTests = [],
 }: Props) {
-  const [activeTab, setActiveTab] = useState<"courses" | "students">("courses");
+  const [activeTab, setActiveTab] = useState<"courses" | "students" | "classes">("courses");
   const [subjects] = useState<Subject[]>(initialSubjects);
   const [students, setStudents] = useState<Student[]>(initialStudents);
   const [courses, setCourses] = useState<Course[]>(initialCourses);
@@ -231,6 +234,16 @@ export default function TeacherDashboardClient({
             <Users className="h-4 w-4" />
             Học sinh & Phân công ({students.length})
           </button>
+          <button
+            onClick={() => setActiveTab("classes")}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
+              activeTab === "classes"
+                ? "bg-[var(--color-primary)] text-white"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+            }`}
+          >
+            Lớp học & Giao bài
+          </button>
         </div>
       </div>
 
@@ -246,7 +259,16 @@ export default function TeacherDashboardClient({
         </div>
       )}
 
-      {activeTab === "courses" ? (
+      {activeTab === "classes" ? (
+        <TeacherClassesPanel
+          students={students.map((s) => ({
+            id: s.id,
+            name: s.name,
+            email: s.email,
+          }))}
+          tests={allTests}
+        />
+      ) : activeTab === "courses" ? (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Subject Sidebar */}
           <div className="space-y-2 lg:col-span-4">
