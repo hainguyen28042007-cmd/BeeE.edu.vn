@@ -81,6 +81,8 @@ function TakeTestInner() {
   const [checkedFeedback, setCheckedFeedback] = useState<Record<string, CheckFeedback>>({});
   const [textSize, setTextSize] = useState<"sm" | "base" | "lg">("base");
   const [mobileTab, setMobileTab] = useState<"passage" | "questions">("questions");
+  const [activeBlockIdx, setActiveBlockIdx] = useState(0);
+  const [audioSpeed, setAudioSpeed] = useState(1);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "offline">("idle");
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
@@ -490,6 +492,15 @@ function TakeTestInner() {
   const unansweredCount = test.questions.length - answeredCount;
   const flaggedCount = test.questions.filter((q) => flaggedIds[q.id]).length;
 
+  const isAudioOnlyTest =
+    test.questionGroups.length > 0 &&
+    test.questionGroups.every((g) => Boolean(g.audioUrl) && !g.passageText.trim());
+  const isReadingTest =
+    test.questionGroups.length > 0 &&
+    test.questionGroups.some((g) => Boolean(g.passageText.trim()));
+  const safeBlockIdx = Math.min(activeBlockIdx, Math.max(0, blocks.length - 1));
+  const activeBlock = blocks[safeBlockIdx];
+
   const textSizeClass =
     textSize === "sm"
       ? "max-w-[68ch] text-[14px] leading-[1.7]"
@@ -567,10 +578,29 @@ function TakeTestInner() {
               );
             })}
           </div>
-        ) : (q.type === "MULTIPLE_CHOICE" ||
-            q.type === "TRUE_FALSE_NOT_GIVEN" ||
+        ) : (q.type === "TRUE_FALSE_NOT_GIVEN" ||
             q.type === "YES_NO_NOT_GIVEN") &&
           q.options ? (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {q.options.map((opt) => {
+              const selected = answers[q.id] === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => updateAnswer(q.id, opt.value)}
+                  className={`rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                    selected
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                      : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : q.type === "MULTIPLE_CHOICE" && q.options ? (
           <div className="mt-4 space-y-2.5">
             {q.options.map((opt, oIdx) => {
               const selected = answers[q.id] === opt.value;
@@ -688,6 +718,16 @@ function TakeTestInner() {
               >
                 {mode === "PRACTICE" ? "Luyện tập" : "Thi thử"}
               </span>
+              {isAudioOnlyTest && (
+                <span className="rounded-md bg-[var(--status-flagged)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-accent)]">
+                  Listening
+                </span>
+              )}
+              {!isAudioOnlyTest && isReadingTest && (
+                <span className="rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--text-secondary)]">
+                  Reading
+                </span>
+              )}
               <h1 className="text-base font-bold text-slate-900 sm:text-lg">
                 {test.title}
               </h1>
@@ -773,7 +813,7 @@ function TakeTestInner() {
         </div>
 
         {/* Mobile 2-Tab Switcher for Passage / Questions */}
-        {hasAnyGroup && (
+        {hasAnyGroup && !isAudioOnlyTest && (
           <div className="flex border-t border-[var(--border-default)] bg-white lg:hidden">
             <button
               type="button"
@@ -801,38 +841,134 @@ function TakeTestInner() {
         )}
       </header>
 
-      {/* Main Split-Screen */}
-      <main className="mx-auto mt-6 max-w-6xl space-y-8 px-4 sm:px-6">
-        {blocks.map((block, bIdx) =>
-          block.group ? (
-            <div
-              key={`grp_${block.group.id}_${bIdx}`}
-              className="grid gap-6 lg:grid-cols-12 lg:items-start"
-            >
+      {/* Main Adaptive Exam Workspace (Listening Audio-First vs Reading Split-Screen) */}
+      <main className="mx-auto mt-5 max-w-6xl space-y-5 px-4 sm:px-6">
+        {/* Part / Passage Switcher Tabs */}
+        {blocks.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-2">
+            {blocks.map((b, bIdx) => {
+              const blockAnswered = b.items.filter(({ q }) =>
+                Boolean(answers[q.id]?.trim())
+              ).length;
+              const label = b.group?.title
+                ? b.group.title
+                : isAudioOnlyTest
+                  ? `Part ${bIdx + 1}`
+                  : `Passage ${bIdx + 1}`;
+              return (
+                <button
+                  key={`tab_${bIdx}`}
+                  type="button"
+                  onClick={() => setActiveBlockIdx(bIdx)}
+                  className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                    safeBlockIdx === bIdx
+                      ? "bg-[var(--color-primary)] text-white"
+                      : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span className="max-w-[200px] truncate">{label}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
+                      safeBlockIdx === bIdx
+                        ? "bg-white/20 text-white"
+                        : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                    }`}
+                  >
+                    {blockAnswered}/{b.items.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {activeBlock && activeBlock.group ? (
+          activeBlock.group.audioUrl && !activeBlock.group.passageText.trim() ? (
+            /* LISTENING: Audio-First sticky bar + Full-width questions */
+            <div className="mx-auto max-w-4xl space-y-5">
+              <div className="sticky top-[72px] z-20 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-soft)] p-4 shadow-xs">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-primary)]">
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <Volume2 className="h-4 w-4" />
+                    {activeBlock.group.title || `Part ${safeBlockIdx + 1} — Audio`}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {mode === "PRACTICE" && (
+                      <div className="flex items-center gap-1">
+                        {[0.75, 1, 1.25, 1.5].map((sp) => (
+                          <button
+                            key={sp}
+                            type="button"
+                            onClick={() => {
+                              setAudioSpeed(sp);
+                              const el = document.getElementById(
+                                `listening-audio-${activeBlock.group!.id}`
+                              ) as HTMLAudioElement | null;
+                              if (el) el.playbackRate = sp;
+                            }}
+                            className={`rounded px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                              audioSpeed === sp
+                                ? "bg-[var(--color-primary)] text-white"
+                                : "bg-[var(--bg-surface)] text-[var(--color-primary)]"
+                            }`}
+                          >
+                            {sp}x
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {mode === "EXAM" && activeBlock.group.audioPlayLimit && (
+                      <span className="font-semibold tabular-nums">
+                        Đã nghe: {audioPlayCounts[activeBlock.group.id] ?? 0} /{" "}
+                        {activeBlock.group.audioPlayLimit} lần
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <audio
+                  id={`listening-audio-${activeBlock.group.id}`}
+                  controls
+                  onPlay={(e) => {
+                    e.currentTarget.playbackRate = audioSpeed;
+                    handleAudioPlay(activeBlock.group!.id, e);
+                  }}
+                  className="w-full"
+                >
+                  <source src={activeBlock.group.audioUrl} />
+                </audio>
+              </div>
+
+              <div className="space-y-4">
+                {activeBlock.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
+              </div>
+            </div>
+          ) : (
+            /* READING: Split-Screen (Passage Left | Questions Right) */
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
               <div
-                className={`rounded-xl border border-[var(--border-default)] bg-white p-6 shadow-xs lg:sticky lg:top-20 lg:col-span-6 lg:block lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto ${
+                className={`rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-xs lg:sticky lg:top-20 lg:col-span-6 lg:block lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto ${
                   mobileTab === "passage" ? "block" : "hidden"
                 }`}
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] pb-3">
                   <h2 className="text-base font-bold text-[var(--color-primary)]">
-                    {block.group.title || "Bài đọc / Nghe"}
+                    {activeBlock.group.title || "Bài đọc / Nghe"}
                   </h2>
-                  {block.group.passageText && (
+                  {activeBlock.group.passageText && (
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleHighlightSelection(block.group!.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-flagged)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--status-flagged)]"
+                        onClick={() => handleHighlightSelection(activeBlock.group!.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-flagged)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
                       >
                         <Highlighter className="h-3.5 w-3.5" />
                         Highlight
                       </button>
-                      {highlights.some((h) => h.groupId === block.group!.id) && (
+                      {highlights.some((h) => h.groupId === activeBlock.group!.id) && (
                         <button
                           type="button"
-                          onClick={() => handleClearHighlights(block.group!.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50"
+                          onClick={() => handleClearHighlights(activeBlock.group!.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-default)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                           title="Xóa highlight"
                         >
                           <Eraser className="h-3.5 w-3.5" />
@@ -842,55 +978,58 @@ function TakeTestInner() {
                   )}
                 </div>
 
-                {block.group.audioUrl && (
+                {activeBlock.group.audioUrl && (
                   <div className="mb-4 rounded-xl bg-[var(--color-primary-soft)] p-3">
                     <div className="mb-1.5 flex items-center justify-between text-xs text-[var(--color-primary)]">
                       <span className="inline-flex items-center gap-1 font-semibold">
                         <Volume2 className="h-4 w-4" /> Audio bài nghe
                       </span>
-                      {mode === "EXAM" && block.group.audioPlayLimit && (
-                        <span className="font-semibold">
-                          Đã nghe: {audioPlayCounts[block.group.id] ?? 0} /{" "}
-                          {block.group.audioPlayLimit} lần
+                      {mode === "EXAM" && activeBlock.group.audioPlayLimit && (
+                        <span className="font-semibold tabular-nums">
+                          Đã nghe: {audioPlayCounts[activeBlock.group.id] ?? 0} /{" "}
+                          {activeBlock.group.audioPlayLimit} lần
                         </span>
                       )}
                     </div>
                     <audio
                       controls
-                      onPlay={(e) => handleAudioPlay(block.group!.id, e)}
+                      onPlay={(e) => handleAudioPlay(activeBlock.group!.id, e)}
                       className="w-full"
                     >
-                      <source src={block.group.audioUrl} />
+                      <source src={activeBlock.group.audioUrl} />
                     </audio>
                   </div>
                 )}
 
-                {block.group.passageText && (
+                {activeBlock.group.passageText && (
                   <p
-                    className={`select-text whitespace-pre-wrap text-slate-800 ${textSizeClass}`}
+                    className={`select-text whitespace-pre-wrap text-[var(--text-primary)] ${textSizeClass}`}
                   >
                     {renderHighlightedText(
-                      block.group.passageText,
-                      block.group.id
+                      activeBlock.group.passageText,
+                      activeBlock.group.id
                     )}
                   </p>
                 )}
 
-                {highlights.filter((h) => h.groupId === block.group!.id && h.note)
-                  .length > 0 && (
+                {highlights.filter(
+                  (h) => h.groupId === activeBlock.group!.id && h.note
+                ).length > 0 && (
                   <div className="mt-4 space-y-1.5 border-t border-[var(--border-default)] pt-3">
-                    <p className="text-xs font-bold text-slate-600">
+                    <p className="text-xs font-bold text-[var(--text-secondary)]">
                       Ghi chú Highlight:
                     </p>
                     {highlights
-                      .filter((h) => h.groupId === block.group!.id && h.note)
+                      .filter((h) => h.groupId === activeBlock.group!.id && h.note)
                       .map((h) => (
                         <p
                           key={h.id}
-                          className="rounded-lg bg-[var(--status-flagged)] px-2.5 py-1.5 text-xs text-slate-700"
+                          className="rounded-lg bg-[var(--status-flagged)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                         >
-                          <mark className="bg-[var(--status-flagged)] px-0.5">{h.text}</mark>:{" "}
-                          {h.note}
+                          <mark className="bg-[var(--status-flagged)] px-0.5">
+                            {h.text}
+                          </mark>
+                          : {h.note}
                         </p>
                       ))}
                   </div>
@@ -902,19 +1041,19 @@ function TakeTestInner() {
                   mobileTab === "questions" ? "block" : "hidden"
                 }`}
               >
-                {block.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
+                {activeBlock.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
               </div>
             </div>
-          ) : (
-            <div key={`solo_${bIdx}`} className="mx-auto max-w-4xl space-y-4">
-              {block.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
-            </div>
           )
-        )}
+        ) : activeBlock ? (
+          <div className="mx-auto max-w-4xl space-y-4">
+            {activeBlock.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
+          </div>
+        ) : null}
       </main>
 
       {/* Bottom Question Navigator Palette */}
-      <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-default)] bg-white/95 py-2.5 shadow-lg ">
+      <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-default)] bg-[var(--bg-surface)] py-2.5 shadow-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-x-auto px-4 sm:px-6">
           <div className="flex items-center gap-1.5">
             {test.questions.map((q, idx) => {
@@ -925,12 +1064,16 @@ function TakeTestInner() {
                   key={q.id}
                   type="button"
                   onClick={() => {
+                    const targetBlock = blocks.findIndex((b) =>
+                      b.items.some((item) => item.idx === idx)
+                    );
+                    if (targetBlock >= 0) setActiveBlockIdx(targetBlock);
                     setMobileTab("questions");
                     setTimeout(() => {
                       document
                         .getElementById(`question-card-${idx}`)
                         ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }, 50);
+                    }, 60);
                   }}
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition ${
                     flagged
