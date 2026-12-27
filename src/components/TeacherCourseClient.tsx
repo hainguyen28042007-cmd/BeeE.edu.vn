@@ -701,7 +701,7 @@ export default function TeacherCourseClient({ course }: Props) {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
-                        href={`/student/tests/${t.id}/take?mode=PRACTICE`}
+                        href={`/student/tests/${t.id}/take`}
                         target="_blank"
                         title="Xem thử giao diện phòng thi giống học sinh"
                         className="inline-flex items-center gap-1 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-2.5 py-2 text-xs font-semibold text-[var(--color-primary)] hover:opacity-90"

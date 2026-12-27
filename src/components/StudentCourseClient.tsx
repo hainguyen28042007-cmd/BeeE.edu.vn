@@ -289,19 +289,6 @@ export default function StudentCourseClient({ course }: Props) {
                                 : "Đã hoàn thành thi"}
                           </span>
                         )}
-
-                        {t._count.questions > 0 &&
-                          (t.reviewPolicy !== "AFTER_CLOSE" || closed) && (
-                            <Link
-                              href={`/student/tests/${t.id}/take?mode=PRACTICE`}
-                              className={buttonVariants({
-                                variant: "secondary",
-                                size: "default",
-                              })}
-                            >
-                              Luyện tập tự do
-                            </Link>
-                          )}
                       </div>
                     </div>
 

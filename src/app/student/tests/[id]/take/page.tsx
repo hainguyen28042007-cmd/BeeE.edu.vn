@@ -68,7 +68,8 @@ function TakeTestInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const testId = params.id;
-  const requestedMode = searchParams.get("mode") === "PRACTICE" ? "PRACTICE" : "EXAM";
+  // Only timed EXAM mode is enabled
+  const requestedMode: "EXAM" = "EXAM";
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -498,7 +499,7 @@ function TakeTestInner() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-slate-600">
-        Đang chuẩn bị phòng {requestedMode === "PRACTICE" ? "luyện tập" : "thi"}...
+        Đang chuẩn bị phòng thi...
       </div>
     );
   }

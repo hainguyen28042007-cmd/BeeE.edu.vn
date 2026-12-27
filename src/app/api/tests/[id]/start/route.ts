@@ -26,9 +26,9 @@ export async function POST(
     return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
   }
 
-  const body = await req.json().catch(() => ({}));
-  const requestedMode: "EXAM" | "PRACTICE" =
-    body?.mode === "PRACTICE" ? "PRACTICE" : "EXAM";
+  await req.json().catch(() => ({}));
+  // Practice mode disabled: always enforce timed EXAM mode
+  const requestedMode: "EXAM" = "EXAM";
 
   const { id } = await params;
   const test = await prisma.test.findUnique({
@@ -71,23 +71,6 @@ export async function POST(
 
   const now = new Date();
   await closeExpiredAttemptsForStudent(user.id);
-
-  // Never allow students into PRACTICE mode before closeAt on AFTER_CLOSE tests
-  if (
-    user.role === "STUDENT" &&
-    requestedMode === "PRACTICE" &&
-    test.reviewPolicy === "AFTER_CLOSE" &&
-    test.closeAt &&
-    now < test.closeAt
-  ) {
-    return NextResponse.json(
-      {
-        error:
-          "Đề kiểm tra này chỉ mở chế độ Luyện tập sau khi hết giờ đóng bài.",
-      },
-      { status: 403 }
-    );
-  }
 
   // Check if there is an existing IN_PROGRESS attempt in the same mode
   let attempt = await prisma.testAttempt.findFirst({
