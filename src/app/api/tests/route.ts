@@ -44,6 +44,20 @@ export async function POST(req: Request) {
         shuffleOptions: parsed.data.shuffleOptions,
         reviewPolicy: parsed.data.reviewPolicy,
         createdById: user.id,
+        ...(parsed.data.format === "FULL_LENGTH"
+          ? {
+              questionGroups: {
+                create: [
+                  { order: 1, title: "Passage 1", passageText: "" },
+                  { order: 2, title: "Passage 2", passageText: "" },
+                  { order: 3, title: "Passage 3", passageText: "" },
+                ],
+              },
+            }
+          : {}),
+      },
+      include: {
+        _count: { select: { questions: true, attempts: true, questionGroups: true } },
       },
     });
 

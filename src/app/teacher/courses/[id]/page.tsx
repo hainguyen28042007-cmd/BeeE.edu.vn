@@ -25,7 +25,7 @@ export default async function TeacherCoursePage({
       tests: {
         orderBy: { createdAt: "desc" },
         include: {
-          _count: { select: { questions: true, attempts: true } },
+          _count: { select: { questions: true, attempts: true, questionGroups: true } },
         },
       },
     },

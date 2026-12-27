@@ -780,6 +780,11 @@ function TakeTestInner() {
                   Speaking
                 </span>
               )}
+              {blocks.length >= 3 && !isAudioOnlyTest && (
+                <span className="rounded-md bg-[var(--color-primary)] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                  Full Test
+                </span>
+              )}
               <h1 className="text-base font-bold text-slate-900 sm:text-lg">
                 {test.title}
               </h1>
@@ -1094,6 +1099,34 @@ function TakeTestInner() {
                 }`}
               >
                 {activeBlock.items.map(({ q, idx }) => renderQuestionCard(q, idx))}
+                {blocks.length > 1 && (
+                  <div className="flex items-center justify-between gap-3 pt-2">
+                    <button
+                      type="button"
+                      disabled={safeBlockIdx === 0}
+                      onClick={() => {
+                        setActiveBlockIdx((p) => Math.max(0, p - 1));
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-40"
+                    >
+                      ← {isAudioOnlyTest ? "Part trước" : "Passage trước"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={safeBlockIdx === blocks.length - 1}
+                      onClick={() => {
+                        setActiveBlockIdx((p) =>
+                          Math.min(blocks.length - 1, p + 1)
+                        );
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-40"
+                    >
+                      {isAudioOnlyTest ? "Part tiếp theo" : "Passage tiếp theo"} →
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )
@@ -1104,41 +1137,115 @@ function TakeTestInner() {
         ) : null}
       </main>
 
-      {/* Bottom Question Navigator Palette */}
+      {/* Bottom Question Navigator Palette (DOL.vn-style grouped by Passage/Part) */}
       <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-default)] bg-[var(--bg-surface)] py-2.5 shadow-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-x-auto px-4 sm:px-6">
-          <div className="flex items-center gap-1.5">
-            {test.questions.map((q, idx) => {
-              const answered = Boolean(answers[q.id]?.trim());
-              const flagged = Boolean(flaggedIds[q.id]);
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => {
-                    const targetBlock = blocks.findIndex((b) =>
-                      b.items.some((item) => item.idx === idx)
-                    );
-                    if (targetBlock >= 0) setActiveBlockIdx(targetBlock);
-                    setMobileTab("questions");
-                    setTimeout(() => {
-                      document
-                        .getElementById(`question-card-${idx}`)
-                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }, 60);
-                  }}
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition ${
-                    flagged
-                      ? "bg-[var(--status-flagged)] text-slate-900 ring-2 ring-amber-200"
-                      : answered
-                        ? "bg-[var(--color-primary)] text-white"
-                        : "border border-slate-300 bg-white text-slate-600 hover:border-[var(--color-primary)]"
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-3">
+            {blocks.length > 1 ? (
+              blocks.map((b, bIdx) => {
+                const isActive = safeBlockIdx === bIdx;
+                const grpLabel =
+                  b.group?.title ||
+                  (isAudioOnlyTest ? `Part ${bIdx + 1}` : `Passage ${bIdx + 1}`);
+                const doneInBlock = b.items.filter(({ q }) =>
+                  Boolean(answers[q.id]?.trim())
+                ).length;
+                return (
+                  <div
+                    key={`nav_blk_${bIdx}`}
+                    className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1 transition ${
+                      isActive
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-page)]"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveBlockIdx(bIdx);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className={`whitespace-nowrap text-[11px] font-bold ${
+                        isActive
+                          ? "text-[var(--color-primary)]"
+                          : "text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      {grpLabel}{" "}
+                      <span className="font-normal tabular-nums opacity-75">
+                        ({doneInBlock}/{b.items.length})
+                      </span>
+                    </button>
+                    <div className="flex items-center gap-1">
+                      {b.items.map(({ q, idx }) => {
+                        const answered = Boolean(answers[q.id]?.trim());
+                        const flagged = Boolean(flaggedIds[q.id]);
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveBlockIdx(bIdx);
+                              setMobileTab("questions");
+                              setTimeout(() => {
+                                document
+                                  .getElementById(`question-card-${idx}`)
+                                  ?.scrollIntoView({
+                                    behavior: "smooth",
+                                    block: "start",
+                                  });
+                              }, 60);
+                            }}
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[11px] font-bold tabular-nums transition ${
+                              flagged
+                                ? "bg-[var(--status-flagged)] text-slate-900 ring-2 ring-amber-200"
+                                : answered
+                                  ? "bg-[var(--color-primary)] text-white"
+                                  : "border border-slate-300 bg-white text-slate-600 hover:border-[var(--color-primary)]"
+                            }`}
+                          >
+                            {idx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="flex items-center gap-1.5">
+                {test.questions.map((q, idx) => {
+                  const answered = Boolean(answers[q.id]?.trim());
+                  const flagged = Boolean(flaggedIds[q.id]);
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => {
+                        setMobileTab("questions");
+                        setTimeout(() => {
+                          document
+                            .getElementById(`question-card-${idx}`)
+                            ?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                        }, 60);
+                      }}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold tabular-nums transition ${
+                        flagged
+                          ? "bg-[var(--status-flagged)] text-slate-900 ring-2 ring-amber-200"
+                          : answered
+                            ? "bg-[var(--color-primary)] text-white"
+                            : "border border-slate-300 bg-white text-slate-600 hover:border-[var(--color-primary)]"
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="hidden shrink-0 items-center gap-3 text-[11px] font-medium text-slate-500 sm:flex">

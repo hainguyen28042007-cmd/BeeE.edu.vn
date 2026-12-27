@@ -53,7 +53,7 @@ interface Test {
   shuffleOptions: boolean;
   reviewPolicy: string;
   isPublished?: boolean;
-  _count: { questions: number; attempts: number };
+  _count: { questions: number; attempts: number; questionGroups?: number };
 }
 
 interface DictationItem {
@@ -111,7 +111,8 @@ export default function TeacherCourseClient({ course }: Props) {
   const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const [testTitle, setTestTitle] = useState("");
   const [testDesc, setTestDesc] = useState("");
-  const [durationMinutes, setDurationMinutes] = useState("30");
+  const [testFormat, setTestFormat] = useState<"MINI_TEST" | "FULL_LENGTH">("MINI_TEST");
+  const [durationMinutes, setDurationMinutes] = useState("20");
   const [alwaysOpen, setAlwaysOpen] = useState(false);
   const [openAt, setOpenAt] = useState(toLocalInputValue(now));
   const [closeAt, setCloseAt] = useState(toLocalInputValue(nextWeek));
@@ -220,7 +221,8 @@ export default function TeacherCourseClient({ course }: Props) {
         courseId: course.id,
         title: testTitle,
         description: testDesc,
-        durationMinutes: Math.max(1, Number(durationMinutes) || 30),
+        format: testFormat,
+        durationMinutes: Math.max(1, Number(durationMinutes) || (testFormat === "FULL_LENGTH" ? 60 : 20)),
         openAt: alwaysOpen
           ? ALWAYS_OPEN_DATE_ISO
           : new Date(openAt).toISOString(),
@@ -239,7 +241,14 @@ export default function TeacherCourseClient({ course }: Props) {
     const data = await res.json();
     if (res.ok) {
       setTests((prev) => [
-        { ...data.test, _count: { questions: 0, attempts: 0 } },
+        {
+          ...data.test,
+          _count: data.test._count ?? {
+            questions: 0,
+            attempts: 0,
+            questionGroups: testFormat === "FULL_LENGTH" ? 3 : 0,
+          },
+        },
         ...prev,
       ]);
       setTestTitle("");
@@ -420,6 +429,47 @@ export default function TeacherCourseClient({ course }: Props) {
               Tạo bài kiểm tra mới
             </h2>
             <form onSubmit={handleCreateTest} className="mt-4 space-y-3 text-sm">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Loại bài kiểm tra (Chuẩn DOL / IELTS)
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTestFormat("MINI_TEST");
+                      setDurationMinutes("20");
+                    }}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      testFormat === "MINI_TEST"
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    <div className="text-xs font-bold">Mini Test</div>
+                    <div className="mt-0.5 text-[11px] opacity-80">
+                      Luyện nhanh • mặc định 20 phút
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTestFormat("FULL_LENGTH");
+                      setDurationMinutes("60");
+                    }}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      testFormat === "FULL_LENGTH"
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    <div className="text-xs font-bold">Full Length (3 Passage)</div>
+                    <div className="mt-0.5 text-[11px] opacity-80">
+                      Tự tạo sẵn 3 Passage • 60 phút
+                    </div>
+                  </button>
+                </div>
+              </div>
               <input
                 type="text"
                 required
@@ -609,6 +659,11 @@ export default function TeacherCourseClient({ course }: Props) {
                         >
                           {(t.isPublished ?? true) ? "Đã xuất bản" : "Bản nháp"}
                         </span>
+                        {(t._count.questionGroups ?? 0) >= 3 && (
+                          <span className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]">
+                            Full Length ({t._count.questionGroups} Passage)
+                          </span>
+                        )}
                       </div>
                       {t.description && (
                         <p className="mt-1 text-sm text-[var(--text-secondary)]">

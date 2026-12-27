@@ -63,6 +63,7 @@ export const testSchema = z.object({
   shuffleQuestions: z.boolean().default(false),
   shuffleOptions: z.boolean().default(false),
   reviewPolicy: z.enum(["IMMEDIATE", "AFTER_CLOSE"]).default("IMMEDIATE"),
+  format: z.enum(["MINI_TEST", "FULL_LENGTH"]).default("MINI_TEST"),
 });
 
 export const questionGroupSchema = z.object({
