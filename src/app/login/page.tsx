@@ -51,7 +51,7 @@ export default function LoginPage() {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20">
                 <BookOpen className="h-5 w-5" />
               </span>
-              EduAssign
+              BeeE
             </Link>
             <h2 className="mt-8 text-2xl font-bold leading-snug">
               Cổng học tập & kiểm tra Tiếng Anh trực tuyến
@@ -86,7 +86,7 @@ export default function LoginPage() {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white">
               <BookOpen className="h-4 w-4" />
             </span>
-            EduAssign
+            BeeE
           </Link>
 
           <h1 className="text-2xl font-bold text-slate-900">Đăng nhập</h1>

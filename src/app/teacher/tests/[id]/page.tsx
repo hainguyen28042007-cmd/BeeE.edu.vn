@@ -21,6 +21,7 @@ export default async function TeacherTestPage({
       course: { include: { subject: true } },
       questionGroups: { orderBy: { order: "asc" } },
       questions: { orderBy: { order: "asc" } },
+      vocabList: { orderBy: { order: "asc" } },
       attempts: {
         orderBy: { createdAt: "desc" },
         include: {

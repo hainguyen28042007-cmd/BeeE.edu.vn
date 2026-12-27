@@ -76,12 +76,30 @@ export default async function StudentDashboardPage() {
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
         {/* Welcome Banner */}
         <div className="rounded-3xl border border-sky-200 bg-white p-6 shadow-xs sm:p-8">
-          <h1 className="text-2xl font-bold text-slate-900">
-            Xin chào, <span className="text-sky-600">{user.name}</span>
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Truy cập các chuyên mục được phân công và mục Từ vựng chung. Các chuyên mục chưa phân công chỉ xem được giới thiệu tổng quan.
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">
+                Xin chào, <span className="text-sky-600">{user.name}</span>
+              </h1>
+              <p className="mt-1 text-sm text-slate-500">
+                Truy cập các chuyên mục được phân công và mục Từ vựng chung. Các chuyên mục chưa phân công chỉ xem được giới thiệu tổng quan.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/student/mistakes"
+                className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
+              >
+                Sổ lỗi sai
+              </Link>
+              <Link
+                href="/student/vocabulary"
+                className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+              >
+                Sổ từ vựng đã lưu
+              </Link>
+            </div>
+          </div>
 
           {/* Progress Summary Cards */}
           <div className="mt-6 grid gap-4 sm:grid-cols-3">

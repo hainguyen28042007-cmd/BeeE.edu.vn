@@ -77,6 +77,33 @@ export async function GET(
   return NextResponse.json({ test });
 }
 
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "TEACHER") {
+    return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  }
+
+  const { id } = await params;
+  const body = await req.json();
+  const data: Record<string, unknown> = {};
+
+  if (body?.bandConversionJson !== undefined) {
+    data.bandConversionJson = body.bandConversionJson
+      ? String(body.bandConversionJson)
+      : null;
+  }
+
+  const test = await prisma.test.update({
+    where: { id },
+    data,
+  });
+
+  return NextResponse.json({ test });
+}
+
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }

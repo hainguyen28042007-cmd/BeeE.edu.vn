@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { estimateBandFromScore } from "@/lib/grading";
 
 export async function GET(
   _req: Request,
@@ -23,6 +24,7 @@ export async function GET(
           },
           questionGroups: { orderBy: { order: "asc" } },
           questions: { orderBy: { order: "asc" } },
+          vocabList: { orderBy: { order: "asc" } },
         },
       },
       answers: true,
@@ -88,6 +90,10 @@ export async function GET(
       status: attempt.status,
       score: attempt.score,
       maxScore: attempt.maxScore,
+      estimatedBand: estimateBandFromScore(
+        attempt.score,
+        attempt.test.bandConversionJson
+      ),
       tabSwitchCount: attempt.tabSwitchCount,
       startedAt: attempt.startedAt,
       submittedAt: attempt.submittedAt,
@@ -104,6 +110,7 @@ export async function GET(
         courseTitle: attempt.test.course.title,
         subjectName: attempt.test.course.subject.name,
         subjectSlug: attempt.test.course.subject.slug,
+        vocabList: canReviewDetails ? attempt.test.vocabList : [],
         questionGroups: attempt.test.questionGroups.map((g) => ({
           id: g.id,
           order: g.order,

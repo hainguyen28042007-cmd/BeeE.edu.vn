@@ -6,12 +6,33 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeft,
+  BookmarkPlus,
+  BookOpen,
   CheckCircle2,
   Clock,
+  Crosshair,
+  FileText,
   Lock,
   ShieldAlert,
+  Sparkles,
   XCircle,
 } from "lucide-react";
+
+interface QuestionGroup {
+  id: string;
+  title: string;
+  passageText: string;
+  audioUrl: string | null;
+  transcript: string;
+}
+
+interface TestVocab {
+  id: string;
+  word: string;
+  phonetic: string;
+  meaning: string;
+  example: string;
+}
 
 interface ReviewQuestion {
   id: string;
@@ -24,13 +45,17 @@ interface ReviewQuestion {
   isCorrect: boolean;
   correctAnswer: string | null;
   explanation: string | null;
+  evidence: string | null;
+  skillTag: string | null;
 }
 
 interface AttemptDetail {
   id: string;
+  mode: string;
   status: string;
   score: number;
   maxScore: number;
+  estimatedBand: number | null;
   tabSwitchCount: number;
   startedAt: string;
   submittedAt: string | null;
@@ -43,6 +68,8 @@ interface AttemptDetail {
     courseTitle: string;
     subjectName: string;
     closeAt: string | null;
+    vocabList: TestVocab[];
+    questionGroups: QuestionGroup[];
   };
   questions: ReviewQuestion[];
 }
@@ -52,6 +79,12 @@ export default function AttemptReviewPage() {
   const [attempt, setAttempt] = useState<AttemptDetail | null>(null);
   const [error, setError] = useState("");
   const [onlyWrong, setOnlyWrong] = useState(false);
+  const [activeEvidence, setActiveEvidence] = useState<{
+    groupId: string;
+    text: string;
+  } | null>(null);
+  const [savedToast, setSavedToast] = useState("");
+  const [openTranscripts, setOpenTranscripts] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     fetch(`/api/attempts/${params.attemptId}`)
@@ -63,9 +96,58 @@ export default function AttemptReviewPage() {
       .catch((err) => setError(err.message));
   }, [params.attemptId]);
 
+  function showToast(msg: string) {
+    setSavedToast(msg);
+    setTimeout(() => setSavedToast(""), 2500);
+  }
+
+  async function saveWord(word: string, meaning: string, sourceQuestionId?: string) {
+    const res = await fetch("/api/vocabulary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ word, meaning, sourceQuestionId }),
+    });
+    if (res.ok) {
+      showToast(`Đã lưu từ "${word}" vào sổ từ!`);
+    } else {
+      const d = await res.json();
+      alert(d.error || "Không thể lưu từ");
+    }
+  }
+
+  async function handleSaveSelectedWord(sourceQuestionId?: string) {
+    const selected = window.getSelection()?.toString().trim();
+    if (!selected) {
+      alert("Hãy bôi đen một từ hoặc cụm từ trước khi bấm 'Lưu từ mới'.");
+      return;
+    }
+    const meaning = window.prompt(`Nhập nghĩa tiếng Việt cho "${selected}":`);
+    if (!meaning || !meaning.trim()) return;
+    await saveWord(selected, meaning.trim(), sourceQuestionId);
+    window.getSelection()?.removeAllRanges();
+  }
+
+  function renderTextWithEvidence(text: string, groupId: string) {
+    if (!activeEvidence || activeEvidence.groupId !== groupId || !activeEvidence.text) {
+      return text;
+    }
+    const term = activeEvidence.text.trim();
+    const idx = text.toLowerCase().indexOf(term.toLowerCase());
+    if (idx === -1) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <mark className="rounded bg-amber-300 px-1 font-medium text-slate-900 ring-2 ring-amber-400">
+          {text.slice(idx, idx + term.length)}
+        </mark>
+        {text.slice(idx + term.length)}
+      </>
+    );
+  }
+
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-sky-50/40 p-4">
         <div className="rounded-2xl border border-red-200 bg-white p-8 text-center">
           <p className="font-semibold text-red-600">{error}</p>
           <Link
@@ -81,7 +163,7 @@ export default function AttemptReviewPage() {
 
   if (!attempt) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-sky-50/40 text-sm text-slate-500">
         Đang tải kết quả bài làm...
       </div>
     );
@@ -93,6 +175,8 @@ export default function AttemptReviewPage() {
     ? attempt.questions.filter((q) => !q.isCorrect)
     : attempt.questions;
 
+  const groupMap = new Map(attempt.test.questionGroups.map((g) => [g.id, g]));
+
   function statusText(s: string) {
     if (s === "AUTO_SUBMITTED_TIME") return "Tự động nộp do hết giờ";
     if (s === "AUTO_SUBMITTED_TAB") return "Tự động nộp do vượt giới hạn chuyển tab";
@@ -100,23 +184,67 @@ export default function AttemptReviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
-        <Link
-          href={`/student/courses/${attempt.test.courseId}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Quay lại {attempt.test.courseTitle}
-        </Link>
+    <div className="min-h-screen bg-sky-50/40 py-8">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href={`/student/courses/${attempt.test.courseId}`}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Quay lại {attempt.test.courseTitle}
+          </Link>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => handleSaveSelectedWord()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+            >
+              <BookmarkPlus className="h-4 w-4" />
+              Lưu từ đang bôi đen
+            </button>
+            <Link
+              href="/student/mistakes"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+            >
+              <BookOpen className="h-4 w-4" />
+              Sổ lỗi sai
+            </Link>
+            <Link
+              href="/student/vocabulary"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+            >
+              <Sparkles className="h-4 w-4" />
+              Sổ từ vựng
+            </Link>
+          </div>
+        </div>
+
+        {savedToast && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">
+            {savedToast}
+          </div>
+        )}
 
         {/* Summary Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-3xl border border-sky-200 bg-white p-6 shadow-xs sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
-                {attempt.test.subjectName}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
+                  {attempt.test.subjectName}
+                </span>
+                <span
+                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                    attempt.mode === "PRACTICE"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  {attempt.mode === "PRACTICE" ? "Luyện tập" : "Thi thử"}
+                </span>
+              </div>
               <h1 className="mt-2 text-2xl font-bold text-slate-900">
                 {attempt.test.title}
               </h1>
@@ -128,13 +256,28 @@ export default function AttemptReviewPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-sky-50 px-6 py-4 text-center">
-              <p className="text-xs font-semibold uppercase text-sky-600">
-                Tổng điểm
-              </p>
-              <p className="mt-1 text-3xl font-extrabold text-sky-700">
-                {attempt.score} / {attempt.maxScore}
-              </p>
+            <div className="flex flex-wrap gap-3">
+              <div className="rounded-2xl bg-sky-50 px-6 py-4 text-center">
+                <p className="text-xs font-semibold uppercase text-sky-600">
+                  Tổng điểm
+                </p>
+                <p className="mt-1 text-3xl font-extrabold text-sky-700">
+                  {attempt.score} / {attempt.maxScore}
+                </p>
+              </div>
+              {attempt.estimatedBand !== null && (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-center">
+                  <p className="text-[11px] font-semibold uppercase text-emerald-700">
+                    Band ước tính
+                  </p>
+                  <p className="mt-1 text-3xl font-extrabold text-emerald-700">
+                    {attempt.estimatedBand.toFixed(1)}
+                  </p>
+                  <p className="text-[10px] text-emerald-600">
+                    (Chỉ mang tính tham khảo)
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -171,7 +314,50 @@ export default function AttemptReviewPage() {
           </div>
         </div>
 
-        {/* Review Policy Notice or Filter */}
+        {/* Teacher-provided vocab list for this test */}
+        {attempt.canReviewDetails && attempt.test.vocabList.length > 0 && (
+          <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-xs">
+            <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
+              <Sparkles className="h-5 w-5 text-sky-600" />
+              Từ vựng trọng tâm của đề ({attempt.test.vocabList.length})
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {attempt.test.vocabList.map((v) => (
+                <div
+                  key={v.id}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-sky-50/40 p-3.5"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-slate-900">{v.word}</span>
+                      {v.phonetic && (
+                        <span className="text-xs text-slate-500">{v.phonetic}</span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-sky-800">
+                      {v.meaning}
+                    </p>
+                    {v.example && (
+                      <p className="mt-1 text-[11px] italic text-slate-500">
+                        &ldquo;{v.example}&rdquo;
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => saveWord(v.word, v.meaning)}
+                    className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-lg border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-sky-700 hover:bg-sky-100"
+                  >
+                    <BookmarkPlus className="h-3 w-3" />
+                    Lưu vào sổ từ
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Review Policy Notice or Details */}
         {!attempt.canReviewDetails ? (
           <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
             <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
@@ -188,108 +374,215 @@ export default function AttemptReviewPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">
-                Xem lại bài làm & Lỗi sai
-              </h2>
-              <button
-                onClick={() => setOnlyWrong((v) => !v)}
-                className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
-                  onlyWrong
-                    ? "border-red-600 bg-red-50 text-red-700"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {onlyWrong
-                  ? `Đang lọc câu sai (${wrongCount})`
-                  : `Chỉ xem câu sai (${wrongCount})`}
-              </button>
-            </div>
-
-            {displayedQuestions.length === 0 ? (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center text-sm font-medium text-emerald-800">
-                Tuyệt vời! Bạn không có câu nào làm sai.
-              </div>
-            ) : (
-              displayedQuestions.map((q, idx) => (
-                <div
-                  key={q.id}
-                  className={`rounded-2xl border bg-white p-6 shadow-sm ${
-                    q.isCorrect ? "border-emerald-200" : "border-red-200"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-slate-500">
-                      Câu {idx + 1} ({q.points} điểm)
-                    </span>
-                    {q.isCorrect ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Đúng
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-                        <XCircle className="h-3.5 w-3.5" />
-                        Sai
-                      </span>
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+            {/* Passages / Transcripts Panel */}
+            {attempt.test.questionGroups.length > 0 && (
+              <div className="space-y-4 lg:sticky lg:top-6 lg:col-span-5 lg:max-h-[85vh] lg:overflow-y-auto">
+                {attempt.test.questionGroups.map((grp) => (
+                  <div
+                    key={grp.id}
+                    id={`review-group-${grp.id}`}
+                    className="rounded-2xl border border-sky-200 bg-white p-5 shadow-xs"
+                  >
+                    <h3 className="text-sm font-bold text-sky-800">
+                      {grp.title || "Bài đọc / Nghe"}
+                    </h3>
+                    {grp.audioUrl && (
+                      <audio controls className="mt-2.5 w-full">
+                        <source src={grp.audioUrl} />
+                      </audio>
+                    )}
+                    {grp.passageText && (
+                      <p className="mt-3 whitespace-pre-wrap text-xs leading-relaxed text-slate-800">
+                        {renderTextWithEvidence(grp.passageText, grp.id)}
+                      </p>
+                    )}
+                    {grp.transcript && (
+                      <div className="mt-3 border-t border-slate-100 pt-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenTranscripts((prev) => ({
+                              ...prev,
+                              [grp.id]: !prev[grp.id],
+                            }))
+                          }
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          {openTranscripts[grp.id]
+                            ? "Ẩn Transcript bài nghe"
+                            : "Xem Transcript bài nghe"}
+                        </button>
+                        {openTranscripts[grp.id] && (
+                          <p className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+                            {renderTextWithEvidence(grp.transcript, grp.id)}
+                          </p>
+                        )}
+                      </div>
                     )}
                   </div>
+                ))}
+              </div>
+            )}
 
-                  <p className="mt-2 font-medium text-slate-900">{q.prompt}</p>
+            {/* Questions List */}
+            <div
+              className={`space-y-4 ${
+                attempt.test.questionGroups.length > 0
+                  ? "lg:col-span-7"
+                  : "lg:col-span-12"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-slate-900">
+                  Xem lại bài làm & Lỗi sai
+                </h2>
+                <button
+                  onClick={() => setOnlyWrong((v) => !v)}
+                  className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    onlyWrong
+                      ? "border-red-600 bg-red-50 text-red-700"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {onlyWrong
+                    ? `Đang lọc câu sai (${wrongCount})`
+                    : `Chỉ xem câu sai (${wrongCount})`}
+                </button>
+              </div>
 
-                  {q.type === "MULTIPLE_CHOICE" && q.options ? (
-                    <div className="mt-3 space-y-1.5 text-sm">
-                      {q.options.map((opt, oIdx) => {
-                        const isStudentChoice =
-                          q.studentAnswer === String(oIdx);
-                        const isRightAns = q.correctAnswer === String(oIdx);
-                        return (
-                          <div
-                            key={oIdx}
-                            className={`rounded-xl border px-3.5 py-2 ${
-                              isRightAns
-                                ? "border-emerald-500 bg-emerald-50 font-semibold text-emerald-800"
-                                : isStudentChoice
-                                  ? "border-red-400 bg-red-50 text-red-800"
-                                  : "border-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {String.fromCharCode(65 + oIdx)}. {opt}
-                            {isRightAns && " (Đáp án đúng)"}
-                            {isStudentChoice && !isRightAns && " (Bạn chọn)"}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="mt-3 space-y-1 text-sm">
-                      <p>
-                        Bạn trả lời:{" "}
-                        <strong
-                          className={
-                            q.isCorrect ? "text-emerald-700" : "text-red-600"
-                          }
-                        >
-                          {q.studentAnswer || "(Bỏ trống)"}
-                        </strong>
+              {displayedQuestions.length === 0 ? (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center text-sm font-medium text-emerald-800">
+                  Tuyệt vời! Bạn không có câu nào làm sai.
+                </div>
+              ) : (
+                displayedQuestions.map((q, idx) => {
+                  const grp = q.groupId ? groupMap.get(q.groupId) : null;
+                  return (
+                    <div
+                      key={q.id}
+                      className={`rounded-2xl border bg-white p-6 shadow-xs ${
+                        q.isCorrect ? "border-emerald-200" : "border-red-200"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase text-slate-500">
+                            Câu {idx + 1} ({q.points} điểm)
+                          </span>
+                          {q.skillTag && (
+                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                              {q.skillTag}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {q.evidence && grp && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveEvidence({
+                                  groupId: grp.id,
+                                  text: q.evidence!,
+                                });
+                                if (grp.transcript && !grp.passageText) {
+                                  setOpenTranscripts((p) => ({
+                                    ...p,
+                                    [grp.id]: true,
+                                  }));
+                                }
+                                document
+                                  .getElementById(`review-group-${grp.id}`)
+                                  ?.scrollIntoView({
+                                    behavior: "smooth",
+                                    block: "center",
+                                  });
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-200"
+                            >
+                              <Crosshair className="h-3.5 w-3.5" />
+                              Định vị
+                            </button>
+                          )}
+                          {q.isCorrect ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Đúng
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                              <XCircle className="h-3.5 w-3.5" />
+                              Sai
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className="mt-2 font-medium text-slate-900">
+                        {q.prompt}
                       </p>
-                      {!q.isCorrect && q.correctAnswer && (
-                        <p className="text-emerald-700">
-                          Đáp án đúng: <strong>{q.correctAnswer}</strong>
-                        </p>
+
+                      {q.type === "MULTIPLE_CHOICE" && q.options ? (
+                        <div className="mt-3 space-y-1.5 text-sm">
+                          {q.options.map((opt, oIdx) => {
+                            const isStudentChoice =
+                              q.studentAnswer === String(oIdx);
+                            const isRightAns = q.correctAnswer === String(oIdx);
+                            return (
+                              <div
+                                key={oIdx}
+                                className={`rounded-xl border px-3.5 py-2 ${
+                                  isRightAns
+                                    ? "border-emerald-500 bg-emerald-50 font-semibold text-emerald-800"
+                                    : isStudentChoice
+                                      ? "border-red-400 bg-red-50 text-red-800"
+                                      : "border-slate-100 text-slate-600"
+                                }`}
+                              >
+                                {String.fromCharCode(65 + oIdx)}. {opt}
+                                {isRightAns && " (Đáp án đúng)"}
+                                {isStudentChoice && !isRightAns && " (Bạn chọn)"}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="mt-3 space-y-1 text-sm">
+                          <p>
+                            Bạn trả lời:{" "}
+                            <strong
+                              className={
+                                q.isCorrect ? "text-emerald-700" : "text-red-600"
+                              }
+                            >
+                              {q.studentAnswer || "(Bỏ trống)"}
+                            </strong>
+                          </p>
+                          {!q.isCorrect && q.correctAnswer && (
+                            <p className="text-emerald-700">
+                              Đáp án đúng: <strong>{q.correctAnswer}</strong>
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {q.evidence && (
+                        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs italic text-amber-900">
+                          <strong>Bằng chứng:</strong> &ldquo;{q.evidence}&rdquo;
+                        </div>
+                      )}
+
+                      {q.explanation && (
+                        <div className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
+                          <strong>Giải thích:</strong> {q.explanation}
+                        </div>
                       )}
                     </div>
-                  )}
-
-                  {q.explanation && (
-                    <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
-                      <strong>Giải thích:</strong> {q.explanation}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
+                  );
+                })
+              )}
+            </div>
           </div>
         )}
       </div>

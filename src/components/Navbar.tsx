@@ -38,7 +38,7 @@ export default function Navbar({ user }: NavbarProps) {
             <BookOpen className="h-5 w-5" />
           </span>
           <span className="text-lg tracking-tight">
-            Edu<span className="text-sky-600">Assign</span>
+            Bee<span className="text-sky-600">E</span>
           </span>
         </Link>
 

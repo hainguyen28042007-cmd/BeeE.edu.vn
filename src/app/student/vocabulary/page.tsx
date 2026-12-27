@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Plus, Sparkles, Trash2 } from "lucide-react";
+
+interface SavedWordItem {
+  id: string;
+  word: string;
+  meaning: string;
+  createdAt: string;
+  sourceQuestion: {
+    test: { title: string; course: { subject: { name: string } } };
+  } | null;
+}
+
+export default function SavedVocabularyPage() {
+  const [words, setWords] = useState<SavedWordItem[]>([]);
+  const [newWord, setNewWord] = useState("");
+  const [newMeaning, setNewMeaning] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  async function loadWords() {
+    setLoading(true);
+    const res = await fetch("/api/vocabulary");
+    if (res.ok) {
+      const data = await res.json();
+      setWords(data.words);
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadWords();
+  }, []);
+
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/vocabulary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ word: newWord, meaning: newMeaning }),
+    });
+    if (res.ok) {
+      setNewWord("");
+      setNewMeaning("");
+      loadWords();
+    }
+  }
+
+  async function handleDelete(id: string) {
+    const res = await fetch(`/api/vocabulary/${id}`, { method: "DELETE" });
+    if (res.ok) setWords((prev) => prev.filter((w) => w.id !== id));
+  }
+
+  return (
+    <div className="min-h-screen bg-sky-50/40 py-8">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
+        <div>
+          <Link
+            href="/student"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sky-600"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Quay lại Dashboard
+          </Link>
+          <h1 className="mt-2 flex items-center gap-2 text-2xl font-bold text-slate-900">
+            <Sparkles className="h-6 w-6 text-sky-600" />
+            Sổ từ vựng đã lưu ({words.length})
+          </h1>
+          <p className="text-sm text-slate-500">
+            Các từ mới bạn lưu từ trang kết quả bài làm hoặc tự thêm vào để ôn tập.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleAdd}
+          className="flex flex-col gap-3 rounded-2xl border border-sky-100 bg-white p-5 shadow-xs sm:flex-row"
+        >
+          <input
+            type="text"
+            required
+            value={newWord}
+            onChange={(e) => setNewWord(e.target.value)}
+            placeholder="Từ vựng mới..."
+            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+          />
+          <input
+            type="text"
+            required
+            value={newMeaning}
+            onChange={(e) => setNewMeaning(e.target.value)}
+            placeholder="Nghĩa tiếng Việt..."
+            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+          >
+            <Plus className="h-4 w-4" />
+            Thêm từ
+          </button>
+        </form>
+
+        {loading ? (
+          <p className="py-8 text-center text-sm text-slate-500">Đang tải...</p>
+        ) : words.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-sky-200 bg-white p-10 text-center text-sm text-slate-500">
+            Bạn chưa lưu từ vựng nào.
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {words.map((w) => (
+              <div
+                key={w.id}
+                className="flex items-start justify-between rounded-2xl border border-sky-100 bg-white p-4 shadow-xs"
+              >
+                <div>
+                  <p className="font-bold text-slate-900">{w.word}</p>
+                  <p className="mt-1 text-sm font-medium text-sky-700">
+                    {w.meaning}
+                  </p>
+                  {w.sourceQuestion && (
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Nguồn: {w.sourceQuestion.test.course.subject.name} •{" "}
+                      {w.sourceQuestion.test.title}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(w.id)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -48,6 +48,14 @@ interface Attempt {
   student: { id: string; name: string; email: string };
 }
 
+interface TestVocab {
+  id: string;
+  word: string;
+  phonetic: string;
+  meaning: string;
+  example: string;
+}
+
 interface Props {
   test: {
     id: string;
@@ -55,17 +63,28 @@ interface Props {
     description: string;
     durationMinutes: number;
     maxTabSwitches: number;
+    bandConversionJson?: string | null;
     course: { id: string; title: string; subject: { name: string } };
     questionGroups: QuestionGroup[];
     questions: Question[];
+    vocabList?: TestVocab[];
     attempts: Attempt[];
   };
 }
 
 export default function TeacherTestClient({ test }: Props) {
-  const [tab, setTab] = useState<"questions" | "results">("questions");
+  const [tab, setTab] = useState<"questions" | "results" | "settings">("questions");
   const [groups, setGroups] = useState<QuestionGroup[]>(test.questionGroups);
   const [questions, setQuestions] = useState<Question[]>(test.questions);
+  const [vocabList, setVocabList] = useState<TestVocab[]>(test.vocabList ?? []);
+  const [vWord, setVWord] = useState("");
+  const [vPhonetic, setVPhonetic] = useState("");
+  const [vMeaning, setVMeaning] = useState("");
+  const [vExample, setVExample] = useState("");
+  const [bandJson, setBandJson] = useState(
+    test.bandConversionJson ||
+      '[\n  { "minScore": 35, "band": 8.0 },\n  { "minScore": 30, "band": 7.0 },\n  { "minScore": 23, "band": 6.0 },\n  { "minScore": 15, "band": 5.0 }\n]'
+  );
 
   // Group form
   const [groupTitle, setGroupTitle] = useState("");
@@ -249,6 +268,16 @@ export default function TeacherTestClient({ test }: Props) {
             }`}
           >
             Kết quả học sinh ({test.attempts.length})
+          </button>
+          <button
+            onClick={() => setTab("settings")}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              tab === "settings"
+                ? "bg-sky-600 text-white"
+                : "bg-white text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            Từ vựng & Quy đổi Band ({vocabList.length})
           </button>
         </div>
 
@@ -683,6 +712,165 @@ export default function TeacherTestClient({ test }: Props) {
                 )}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {tab === "settings" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Curated Vocabulary for Test */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-base font-bold text-slate-900">
+              Từ vựng kèm theo đề
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Hiển thị trên trang kết quả để học sinh lưu nhanh vào sổ từ.
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch(`/api/tests/${test.id}/vocabulary`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    word: vWord,
+                    phonetic: vPhonetic,
+                    meaning: vMeaning,
+                    example: vExample,
+                  }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  setVocabList((p) => [...p, data.item]);
+                  setVWord("");
+                  setVPhonetic("");
+                  setVMeaning("");
+                  setVExample("");
+                }
+              }}
+              className="mt-4 space-y-2.5 text-sm"
+            >
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  required
+                  value={vWord}
+                  onChange={(e) => setVWord(e.target.value)}
+                  placeholder="Từ vựng"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+                <input
+                  type="text"
+                  value={vPhonetic}
+                  onChange={(e) => setVPhonetic(e.target.value)}
+                  placeholder="Phiên âm"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <input
+                type="text"
+                required
+                value={vMeaning}
+                onChange={(e) => setVMeaning(e.target.value)}
+                placeholder="Nghĩa tiếng Việt"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              />
+              <input
+                type="text"
+                value={vExample}
+                onChange={(e) => setVExample(e.target.value)}
+                placeholder="Câu ví dụ..."
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+              >
+                + Thêm từ vựng
+              </button>
+            </form>
+
+            <div className="mt-4 space-y-2">
+              {vocabList.map((v) => (
+                <div
+                  key={v.id}
+                  className="flex items-start justify-between rounded-xl bg-slate-50 p-3 text-xs"
+                >
+                  <div>
+                    <strong>{v.word}</strong>{" "}
+                    <span className="text-slate-500">{v.phonetic}</span> —{" "}
+                    <span className="text-sky-700">{v.meaning}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await fetch(
+                        `/api/tests/${test.id}/vocabulary/${v.id}`,
+                        { method: "DELETE" }
+                      );
+                      if (res.ok) {
+                        setVocabList((p) => p.filter((item) => item.id !== v.id));
+                      }
+                    }}
+                    className="text-slate-400 hover:text-red-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Band Conversion Table */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-base font-bold text-slate-900">
+              Bảng quy đổi điểm → Band (ước tính)
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Cấu hình mảng JSON gồm <code>minScore</code> và <code>band</code>. Hệ thống luôn ghi rõ đây là điểm ước tính.
+            </p>
+            <textarea
+              rows={8}
+              value={bandJson}
+              onChange={(e) => setBandJson(e.target.value)}
+              className="mt-4 w-full rounded-xl border border-slate-300 p-3 font-mono text-xs"
+            />
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    JSON.parse(bandJson);
+                  } catch {
+                    alert("JSON không hợp lệ");
+                    return;
+                  }
+                  const res = await fetch(`/api/tests/${test.id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ bandConversionJson: bandJson }),
+                  });
+                  if (res.ok) alert("Đã lưu bảng quy đổi band!");
+                }}
+                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+              >
+                Lưu bảng quy đổi
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await fetch(`/api/tests/${test.id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ bandConversionJson: null }),
+                  });
+                  if (res.ok) alert("Đã xóa bảng quy đổi band");
+                }}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Tắt quy đổi
+              </button>
+            </div>
           </div>
         </div>
       )}

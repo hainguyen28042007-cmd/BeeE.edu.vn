@@ -1,7 +1,7 @@
-# Antigravity.md — Kế hoạch & Quy chuẩn Xây dựng Website Học tập, Giao Bài Tập & Kiểm Tra (EduAssign)
+# Antigravity.md — Kế hoạch & Quy chuẩn Xây dựng Website Học tập, Giao Bài Tập & Kiểm Tra (BeeE)
 
 ## 1. Mục tiêu dự án
-Xây dựng ứng dụng web full-stack **EduAssign** phục vụ giảng dạy Tiếng Anh: quản lý khóa học, tài liệu, flashcard từ vựng, luyện đề, giao bài và kiểm tra trực tuyến theo 6 chuyên mục:
+Xây dựng ứng dụng web full-stack **BeeE** phục vụ giảng dạy Tiếng Anh: quản lý khóa học, tài liệu, flashcard từ vựng, luyện đề, giao bài và kiểm tra trực tuyến theo 6 chuyên mục:
 1. **SAT**
 2. **IELTS**
 3. **Tiếng Anh cơ bản**
@@ -176,11 +176,11 @@ edu-assign/
 **Nghiệm thu**: làm trọn một đề Reading và Listening trên cả điện thoại và máy tính; F5 không mất đáp án, highlight hay số lần nghe.
 
 ### Phase 9: Học từ lỗi sai
-- [ ] Giải thích theo từng câu; nút **Định vị** tô sáng `evidence`; transcript cho Listening.
-- [ ] Bôi đen từ trong trang kết quả để lưu vào sổ từ (nghĩa do học sinh/giáo viên nhập).
-- [ ] Danh sách từ vựng kèm theo mỗi đề do giáo viên soạn.
-- [ ] Sổ lỗi sai: lọc theo chuyên mục/dạng câu, ghi chú, làm lại câu sai.
-- [ ] Bảng quy đổi điểm thô → band (IELTS) do giáo viên cấu hình theo từng đề; ghi rõ là **ước tính**.
+- [x] Giải thích theo từng câu; nút **Định vị** tô sáng `evidence`; transcript cho Listening.
+- [x] Bôi đen từ trong trang kết quả để lưu vào sổ từ (nghĩa do học sinh/giáo viên nhập).
+- [x] Danh sách từ vựng kèm theo mỗi đề do giáo viên soạn.
+- [x] Sổ lỗi sai: lọc theo chuyên mục/dạng câu, ghi chú, làm lại câu sai.
+- [x] Bảng quy đổi điểm thô → band (IELTS) do giáo viên cấu hình theo từng đề; ghi rõ là **ước tính**.
 
 ### Phase 10: Ôn từ vựng & Chép chính tả
 - [ ] Spaced repetition kiểu Leitner 5 hộp (ôn sau 1, 2, 4, 7, 14 ngày).

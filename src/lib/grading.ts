@@ -5,6 +5,41 @@ export type AttemptSubmitStatus =
   | "AUTO_SUBMITTED_TIME"
   | "AUTO_SUBMITTED_TAB";
 
+export interface BandConversionRow {
+  minScore: number;
+  band: number;
+}
+
+/**
+ * Estimates a band score (e.g. IELTS) from a raw score using a teacher-configured table.
+ * Returns null if no table is configured or score is below all thresholds.
+ */
+export function estimateBandFromScore(
+  score: number,
+  bandConversionJson: string | null | undefined
+): number | null {
+  if (!bandConversionJson) return null;
+  try {
+    const parsed = JSON.parse(bandConversionJson) as BandConversionRow[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    const sorted = [...parsed]
+      .filter(
+        (r) =>
+          typeof r?.minScore === "number" &&
+          typeof r?.band === "number" &&
+          !Number.isNaN(r.minScore) &&
+          !Number.isNaN(r.band)
+      )
+      .sort((a, b) => b.minScore - a.minScore);
+    for (const row of sorted) {
+      if (score >= row.minScore) return row.band;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function getEffectiveDeadlineMs(
   startedAt: Date,
   durationMinutes: number,

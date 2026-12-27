@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EduAssign — Hệ thống Giao bài & Kiểm tra Tiếng Anh",
+  title: "BeeE — Hệ thống Giao bài & Kiểm tra Tiếng Anh",
   description:
     "Nền tảng học tập và kiểm tra trực tuyến theo chuyên mục SAT, IELTS, Tiếng Anh cơ bản, Cambridge, HSG và Từ vựng chung.",
 };
