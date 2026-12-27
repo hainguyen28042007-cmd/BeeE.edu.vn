@@ -87,8 +87,6 @@ function TakeTestInner() {
   const [audioSpeed, setAudioSpeed] = useState(1);
   const [passageWidthPct, setPassageWidthPct] = useState(50);
   const [isResizing, setIsResizing] = useState(false);
-  const [dragHeadingKey, setDragHeadingKey] = useState<string | null>(null);
-  const [dropTargetQId, setDropTargetQId] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "offline">("idle");
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
@@ -694,50 +692,8 @@ function TakeTestInner() {
             const selectedOpt = q.options.find(
               (o) => o.value.toLowerCase() === currentKey
             );
-            const isOver = dropTargetQId === q.id;
             return (
-              <div className="mt-4 space-y-2.5">
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDropTargetQId(q.id);
-                  }}
-                  onDragLeave={() => setDropTargetQId((cur) => (cur === q.id ? null : cur))}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const key = e.dataTransfer.getData("text/plain") || dragHeadingKey;
-                    if (key) updateAnswer(q.id, key);
-                    setDragHeadingKey(null);
-                    setDropTargetQId(null);
-                  }}
-                  className={`flex min-h-[48px] items-center justify-between gap-3 rounded-xl border-2 border-dashed px-3.5 py-2.5 text-sm transition ${
-                    isOver
-                      ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]"
-                      : selectedOpt
-                        ? "border-solid border-[var(--status-correct-border)] bg-[var(--status-correct-bg)]"
-                        : "border-[var(--border-strong)] bg-[var(--bg-page)]"
-                  }`}
-                >
-                  {selectedOpt ? (
-                    <span className="font-medium text-[var(--status-correct-text)]">
-                      {selectedOpt.label}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-[var(--text-muted)]">
-                      Kéo thả heading từ danh sách phía trên vào đây, hoặc bấm chọn bên dưới:
-                    </span>
-                  )}
-                  {selectedOpt && (
-                    <button
-                      type="button"
-                      onClick={() => updateAnswer(q.id, "")}
-                      className="shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]"
-                      title="Bỏ chọn"
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
+              <div className="mt-4 space-y-2">
                 <div className="flex flex-wrap gap-1.5">
                   {q.options.map((opt) => {
                     const active = opt.value.toLowerCase() === currentKey;
@@ -746,7 +702,7 @@ function TakeTestInner() {
                         key={opt.value}
                         type="button"
                         onClick={() => updateAnswer(q.id, active ? "" : opt.value)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-bold lowercase transition ${
+                        className={`rounded-lg border px-3.5 py-1.5 text-xs font-bold lowercase transition ${
                           active
                             ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                             : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
@@ -757,6 +713,11 @@ function TakeTestInner() {
                     );
                   })}
                 </div>
+                {selectedOpt && (
+                  <p className="rounded-lg border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] px-3 py-1.5 text-xs font-medium text-[var(--status-correct-text)]">
+                    Đã chọn: {selectedOpt.label}
+                  </p>
+                )}
               </div>
             );
           })()
@@ -1285,7 +1246,7 @@ function TakeTestInner() {
                     <div className="rounded-xl border border-[var(--color-primary)] bg-[var(--bg-surface)] p-4 shadow-xs">
                       <div className="mb-2.5 flex items-center justify-between gap-2">
                         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                          List of Headings (kéo thả hoặc bấm chọn ở từng câu)
+                          List of Headings
                         </h3>
                         <span className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
                           Đã dùng: {usedKeys.size}/{headingOptions.length}
@@ -1297,19 +1258,10 @@ function TakeTestInner() {
                           return (
                             <li
                               key={opt.value}
-                              draggable
-                              onDragStart={(e) => {
-                                e.dataTransfer.setData("text/plain", opt.value);
-                                setDragHeadingKey(opt.value);
-                              }}
-                              onDragEnd={() => {
-                                setDragHeadingKey(null);
-                                setDropTargetQId(null);
-                              }}
-                              className={`flex cursor-grab items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition active:cursor-grabbing ${
+                              className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
                                 isUsed
                                   ? "border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-muted)] line-through"
-                                  : "border-[var(--border-default)] bg-[var(--color-primary-soft)] font-medium text-[var(--text-primary)] hover:border-[var(--color-primary)]"
+                                  : "border-[var(--border-default)] bg-[var(--color-primary-soft)] font-medium text-[var(--text-primary)]"
                               }`}
                             >
                               <span>{opt.label}</span>
