@@ -184,6 +184,14 @@ export async function POST(
           { value: "NO", label: "NO" },
           { value: "NOT GIVEN", label: "NOT GIVEN" },
         ];
+      } else if (q.type === "MATCHING" && q.optionsJson) {
+        const rawOpts = JSON.parse(q.optionsJson) as string[];
+        options = rawOpts.map((text, idx) => {
+          const trimmed = text.trim();
+          const m = trimmed.match(/^([a-zA-Z0-9]+)[.):\s-]/);
+          const key = m ? m[1].toLowerCase() : String(idx + 1);
+          return { value: key, label: trimmed };
+        });
       } else if (q.optionsJson) {
         const rawOpts = JSON.parse(q.optionsJson) as string[];
         const order =
