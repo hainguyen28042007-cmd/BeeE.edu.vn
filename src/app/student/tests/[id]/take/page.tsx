@@ -467,6 +467,99 @@ function TakeTestInner() {
     setAudioPlayCounts((prev) => ({ ...prev, [groupId]: data.playCount }));
   }
 
+  function renderFormattedPassage(rawText: string, groupId: string) {
+    const blocks = rawText
+      .replace(/\r\n/g, "\n")
+      .split(/\n{2,}/)
+      .map((b) => b.trim())
+      .filter(Boolean);
+
+    return (
+      <div className={`select-text space-y-4 text-[var(--text-primary)] ${textSizeClass}`}>
+        {blocks.map((block, i) => {
+          // Title / Subtitle block at the top (short lines without paragraph label)
+          if (i === 0 && !/^(Paragraph\s+[A-Z]|[A-Z](\.\s|\s+Chapter\s+\d+\s|\s+[A-Z"‘“]))/.test(block)) {
+            const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+            if (lines.length <= 2 && lines[0].length <= 100) {
+              return (
+                <div
+                  key={i}
+                  className="border-b border-[var(--border-default)] pb-3"
+                >
+                  <h3 className="text-[1.2em] font-bold leading-snug text-[var(--text-primary)]">
+                    {renderHighlightedText(lines[0], groupId)}
+                  </h3>
+                  {lines[1] && (
+                    <p className="mt-1 text-[0.9em] italic text-[var(--text-secondary)]">
+                      {renderHighlightedText(lines[1], groupId)}
+                    </p>
+                  )}
+                </div>
+              );
+            }
+          }
+
+          // ALL-CAPS section subheading (e.g. "THE FIVE PRINCIPLES OF PERSUASION")
+          if (block.length <= 80 && block === block.toUpperCase() && /[A-Z]/.test(block)) {
+            return (
+              <h4
+                key={i}
+                className="pt-2 text-[0.85em] font-bold uppercase tracking-wider text-[var(--color-accent)]"
+              >
+                {renderHighlightedText(block, groupId)}
+              </h4>
+            );
+          }
+
+          // "Paragraph A\nText..." format
+          const paraLabelMatch = block.match(/^Paragraph\s+([A-Z])[:.]?\s*\n?([\s\S]+)$/);
+          if (paraLabelMatch) {
+            return (
+              <p key={i} className="leading-[1.8]">
+                <span className="mr-2 font-bold text-[var(--color-accent)]">
+                  Paragraph {paraLabelMatch[1]}.
+                </span>
+                {renderHighlightedText(paraLabelMatch[2].trim(), groupId)}
+              </p>
+            );
+          }
+
+          // "A Chapter 1 Text..." format (Test 02 Passage 1)
+          const chapterMatch = block.match(/^([A-Z])\s+(Chapter\s+\d+)\s+([\s\S]+)$/);
+          if (chapterMatch) {
+            return (
+              <p key={i} className="leading-[1.8]">
+                <span className="mr-2 font-bold text-[var(--color-accent)]">
+                  {chapterMatch[1]}. {chapterMatch[2]} —
+                </span>
+                {renderHighlightedText(chapterMatch[3].trim(), groupId)}
+              </p>
+            );
+          }
+
+          // "A Vicenza is a pleasant..." format (single capital letter label)
+          const letterMatch = block.match(/^([A-Z])\.?\s+([A-Z"‘“'\(\[][\s\S]+)$/);
+          if (letterMatch) {
+            return (
+              <p key={i} className="leading-[1.8]">
+                <span className="mr-1.5 font-bold text-[var(--color-accent)]">
+                  {letterMatch[1]}.
+                </span>
+                {renderHighlightedText(letterMatch[2].trim(), groupId)}
+              </p>
+            );
+          }
+
+          return (
+            <p key={i} className="whitespace-pre-wrap leading-[1.8]">
+              {renderHighlightedText(block, groupId)}
+            </p>
+          );
+        })}
+      </div>
+    );
+  }
+
   function renderHighlightedText(text: string, groupId: string) {
     const groupHighlights = highlights.filter((h) => h.groupId === groupId);
     if (groupHighlights.length === 0) return text;
@@ -1171,16 +1264,11 @@ function TakeTestInner() {
                   </div>
                 )}
 
-                {activeBlock.group.passageText && (
-                  <p
-                    className={`select-text whitespace-pre-wrap text-[var(--text-primary)] ${textSizeClass}`}
-                  >
-                    {renderHighlightedText(
-                      activeBlock.group.passageText,
-                      activeBlock.group.id
-                    )}
-                  </p>
-                )}
+                {activeBlock.group.passageText &&
+                  renderFormattedPassage(
+                    activeBlock.group.passageText,
+                    activeBlock.group.id
+                  )}
 
                 {highlights.filter(
                   (h) => h.groupId === activeBlock.group!.id && h.note
