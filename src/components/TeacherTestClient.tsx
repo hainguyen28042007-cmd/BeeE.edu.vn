@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
+  CalendarClock,
   CheckCircle2,
   Copy,
   Eye,
@@ -15,6 +16,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { isTestAlwaysOpen, toLocalInputValue } from "@/lib/test-schedule";
 
 interface QuestionGroup {
   id: string;
@@ -67,6 +69,8 @@ interface Props {
     description: string;
     durationMinutes: number;
     maxTabSwitches: number;
+    openAt: string;
+    closeAt: string | null;
     isPublished?: boolean;
     bandConversionJson?: string | null;
     course: { id: string; title: string; subject: { name: string } };
@@ -80,6 +84,15 @@ interface Props {
 export default function TeacherTestClient({ test }: Props) {
   const router = useRouter();
   const [isPublished, setIsPublished] = useState(test.isPublished ?? true);
+  const [openAt, setOpenAt] = useState(test.openAt);
+  const [closeAt, setCloseAt] = useState<string | null>(test.closeAt);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [schedAlwaysOpen, setSchedAlwaysOpen] = useState(
+    isTestAlwaysOpen(test.openAt, test.closeAt)
+  );
+  const [schedOpenAt, setSchedOpenAt] = useState("");
+  const [schedCloseAt, setSchedCloseAt] = useState("");
+  const [savingSchedule, setSavingSchedule] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
   const [tab, setTab] = useState<"questions" | "results" | "settings">("questions");
   const [groups, setGroups] = useState<QuestionGroup[]>(test.questionGroups);
@@ -253,6 +266,53 @@ export default function TeacherTestClient({ test }: Props) {
     }
   }
 
+  function openScheduleModal() {
+    const isOpen = isTestAlwaysOpen(openAt, closeAt);
+    const defaultNow = new Date();
+    const defaultClose = new Date(defaultNow.getTime() + 7 * 24 * 60 * 60 * 1000);
+    setSchedAlwaysOpen(isOpen);
+    setSchedOpenAt(
+      isOpen ? toLocalInputValue(defaultNow) : toLocalInputValue(new Date(openAt))
+    );
+    setSchedCloseAt(
+      closeAt
+        ? toLocalInputValue(new Date(closeAt))
+        : isOpen
+          ? toLocalInputValue(defaultClose)
+          : ""
+    );
+    setShowScheduleModal(true);
+  }
+
+  async function handleSaveSchedule(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingSchedule(true);
+    try {
+      const payload = schedAlwaysOpen
+        ? { alwaysOpen: true }
+        : {
+            alwaysOpen: false,
+            openAt: new Date(schedOpenAt).toISOString(),
+            closeAt: schedCloseAt ? new Date(schedCloseAt).toISOString() : null,
+          };
+      const res = await fetch(`/api/tests/${test.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.test) {
+        setOpenAt(data.test.openAt);
+        setCloseAt(data.test.closeAt);
+        setShowScheduleModal(false);
+      } else {
+        alert(data.error || "Không thể cập nhật lịch mở bài");
+      }
+    } finally {
+      setSavingSchedule(false);
+    }
+  }
+
   async function handleDuplicateTest() {
     setIsDuplicating(true);
     try {
@@ -295,10 +355,27 @@ export default function TeacherTestClient({ test }: Props) {
           </div>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             {test.course.subject.name} • {test.durationMinutes} phút • Tối đa{" "}
-            {test.maxTabSwitches} lần chuyển tab
+            {test.maxTabSwitches} lần chuyển tab •{" "}
+            {isTestAlwaysOpen(openAt, closeAt) ? (
+              <span className="font-semibold text-[var(--status-correct-text)]">
+                Mở thoải mái
+              </span>
+            ) : (
+              <span>
+                Mở: {new Date(openAt).toLocaleString("vi-VN")}
+                {closeAt ? ` — Đóng: ${new Date(closeAt).toLocaleString("vi-VN")}` : ""}
+              </span>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={openScheduleModal}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+          >
+            <CalendarClock className="h-4 w-4" />
+            Chỉnh lịch mở
+          </button>
           <button
             onClick={handleTogglePublish}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
@@ -325,6 +402,89 @@ export default function TeacherTestClient({ test }: Props) {
           </button>
         </div>
       </div>
+
+      {showScheduleModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-[var(--bg-surface)] p-6 shadow-xl">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">
+              Điều chỉnh lịch mở bài kiểm tra
+            </h3>
+            <form onSubmit={handleSaveSchedule} className="mt-4 space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSchedAlwaysOpen(false)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    !schedAlwaysOpen
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                      : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  Đặt hạn giờ (mở/đóng)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSchedAlwaysOpen(true)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    schedAlwaysOpen
+                      ? "border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                      : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  Mở thoải mái
+                </button>
+              </div>
+              {!schedAlwaysOpen ? (
+                <div className="space-y-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                      Ngày giờ mở bài
+                    </label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={schedOpenAt}
+                      onChange={(e) => setSchedOpenAt(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                      Ngày giờ đóng bài (tùy chọn)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={schedCloseAt}
+                      onChange={(e) => setSchedCloseAt(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] p-3 text-xs text-[var(--status-correct-text)]">
+                  Học sinh có thể vào làm bất cứ lúc nào (không giới hạn ngày mở/đóng).
+                </div>
+              )}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowScheduleModal(false)}
+                  className="rounded-xl border border-[var(--border-default)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-page)]"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingSchedule}
+                  className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
+                >
+                  {savingSchedule ? "Đang lưu..." : "Lưu lịch mở"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-default)] pb-3">
         <div className="flex gap-2">

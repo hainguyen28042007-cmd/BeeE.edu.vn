@@ -22,6 +22,7 @@ import DictationPractice, {
   type DictationItemClient,
 } from "@/components/DictationPractice";
 import { cn } from "@/lib/utils";
+import { isTestAlwaysOpen } from "@/lib/test-schedule";
 
 interface Material {
   id: string;
@@ -249,10 +250,18 @@ export default function StudentCourseClient({ course }: Props) {
                         </div>
 
                         <p className="text-[13px] text-[var(--text-muted)] tabular-nums">
-                          Mở: {openAt.toLocaleString("vi-VN")}
-                          {closeAt
-                            ? ` — Đóng: ${closeAt.toLocaleString("vi-VN")}`
-                            : ""}
+                          {isTestAlwaysOpen(t.openAt, t.closeAt) ? (
+                            <span className="font-semibold text-[var(--status-correct-text)]">
+                              Mở thoải mái (không giới hạn ngày giờ)
+                            </span>
+                          ) : (
+                            <>
+                              Mở: {openAt.toLocaleString("vi-VN")}
+                              {closeAt
+                                ? ` — Đóng: ${closeAt.toLocaleString("vi-VN")}`
+                                : ""}
+                            </>
+                          )}
                         </p>
                       </div>
 

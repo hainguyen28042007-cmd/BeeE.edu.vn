@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BookOpen,
+  CalendarClock,
   Clock,
   Copy,
   Eye,
@@ -16,6 +17,11 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import {
+  ALWAYS_OPEN_DATE_ISO,
+  isTestAlwaysOpen,
+  toLocalInputValue,
+} from "@/lib/test-schedule";
 
 interface Material {
   id: string;
@@ -69,11 +75,9 @@ interface Props {
   };
 }
 
-function toLocalInputValue(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
-    date.getDate()
-  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+function sanitizeIntInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  return digits.replace(/^0+(?=\d)/, "");
 }
 
 export default function TeacherCourseClient({ course }: Props) {
@@ -107,16 +111,24 @@ export default function TeacherCourseClient({ course }: Props) {
   const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const [testTitle, setTestTitle] = useState("");
   const [testDesc, setTestDesc] = useState("");
-  const [durationMinutes, setDurationMinutes] = useState(30);
+  const [durationMinutes, setDurationMinutes] = useState("30");
+  const [alwaysOpen, setAlwaysOpen] = useState(false);
   const [openAt, setOpenAt] = useState(toLocalInputValue(now));
   const [closeAt, setCloseAt] = useState(toLocalInputValue(nextWeek));
-  const [maxTabSwitches, setMaxTabSwitches] = useState(3);
+  const [maxTabSwitches, setMaxTabSwitches] = useState("3");
   const [allowRetake, setAllowRetake] = useState(true);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [shuffleOptions, setShuffleOptions] = useState(false);
   const [reviewPolicy, setReviewPolicy] = useState<"IMMEDIATE" | "AFTER_CLOSE">(
     "IMMEDIATE"
   );
+
+  // Schedule edit modal
+  const [scheduleTarget, setScheduleTarget] = useState<Test | null>(null);
+  const [schedAlwaysOpen, setSchedAlwaysOpen] = useState(false);
+  const [schedOpenAt, setSchedOpenAt] = useState("");
+  const [schedCloseAt, setSchedCloseAt] = useState("");
+  const [savingSchedule, setSavingSchedule] = useState(false);
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -208,10 +220,16 @@ export default function TeacherCourseClient({ course }: Props) {
         courseId: course.id,
         title: testTitle,
         description: testDesc,
-        durationMinutes: Number(durationMinutes),
-        openAt: new Date(openAt).toISOString(),
-        closeAt: closeAt ? new Date(closeAt).toISOString() : null,
-        maxTabSwitches: Number(maxTabSwitches),
+        durationMinutes: Math.max(1, Number(durationMinutes) || 30),
+        openAt: alwaysOpen
+          ? ALWAYS_OPEN_DATE_ISO
+          : new Date(openAt).toISOString(),
+        closeAt: alwaysOpen
+          ? null
+          : closeAt
+            ? new Date(closeAt).toISOString()
+            : null,
+        maxTabSwitches: Math.max(1, Number(maxTabSwitches) || 3),
         allowRetake,
         shuffleQuestions,
         shuffleOptions,
@@ -265,6 +283,65 @@ export default function TeacherCourseClient({ course }: Props) {
       setTests((prev) => [data.test, ...prev]);
     } else {
       alert(data.error || "Không thể nhân bản đề thi");
+    }
+  }
+
+  function openScheduleModal(t: Test) {
+    const isOpen = isTestAlwaysOpen(t.openAt, t.closeAt);
+    const defaultNow = new Date();
+    const defaultClose = new Date(defaultNow.getTime() + 7 * 24 * 60 * 60 * 1000);
+    setScheduleTarget(t);
+    setSchedAlwaysOpen(isOpen);
+    setSchedOpenAt(
+      isOpen
+        ? toLocalInputValue(defaultNow)
+        : toLocalInputValue(new Date(t.openAt))
+    );
+    setSchedCloseAt(
+      t.closeAt
+        ? toLocalInputValue(new Date(t.closeAt))
+        : isOpen
+          ? toLocalInputValue(defaultClose)
+          : ""
+    );
+  }
+
+  async function handleSaveSchedule(e: React.FormEvent) {
+    e.preventDefault();
+    if (!scheduleTarget) return;
+    setSavingSchedule(true);
+    try {
+      const payload = schedAlwaysOpen
+        ? { alwaysOpen: true }
+        : {
+            alwaysOpen: false,
+            openAt: new Date(schedOpenAt).toISOString(),
+            closeAt: schedCloseAt ? new Date(schedCloseAt).toISOString() : null,
+          };
+      const res = await fetch(`/api/tests/${scheduleTarget.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.test) {
+        setTests((prev) =>
+          prev.map((item) =>
+            item.id === scheduleTarget.id
+              ? {
+                  ...item,
+                  openAt: data.test.openAt,
+                  closeAt: data.test.closeAt,
+                }
+              : item
+          )
+        );
+        setScheduleTarget(null);
+      } else {
+        alert(data.error || "Không thể cập nhật lịch mở bài");
+      }
+    } finally {
+      setSavingSchedule(false);
     }
   }
 
@@ -364,12 +441,13 @@ export default function TeacherCourseClient({ course }: Props) {
                     Thời gian làm (phút)
                   </label>
                   <input
-                    type="number"
-                    min={1}
-                    max={300}
+                    type="text"
+                    inputMode="numeric"
+                    required
                     value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    onChange={(e) => setDurationMinutes(sanitizeIntInput(e.target.value))}
+                    placeholder="30"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 tabular-nums"
                   />
                 </div>
                 <div>
@@ -377,38 +455,76 @@ export default function TeacherCourseClient({ course }: Props) {
                     Giới hạn chuyển tab
                   </label>
                   <input
-                    type="number"
-                    min={1}
-                    max={20}
+                    type="text"
+                    inputMode="numeric"
+                    required
                     value={maxTabSwitches}
-                    onChange={(e) => setMaxTabSwitches(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    onChange={(e) => setMaxTabSwitches(sanitizeIntInput(e.target.value))}
+                    placeholder="3"
+                    className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2 tabular-nums"
                   />
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
-                  Ngày giờ mở bài
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Chế độ mở bài
                 </label>
-                <input
-                  type="datetime-local"
-                  required
-                  value={openAt}
-                  onChange={(e) => setOpenAt(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAlwaysOpen(false)}
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                      !alwaysOpen
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    Đặt hạn giờ (mở/đóng)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAlwaysOpen(true)}
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                      alwaysOpen
+                        ? "border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    Mở thoải mái
+                  </button>
+                </div>
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
-                  Ngày giờ đóng bài (tùy chọn)
-                </label>
-                <input
-                  type="datetime-local"
-                  value={closeAt}
-                  onChange={(e) => setCloseAt(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
-                />
-              </div>
+              {!alwaysOpen ? (
+                <>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                      Ngày giờ mở bài
+                    </label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={openAt}
+                      onChange={(e) => setOpenAt(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                      Ngày giờ đóng bài (tùy chọn)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={closeAt}
+                      onChange={(e) => setCloseAt(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-xl border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] p-3 text-xs text-[var(--status-correct-text)]">
+                  Bài kiểm tra sẽ luôn mở cho học sinh vào làm bất cứ lúc nào (có thể chuyển lại sang đặt hạn giờ bất kỳ lúc nào).
+                </div>
+              )}
               <div>
                 <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Xem lại lỗi sai & đáp án đúng
@@ -514,13 +630,29 @@ export default function TeacherCourseClient({ course }: Props) {
                         </span>
                       </div>
                       <p className="mt-2 text-xs text-[var(--text-muted)]">
-                        Mở: {new Date(t.openAt).toLocaleString("vi-VN")}
-                        {t.closeAt
-                          ? ` • Đóng: ${new Date(t.closeAt).toLocaleString("vi-VN")}`
-                          : ""}
+                        {isTestAlwaysOpen(t.openAt, t.closeAt) ? (
+                          <span className="font-semibold text-[var(--status-correct-text)]">
+                            Mở thoải mái (không giới hạn ngày giờ)
+                          </span>
+                        ) : (
+                          <>
+                            Mở: {new Date(t.openAt).toLocaleString("vi-VN")}
+                            {t.closeAt
+                              ? ` • Đóng: ${new Date(t.closeAt).toLocaleString("vi-VN")}`
+                              : ""}
+                          </>
+                        )}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => openScheduleModal(t)}
+                        title="Đổi giữa Mở thoải mái và Đặt hạn giờ"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                      >
+                        <CalendarClock className="h-3.5 w-3.5" />
+                        Lịch mở
+                      </button>
                       <button
                         onClick={() => handleTogglePublish(t)}
                         title={(t.isPublished ?? true) ? "Chuyển về bản nháp (ẩn khỏi học sinh)" : "Xuất bản cho học sinh"}
@@ -951,6 +1083,95 @@ export default function TeacherCourseClient({ course }: Props) {
                 </div>
               ))
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Schedule Edit Modal */}
+      {scheduleTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-[var(--bg-surface)] p-6 shadow-xl">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">
+              Điều chỉnh lịch mở bài kiểm tra
+            </h3>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Đề: <strong>{scheduleTarget.title}</strong>
+            </p>
+            <form onSubmit={handleSaveSchedule} className="mt-4 space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSchedAlwaysOpen(false)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    !schedAlwaysOpen
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                      : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  Đặt hạn giờ (mở/đóng)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSchedAlwaysOpen(true)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    schedAlwaysOpen
+                      ? "border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                      : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  Mở thoải mái
+                </button>
+              </div>
+
+              {!schedAlwaysOpen ? (
+                <div className="space-y-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                      Ngày giờ mở bài
+                    </label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={schedOpenAt}
+                      onChange={(e) => setSchedOpenAt(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                      Ngày giờ đóng bài (tùy chọn)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={schedCloseAt}
+                      onChange={(e) => setSchedCloseAt(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border-strong)] px-3 py-2"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] p-3 text-xs text-[var(--status-correct-text)]">
+                  Học sinh có thể vào làm bất cứ lúc nào (không giới hạn ngày mở/đóng).
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setScheduleTarget(null)}
+                  className="rounded-xl border border-[var(--border-default)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-page)]"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingSchedule}
+                  className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
+                >
+                  {savingSchedule ? "Đang lưu..." : "Lưu lịch mở"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

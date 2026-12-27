@@ -36,6 +36,8 @@ export default async function TeacherTestPage({
 
   const serializedTest = {
     ...test,
+    openAt: test.openAt.toISOString(),
+    closeAt: test.closeAt ? test.closeAt.toISOString() : null,
     attempts: test.attempts.map((a) => ({
       ...a,
       startedAt: a.startedAt.toISOString(),

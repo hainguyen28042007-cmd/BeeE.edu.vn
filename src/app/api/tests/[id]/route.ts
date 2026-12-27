@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ALWAYS_OPEN_DATE_ISO } from "@/lib/test-schedule";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccessCourseContent } from "@/lib/permissions";
 
@@ -98,6 +99,37 @@ export async function PATCH(
 
   if (typeof body?.isPublished === "boolean") {
     data.isPublished = body.isPublished;
+  }
+
+  if (body?.alwaysOpen === true) {
+    data.openAt = new Date(ALWAYS_OPEN_DATE_ISO);
+    data.closeAt = null;
+  } else {
+    if (body?.openAt) {
+      const parsedOpen = new Date(body.openAt);
+      if (Number.isNaN(parsedOpen.getTime())) {
+        return NextResponse.json(
+          { error: "Ngày giờ mở bài không hợp lệ" },
+          { status: 400 }
+        );
+      }
+      data.openAt = parsedOpen;
+    }
+
+    if (body?.closeAt !== undefined) {
+      if (body.closeAt === null || body.closeAt === "") {
+        data.closeAt = null;
+      } else {
+        const parsedClose = new Date(body.closeAt);
+        if (Number.isNaN(parsedClose.getTime())) {
+          return NextResponse.json(
+            { error: "Ngày giờ đóng bài không hợp lệ" },
+            { status: 400 }
+          );
+        }
+        data.closeAt = parsedClose;
+      }
+    }
   }
 
   const test = await prisma.test.update({
