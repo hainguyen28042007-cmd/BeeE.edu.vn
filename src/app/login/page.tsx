@@ -45,27 +45,29 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-4 py-12">
       <div className="academic-card grid w-full max-w-4xl overflow-hidden md:grid-cols-12">
-        {/* Left Academic Navy Panel */}
-        <div className="hidden flex-col justify-between bg-[var(--color-primary)] p-8 text-white md:col-span-5 md:flex">
+        {/* Left BeeE Black & Yellow Panel */}
+        <div className="hidden flex-col justify-between border-r-4 border-[#FACC15] bg-[#18181B] p-8 text-white md:col-span-5 md:flex">
           <div>
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 text-[18px] font-bold"
+              className="inline-flex items-center gap-3 text-[20px] font-bold"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary-hover)]">
-                <BookOpen className="h-5 w-5" />
-              </span>
+              <img
+                src="/beee-logo.png"
+                alt="BeeE Logo"
+                className="h-11 w-11 rounded-xl border-2 border-[#FACC15] bg-white object-cover"
+              />
               BeeE
             </Link>
-            <h2 className="mt-8 text-[24px] font-bold leading-[1.3]">
+            <h2 className="mt-8 text-[24px] font-bold leading-[1.3] text-[#FACC15]">
               Cổng học tập và kiểm tra Tiếng Anh
             </h2>
-            <p className="mt-2 text-[15px] leading-[1.6] text-[var(--color-primary-soft)]">
+            <p className="mt-2 text-[15px] leading-[1.6] text-stone-300">
               Đăng nhập bằng tài khoản được giáo viên cấp để vào chuyên mục và làm bài kiểm tra.
             </p>
           </div>
 
-          <ul className="space-y-3 text-[13px] text-[var(--color-primary-soft)]">
+          <ul className="space-y-3 text-[13px] text-stone-200">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               6 chuyên mục học tập và kho Từ vựng chung

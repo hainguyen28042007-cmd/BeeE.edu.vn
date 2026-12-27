@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  /* Brand & Accent */
-  --color-primary: #1E3A8A;
-  --color-primary-hover: #172554;
-  --color-primary-soft: #EFF6FF;
-  --color-accent: #D97706;
+  /* Brand & Accent (BeeE Yellow & Black) */
+  --color-primary: #18181B;
+  --color-primary-hover: #09090B;
+  --color-primary-soft: #FEF9C3;
+  --color-accent: #FACC15;
   --color-accent-danger: #DC2626;
 
-  /* Neutral & Surfaces */
-  --bg-page: #F8FAFC;
+  /* Neutral & Surfaces (Warm Cream-White) */
+  --bg-page: #FFFDF5;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
-  --border-default: #E2E8F0;
-  --border-strong: #CBD5E1;
+  --bg-subtle: #FEFCE8;
+  --border-default: #E7E5E4;
+  --border-strong: #D6D3D1;
 
   /* Typography Colors */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #94A3B8;
+  --text-primary: #111827;
+  --text-secondary: #44403C;
+  --text-muted: #78716C;
 
   /* Semantic / Grading Colors */
   --status-correct-bg: #ECFDF5;
@@ -31,24 +31,24 @@
 }
 
 [data-theme="dark"] {
-  /* Brand & Accent */
-  --color-primary: #2563EB;
-  --color-primary-hover: #1D4ED8;
-  --color-primary-soft: #172554;
-  --color-accent: #F59E0B;
+  /* Brand & Accent (BeeE Dark Amber & Black) */
+  --color-primary: #D97706;
+  --color-primary-hover: #B45309;
+  --color-primary-soft: #3B2F0B;
+  --color-accent: #FACC15;
   --color-accent-danger: #EF4444;
 
-  /* Neutral & Surfaces (Low eye-strain academic dark) */
-  --bg-page: #0B1120;
-  --bg-surface: #111827;
-  --bg-subtle: #1E293B;
-  --border-default: #1E293B;
-  --border-strong: #334155;
+  /* Neutral & Surfaces (Deep Bee Charcoal) */
+  --bg-page: #0B0B0D;
+  --bg-surface: #141417;
+  --bg-subtle: #1F1F24;
+  --border-default: #27272A;
+  --border-strong: #3F3F46;
 
   /* Typography Colors */
-  --text-primary: #F1F5F9;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
+  --text-primary: #FAFAF9;
+  --text-secondary: #D6D3D1;
+  --text-muted: #A8A29E;
 
   /* Semantic / Grading Colors */
   --status-correct-bg: #064E3B;

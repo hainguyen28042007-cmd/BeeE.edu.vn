@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  BookOpen,
   Home,
   LayoutDashboard,
   LogOut,
@@ -55,9 +54,11 @@ export default function Navbar({ user }: NavbarProps) {
           href={homeHref}
           className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
-            <BookOpen className="h-5 w-5" />
-          </span>
+          <img
+            src="/beee-logo.png"
+            alt="BeeE Logo"
+            className="h-11 w-11 rounded-xl border-2 border-[#FACC15] bg-white object-cover"
+          />
           <div className="leading-tight">
             <span className="block text-[20px] font-bold tracking-tight text-[var(--text-primary)]">
               BeeE
@@ -105,10 +106,10 @@ export default function Navbar({ user }: NavbarProps) {
         )}
       </div>
 
-      {/* Tier 2: Deep Academic Blue Horizontal Subject Bar (inspired by ieltsonlinetests.com/vi) */}
+      {/* Tier 2: BeeE Black Horizontal Subject Bar with Honey Yellow Accent */}
       <nav
         aria-label="Chuyên mục học tập"
-        className="w-full bg-[var(--color-primary)] text-white"
+        className="w-full border-b-2 border-[#FACC15] bg-[#18181B] text-white"
       >
         <div className="mx-auto flex max-w-[1280px] items-center justify-between overflow-x-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center">
@@ -139,15 +140,15 @@ export default function Navbar({ user }: NavbarProps) {
                   className={cn(
                     "flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
                     sub.featured
-                      ? "bg-[var(--color-accent)] text-white hover:opacity-95"
+                      ? "bg-[#FACC15] text-[#111827] hover:bg-[#EAB308]"
                       : isActive
-                        ? "bg-[var(--color-primary-hover)] text-white"
-                        : "text-white/95 hover:bg-[var(--color-primary-hover)]"
+                        ? "bg-[#FACC15]/15 text-[#FACC15]"
+                        : "text-white/95 hover:bg-white/10"
                   )}
                 >
                   <span>{sub.label}</span>
                   {sub.featured && (
-                    <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                    <span className="rounded bg-[#111827] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FACC15]">
                       Mở
                     </span>
                   )}
