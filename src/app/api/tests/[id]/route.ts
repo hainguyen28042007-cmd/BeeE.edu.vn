@@ -96,6 +96,10 @@ export async function PATCH(
       : null;
   }
 
+  if (typeof body?.isPublished === "boolean") {
+    data.isPublished = body.isPublished;
+  }
+
   const test = await prisma.test.update({
     where: { id },
     data,

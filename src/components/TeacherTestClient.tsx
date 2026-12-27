@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
+  Copy,
   Eye,
+  EyeOff,
   FileUp,
   Plus,
   Trash2,
@@ -64,6 +67,7 @@ interface Props {
     description: string;
     durationMinutes: number;
     maxTabSwitches: number;
+    isPublished?: boolean;
     bandConversionJson?: string | null;
     course: { id: string; title: string; subject: { name: string } };
     questionGroups: QuestionGroup[];
@@ -74,6 +78,9 @@ interface Props {
 }
 
 export default function TeacherTestClient({ test }: Props) {
+  const router = useRouter();
+  const [isPublished, setIsPublished] = useState(test.isPublished ?? true);
+  const [isDuplicating, setIsDuplicating] = useState(false);
   const [tab, setTab] = useState<"questions" | "results" | "settings">("questions");
   const [groups, setGroups] = useState<QuestionGroup[]>(test.questionGroups);
   const [questions, setQuestions] = useState<Question[]>(test.questions);
@@ -231,21 +238,92 @@ export default function TeacherTestClient({ test }: Props) {
     return "Đang làm";
   }
 
+  async function handleTogglePublish() {
+    const nextPublished = !isPublished;
+    const res = await fetch(`/api/tests/${test.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isPublished: nextPublished }),
+    });
+    if (res.ok) {
+      setIsPublished(nextPublished);
+    } else {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Không thể cập nhật trạng thái xuất bản");
+    }
+  }
+
+  async function handleDuplicateTest() {
+    setIsDuplicating(true);
+    try {
+      const res = await fetch(`/api/tests/${test.id}/duplicate`, {
+        method: "POST",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.test?.id) {
+        router.push(`/teacher/tests/${data.test.id}`);
+      } else {
+        alert(data.error || "Không thể nhân bản đề thi");
+      }
+    } finally {
+      setIsDuplicating(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href={`/teacher/courses/${test.course.id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--color-primary)]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Quay lại {test.course.title}
-        </Link>
-        <h1 className="mt-2 text-2xl font-bold text-[var(--text-primary)]">{test.title}</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          {test.course.subject.name} • {test.durationMinutes} phút • Tối đa{" "}
-          {test.maxTabSwitches} lần chuyển tab
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Link
+            href={`/teacher/courses/${test.course.id}`}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--color-primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Quay lại {test.course.title}
+          </Link>
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">{test.title}</h1>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                isPublished
+                  ? "border border-[var(--status-correct-border)] bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]"
+                  : "bg-[var(--status-flagged)] text-[var(--color-accent)]"
+              }`}
+            >
+              {isPublished ? "Đã xuất bản" : "Bản nháp"}
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {test.course.subject.name} • {test.durationMinutes} phút • Tối đa{" "}
+            {test.maxTabSwitches} lần chuyển tab
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleTogglePublish}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+          >
+            {isPublished ? (
+              <>
+                <EyeOff className="h-4 w-4" />
+                Chuyển về nháp
+              </>
+            ) : (
+              <>
+                <Eye className="h-4 w-4" />
+                Xuất bản đề
+              </>
+            )}
+          </button>
+          <button
+            onClick={handleDuplicateTest}
+            disabled={isDuplicating}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--color-primary-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] hover:opacity-90 disabled:opacity-60"
+          >
+            <Copy className="h-4 w-4" />
+            {isDuplicating ? "Đang nhân bản..." : "Nhân bản đề"}
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-default)] pb-3">

@@ -42,6 +42,7 @@ export default async function StudentCoursePage({
         },
       },
       tests: {
+        where: { isPublished: true },
         orderBy: { createdAt: "desc" },
         include: {
           _count: { select: { questions: true } },

@@ -55,6 +55,13 @@ export async function POST(
     );
   }
 
+  if (user.role === "STUDENT" && !test.isPublished) {
+    return NextResponse.json(
+      { error: "Bài kiểm tra đang ở chế độ nháp, chưa được xuất bản." },
+      { status: 403 }
+    );
+  }
+
   if (test.questions.length === 0) {
     return NextResponse.json(
       { error: "Bài kiểm tra chưa có câu hỏi nào." },

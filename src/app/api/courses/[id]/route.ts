@@ -25,6 +25,7 @@ export async function GET(
       materials: { orderBy: { createdAt: "desc" } },
       flashcards: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
       tests: {
+        where: user.role === "STUDENT" ? { isPublished: true } : undefined,
         orderBy: { createdAt: "desc" },
         include: {
           _count: { select: { questions: true } },
