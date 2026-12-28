@@ -653,6 +653,23 @@ function TakeTestInner() {
   const safeBlockIdx = Math.min(activeBlockIdx, Math.max(0, blocks.length - 1));
   const activeBlock = blocks[safeBlockIdx];
 
+  // Keyboard shortcuts: Alt + ArrowLeft/ArrowRight to switch Passages/Parts
+  useEffect(() => {
+    if (loading || blocks.length <= 1) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (!e.altKey) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setActiveBlockIdx((prev) => Math.min(blocks.length - 1, prev + 1));
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setActiveBlockIdx((prev) => Math.max(0, prev - 1));
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [loading, blocks.length]);
+
   const widthCap = passageWidthPct > 55 ? "max-w-none" : "max-w-[68ch]";
   const textSizeClass =
     textSize === "sm"
@@ -1485,6 +1502,11 @@ function TakeTestInner() {
           </div>
 
           <div className="hidden shrink-0 items-center gap-3 text-[11px] font-medium text-[var(--text-secondary)] sm:flex">
+            {blocks.length > 1 && (
+              <span className="rounded-md border border-[var(--border-default)] bg-[var(--bg-page)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                Alt+←/→ đổi Passage
+              </span>
+            )}
             <span className="flex items-center gap-1">
               <span className="h-3 w-3 rounded bg-[var(--color-primary)]" /> Đã làm
             </span>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  BarChart3,
   BookOpen,
   Check,
   KeyRound,
@@ -13,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import TeacherClassesPanel from "@/components/TeacherClassesPanel";
+import TeacherAnalyticsPanel from "@/components/TeacherAnalyticsPanel";
 
 interface Subject {
   id: string;
@@ -55,7 +57,7 @@ export default function TeacherDashboardClient({
   initialCourses,
   allTests = [],
 }: Props) {
-  const [activeTab, setActiveTab] = useState<"courses" | "students" | "classes">("courses");
+  const [activeTab, setActiveTab] = useState<"courses" | "students" | "classes" | "analytics">("courses");
   const [subjects] = useState<Subject[]>(initialSubjects);
   const [students, setStudents] = useState<Student[]>(initialStudents);
   const [courses, setCourses] = useState<Course[]>(initialCourses);
@@ -323,6 +325,17 @@ export default function TeacherDashboardClient({
           >
             Lớp học & Giao bài
           </button>
+          <button
+            onClick={() => setActiveTab("analytics")}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
+              activeTab === "analytics"
+                ? "bg-[var(--color-primary)] text-white"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+            }`}
+          >
+            <BarChart3 className="h-4 w-4" />
+            Phân tích & Điểm yếu
+          </button>
         </div>
       </div>
 
@@ -366,7 +379,9 @@ export default function TeacherDashboardClient({
         </div>
       </div>
 
-      {activeTab === "classes" ? (
+      {activeTab === "analytics" ? (
+        <TeacherAnalyticsPanel />
+      ) : activeTab === "classes" ? (
         <TeacherClassesPanel
           students={students.map((s) => ({
             id: s.id,

@@ -434,22 +434,33 @@ export default function AttemptReviewPage() {
                   : "lg:col-span-12"
               }`}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-slate-900">
                   Xem lại bài làm & Lỗi sai
                 </h2>
-                <button
-                  onClick={() => setOnlyWrong((v) => !v)}
-                  className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
-                    onlyWrong
-                      ? "border-red-600 bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  {onlyWrong
-                    ? `Đang lọc câu sai (${wrongCount})`
-                    : `Chỉ xem câu sai (${wrongCount})`}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {wrongCount > 0 && (
+                    <Link
+                      href="/student/mistakes"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--color-primary-hover)]"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      Làm lại câu sai ({wrongCount})
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => setOnlyWrong((v) => !v)}
+                    className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
+                      onlyWrong
+                        ? "border-red-600 bg-[var(--status-wrong-bg)] text-[var(--status-wrong-text)]"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {onlyWrong
+                      ? `Đang lọc câu sai (${wrongCount})`
+                      : `Chỉ xem câu sai (${wrongCount})`}
+                  </button>
+                </div>
               </div>
 
               {displayedQuestions.length === 0 ? (
@@ -578,6 +589,17 @@ export default function AttemptReviewPage() {
                           <strong className="text-[var(--color-primary)]">Giải thích:</strong> {q.explanation}
                         </div>
                       )}
+
+                      <div className="mt-3 flex justify-end border-t border-slate-100 pt-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveSelectedWord(q.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                        >
+                          <BookmarkPlus className="h-3 w-3" />
+                          Lưu từ bôi đen từ câu này
+                        </button>
+                      </div>
                     </div>
                   );
                 })
