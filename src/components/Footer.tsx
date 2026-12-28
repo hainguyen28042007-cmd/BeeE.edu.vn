@@ -12,7 +12,7 @@ export default function Footer() {
           />
           <span className="font-semibold text-[var(--text-primary)]">BeeE</span>
           <span className="text-[var(--text-muted)]">
-            — Hệ thống học tập & kiểm tra Tiếng Anh
+            — Chance favors the prepared mind
           </span>
         </div>
 

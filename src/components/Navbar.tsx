@@ -65,7 +65,7 @@ export default function Navbar({ user }: NavbarProps) {
               BeeE
             </span>
             <span className="hidden text-[12px] text-[var(--text-secondary)] sm:block">
-              Hệ thống học tập & kiểm tra Tiếng Anh
+              Chance favors the prepared mind
             </span>
           </div>
         </Link>
