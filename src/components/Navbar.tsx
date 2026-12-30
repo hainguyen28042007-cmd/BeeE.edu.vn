@@ -162,12 +162,12 @@ export default function Navbar({ user }: NavbarProps) {
                   key={sub.slug}
                   href={targetHref}
                   className={cn(
-                    "flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+                    "relative flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap px-4 text-[14px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
                     sub.featured
-                      ? "bg-[#FACC15] text-[#111827] hover:bg-[#EAB308]"
+                      ? "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-[#111827] hover:brightness-105"
                       : isActive
-                        ? "bg-[#FACC15]/15 text-[#FACC15]"
-                        : "text-white/95 hover:bg-white/10"
+                        ? "bg-[#FACC15]/15 text-[#FACC15] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#FACC15]"
+                        : "text-white/90 hover:bg-white/10 hover:text-[#FACC15]"
                   )}
                 >
                   <span>{sub.label}</span>

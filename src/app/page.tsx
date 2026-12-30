@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { getSubjectTheme } from "@/lib/subject-theme";
 import {
   ArrowRight,
   Award,
@@ -87,7 +87,7 @@ export default async function HomePage() {
 
       <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* Elevated BeeE Black & Honey-Gold Hero */}
-        <section className="relative overflow-hidden rounded-2xl border-2 border-[#FACC15]/80 bg-[#18181B] px-6 py-14 text-center text-white shadow-lg sm:px-12 sm:py-16">
+        <section className="animate-fade-up relative overflow-hidden rounded-2xl border-2 border-[#FACC15]/80 bg-gradient-to-br from-[#18181B] via-[#1F1B12] to-[#111827] px-6 py-14 text-center text-white shadow-xl sm:px-12 sm:py-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#FACC15]/15 blur-3xl"
@@ -133,32 +133,47 @@ export default async function HomePage() {
           </h2>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SUBJECT_PREVIEWS.map((sub) => (
-              <Link
-                key={sub.slug}
-                href={`/subjects/${sub.slug}`}
-                className="academic-card group flex flex-col justify-between p-6 transition-all hover:-translate-y-0.5 hover:border-[#FACC15] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-[18px] font-semibold leading-[1.4] text-[var(--text-primary)]">
-                      {sub.isPublic ? (
-                        <Sparkles className="h-4 w-4 text-[var(--status-correct-text)]" />
-                      ) : (
-                        <Award className="h-4 w-4 text-[var(--color-primary)]" />
-                      )}
-                      {sub.name}
-                    </span>
-                    <Badge variant={sub.isPublic ? "success" : "default"}>
-                      {sub.isPublic ? "Mở chung" : "Phân công"}
-                    </Badge>
+            {SUBJECT_PREVIEWS.map((sub) => {
+              const theme = getSubjectTheme(sub.slug);
+              return (
+                <Link
+                  key={sub.slug}
+                  href={`/subjects/${sub.slug}`}
+                  className={`academic-card group relative flex flex-col justify-between overflow-hidden p-6 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg ${theme.hoverBorder} ${theme.glow} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.accentBar}`}
+                  />
+                  <div>
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="flex items-center gap-2.5 text-[18px] font-bold leading-[1.4] text-[var(--text-primary)]">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${theme.iconBg} ${theme.iconText}`}
+                        >
+                          {sub.isPublic ? (
+                            <Sparkles className="h-4 w-4" />
+                          ) : (
+                            <Award className="h-4 w-4" />
+                          )}
+                        </span>
+                        {sub.name}
+                      </span>
+                      <Badge variant={sub.isPublic ? "success" : "default"}>
+                        {sub.isPublic ? "Mở chung" : "Phân công"}
+                      </Badge>
+                    </div>
+                    <p className="mt-3 text-[14.5px] leading-[1.6] text-[var(--text-secondary)]">
+                      {sub.desc}
+                    </p>
                   </div>
-                  <p className="mt-2 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
-                    {sub.desc}
-                  </p>
-                </div>
-              </Link>
-            ))}
+                  <div className="mt-4 flex items-center gap-1 text-[13px] font-semibold text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]">
+                    Khám phá chuyên mục
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
 

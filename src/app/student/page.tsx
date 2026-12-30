@@ -12,6 +12,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { getSubjectTheme } from "@/lib/subject-theme";
 import {
   ArrowRight,
   Award,
@@ -192,58 +193,58 @@ export default async function StudentDashboardPage() {
         </section>
 
         {/* Compact 4-Stat Strip */}
-        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="academic-card flex items-center gap-3 p-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
-              <Award className="h-4 w-4" />
+        <section className="animate-fade-up grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="academic-card flex items-center gap-3 border-l-4 border-l-amber-400 p-4 hover:-translate-y-0.5 hover:shadow-md">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 text-[#18181B] shadow-xs">
+              <Award className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-[12px] text-[var(--text-secondary)]">
                 Chuyên mục mở
               </p>
-              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
+              <p className="font-mono text-[20px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
                 {unlockedCount}/{subjects.length}
               </p>
             </div>
           </div>
 
-          <div className="academic-card flex items-center gap-3 p-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-              <BookOpenCheck className="h-4 w-4" />
+          <div className="academic-card flex items-center gap-3 border-l-4 border-l-indigo-500 p-4 hover:-translate-y-0.5 hover:shadow-md">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-xs">
+              <BookOpenCheck className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-[12px] text-[var(--text-secondary)]">
                 Bài đã nộp
               </p>
-              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
+              <p className="font-mono text-[20px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
                 {completedAttempts.length}
               </p>
             </div>
           </div>
 
-          <div className="academic-card flex items-center gap-3 p-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--status-correct-bg)] text-[var(--status-correct-text)]">
-              <TrendingUp className="h-4 w-4" />
+          <div className="academic-card flex items-center gap-3 border-l-4 border-l-emerald-500 p-4 hover:-translate-y-0.5 hover:shadow-md">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-xs">
+              <TrendingUp className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-[12px] text-[var(--text-secondary)]">
                 Độ chính xác TB
               </p>
-              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
+              <p className="font-mono text-[20px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
                 {completedAttempts.length > 0 ? `${avgPercent}%` : "—"}
               </p>
             </div>
           </div>
 
-          <div className="academic-card flex items-center gap-3 p-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--status-flagged)] text-[var(--color-accent)]">
-              <Flame className="h-4 w-4" />
+          <div className="academic-card flex items-center gap-3 border-l-4 border-l-orange-500 p-4 hover:-translate-y-0.5 hover:shadow-md">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-rose-500 text-white shadow-xs">
+              <Flame className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-[12px] text-[var(--text-secondary)]">
                 Chuỗi ngày học
               </p>
-              <p className="font-mono text-[18px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
+              <p className="font-mono text-[20px] font-bold leading-tight text-[var(--text-primary)] tabular-nums">
                 {streakDays} ngày
               </p>
             </div>
@@ -267,20 +268,27 @@ export default async function StudentDashboardPage() {
               {subjects.map((sub) => {
                 const isAssigned = assignedIds.has(sub.id);
                 const hasAccess = sub.isPublic || isAssigned;
+                const theme = getSubjectTheme(sub.slug);
 
                 return (
                   <Link
                     key={sub.id}
                     href={`/student/subjects/${sub.slug}`}
-                    className={`flex flex-col justify-between rounded-xl border p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
                       hasAccess
-                        ? "academic-card hover:border-[var(--color-primary)]"
+                        ? `academic-card ${theme.hoverBorder} ${theme.glow}`
                         : "border-[var(--border-default)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]"
                     }`}
                   >
-                    <div>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${
+                        hasAccess ? theme.accentBar : "from-stone-300 to-stone-400"
+                      }`}
+                    />
+                    <div className="pt-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[17px] font-semibold leading-[1.35] text-[var(--text-primary)]">
+                        <span className="text-[17px] font-bold leading-[1.35] text-[var(--text-primary)]">
                           {sub.name}
                         </span>
                         {sub.isPublic ? (
@@ -317,7 +325,7 @@ export default async function StudentDashboardPage() {
                         }`}
                       >
                         {hasAccess ? "Vào học" : "Giới thiệu"}
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                       </span>
                     </div>
                   </Link>
@@ -433,7 +441,7 @@ export default async function StudentDashboardPage() {
                           {pct}%
                         </span>
                         <div
-                          className="w-full max-w-[32px] rounded-t-sm bg-[var(--color-primary)]"
+                          className="w-full max-w-[32px] rounded-t-md bg-gradient-to-t from-[#D97706] to-[#FACC15] transition-all duration-300 hover:brightness-110"
                           style={{ height: `${Math.max(8, pct)}%` }}
                           title={`${a.test.title}: ${a.score}/${a.maxScore}`}
                         />
