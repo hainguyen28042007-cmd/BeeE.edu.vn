@@ -86,25 +86,43 @@ export default async function HomePage() {
       <Navbar user={null} />
 
       <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Centered Academic Hero (echoing ieltsonlinetests.com/vi balance, adhering to STYLE.md) */}
-        <section className="academic-card px-6 py-12 text-center sm:px-12 sm:py-16">
-          <h1 className="mx-auto max-w-[26ch] text-[32px] font-bold leading-[1.25] tracking-tight text-[var(--text-primary)] sm:text-[36px]">
-            Nền tảng giao bài và luyện thi Tiếng Anh trực tuyến
-          </h1>
-          <p className="mx-auto mt-3 max-w-[60ch] text-[16px] leading-[1.6] text-[var(--text-secondary)]">
-            Chọn chuyên mục trực tiếp trên thanh điều hướng phía trên hoặc đăng nhập để truy cập tài liệu, flashcard và phòng thi tính giờ.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/login" className={buttonVariants({ size: "lg" })}>
-              Đăng nhập vào học
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
-              href="#subjects"
-              className={buttonVariants({ variant: "secondary", size: "lg" })}
-            >
-              Xem 6 chuyên mục
-            </a>
+        {/* Elevated BeeE Black & Honey-Gold Hero */}
+        <section className="relative overflow-hidden rounded-2xl border-2 border-[#FACC15]/80 bg-[#18181B] px-6 py-14 text-center text-white shadow-lg sm:px-12 sm:py-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#FACC15]/15 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#FACC15]/10 blur-3xl"
+          />
+
+          <div className="relative mx-auto max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#FACC15]/40 bg-[#FACC15]/10 px-4 py-1 text-[12px] font-semibold tracking-wide text-[#FACC15]">
+              Chance favors the prepared mind
+            </span>
+            <h1 className="mx-auto mt-5 max-w-[26ch] text-[32px] font-extrabold leading-[1.2] tracking-tight text-white sm:text-[42px]">
+              Nền tảng giao bài và luyện thi{" "}
+              <span className="text-[#FACC15]">Tiếng Anh</span> trực tuyến
+            </h1>
+            <p className="mx-auto mt-4 max-w-[58ch] text-[15px] leading-[1.65] text-stone-300 sm:text-[16px]">
+              Chọn chuyên mục trực tiếp trên thanh điều hướng phía trên hoặc đăng nhập để truy cập tài liệu, flashcard và phòng thi tính giờ chuẩn quốc tế.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/login"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#FACC15] px-6 text-[15px] font-bold text-[#18181B] transition hover:bg-[#EAB308]"
+              >
+                Đăng nhập vào học
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href="#subjects"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-stone-600 bg-white/5 px-6 text-[15px] font-semibold text-white transition hover:border-[#FACC15] hover:bg-white/10"
+              >
+                Xem 6 chuyên mục
+              </a>
+            </div>
           </div>
         </section>
 
@@ -119,7 +137,7 @@ export default async function HomePage() {
               <Link
                 key={sub.slug}
                 href={`/subjects/${sub.slug}`}
-                className="academic-card flex flex-col justify-between p-6 transition-colors hover:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                className="academic-card group flex flex-col justify-between p-6 transition-all hover:-translate-y-0.5 hover:border-[#FACC15] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

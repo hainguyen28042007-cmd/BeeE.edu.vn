@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, Lock, Mail } from "lucide-react";
+import { CheckCircle2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function LoginPage() {
@@ -57,7 +57,12 @@ export default function LoginPage() {
                 alt="BeeE Logo"
                 className="h-11 w-11 rounded-xl border-2 border-[#FACC15] bg-white object-cover"
               />
-              BeeE
+              <span className="leading-tight">
+                <span className="block">BeeE</span>
+                <span className="block text-[11px] font-medium text-stone-300">
+                  Chance favors the prepared mind
+                </span>
+              </span>
             </Link>
             <h2 className="mt-8 text-[24px] font-bold leading-[1.3] text-[#FACC15]">
               Cổng học tập và kiểm tra Tiếng Anh
@@ -87,12 +92,19 @@ export default function LoginPage() {
         <div className="p-8 md:col-span-7">
           <Link
             href="/"
-            className="mb-6 inline-flex items-center gap-2 text-[18px] font-bold text-[var(--text-primary)] md:hidden"
+            className="mb-6 inline-flex items-center gap-2.5 text-[18px] font-bold text-[var(--text-primary)] md:hidden"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white">
-              <BookOpen className="h-4 w-4" />
+            <img
+              src="/beee-logo.png"
+              alt="BeeE Logo"
+              className="h-9 w-9 rounded-lg border-2 border-[#FACC15] bg-white object-cover"
+            />
+            <span className="leading-tight">
+              <span className="block">BeeE</span>
+              <span className="block text-[11px] font-medium text-[var(--text-secondary)]">
+                Chance favors the prepared mind
+              </span>
             </span>
-            BeeE
           </Link>
 
           <h1 className="text-[32px] font-bold leading-[1.25] text-[var(--text-primary)]">
