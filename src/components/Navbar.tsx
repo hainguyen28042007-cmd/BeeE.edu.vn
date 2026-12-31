@@ -48,7 +48,7 @@ export default function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
+    <header className="sticky top-0 z-30 border-b-2 border-[var(--border-default)] bg-[var(--bg-surface)]">
       {/* Tier 1: Brand & Account Strip */}
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
@@ -58,7 +58,7 @@ export default function Navbar({ user }: NavbarProps) {
           <img
             src="/beee-logo.png"
             alt="BeeE Logo"
-            className="h-11 w-11 rounded-xl border-2 border-[#FACC15] bg-white object-cover"
+            className="h-11 w-11 rounded-xl border-2 border-[#1A1814] bg-white object-cover shadow-[2px_2px_0px_#FACC15]"
           />
           <div className="leading-tight">
             <span className="block text-[20px] font-bold tracking-tight text-[var(--text-primary)]">

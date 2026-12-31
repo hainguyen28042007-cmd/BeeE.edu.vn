@@ -86,41 +86,35 @@ export default async function HomePage() {
       <Navbar user={null} />
 
       <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Elevated BeeE Black & Honey-Gold Hero */}
-        <section className="animate-fade-up relative overflow-hidden rounded-2xl border-2 border-[#FACC15]/80 bg-gradient-to-br from-[#18181B] via-[#1F1B12] to-[#111827] px-6 py-14 text-center text-white shadow-xl sm:px-12 sm:py-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#FACC15]/15 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#FACC15]/10 blur-3xl"
-          />
-
+        {/* Retro Editorial Hero */}
+        <section className="animate-fade-up relative overflow-hidden rounded-2xl border-2 border-[var(--border-default)] bg-[#1A1814] px-6 py-14 text-center text-[#FAF3E0] shadow-[6px_6px_0px_#EAB308] sm:px-12 sm:py-16">
           <div className="relative mx-auto max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#FACC15]/40 bg-[#FACC15]/10 px-4 py-1 text-[12px] font-semibold tracking-wide text-[#FACC15]">
-              Chance favors the prepared mind
+            <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#FACC15] bg-[#29241D] px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FACC15]">
+              ★ Chance favors the prepared mind
             </span>
-            <h1 className="mx-auto mt-5 max-w-[26ch] text-[32px] font-extrabold leading-[1.2] tracking-tight text-white sm:text-[42px]">
-              Nền tảng giao bài và luyện thi{" "}
-              <span className="text-[#FACC15]">Tiếng Anh</span> trực tuyến
+            <h1 className="mx-auto mt-6 max-w-[24ch] text-[34px] font-bold leading-[1.15] tracking-tight text-[#FFFDF7] sm:text-[46px]">
+              Học &amp; Luyện Thi{" "}
+              <span className="inline-block -rotate-1 rounded-lg border-2 border-[#1A1814] bg-[#FACC15] px-3 py-0.5 text-[#1A1814] shadow-[3px_3px_0px_#C84B31]">
+                Tiếng Anh
+              </span>{" "}
+              Chuẩn Thực Chiến
             </h1>
-            <p className="mx-auto mt-4 max-w-[58ch] text-[15px] leading-[1.65] text-stone-300 sm:text-[16px]">
-              Chọn chuyên mục trực tiếp trên thanh điều hướng phía trên hoặc đăng nhập để truy cập tài liệu, flashcard và phòng thi tính giờ chuẩn quốc tế.
+            <p className="mx-auto mt-5 max-w-[56ch] text-[15px] leading-[1.65] text-[#D4CBB8] sm:text-[16px]">
+              Phong cách tập trung, rõ nét như bản in. Chọn chuyên mục trên thanh điều hướng để vào kho 50+ đề IELTS Reading, flashcard từ vựng và phòng thi tính giờ.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/login"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#FACC15] px-6 text-[15px] font-bold text-[#18181B] transition hover:bg-[#EAB308]"
+                className="retro-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#FACC15] px-7 text-[15px] font-bold text-[#1A1814] hover:bg-[#FDE047]"
               >
                 Đăng nhập vào học
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#subjects"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-stone-600 bg-white/5 px-6 text-[15px] font-semibold text-white transition hover:border-[#FACC15] hover:bg-white/10"
+                className="retro-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[#FAF3E0] bg-[#29241D] px-7 text-[15px] font-bold text-[#FAF3E0] hover:bg-[#3A3329]"
               >
-                Xem 6 chuyên mục
+                Khám phá 6 chuyên mục
               </a>
             </div>
           </div>
@@ -128,9 +122,14 @@ export default async function HomePage() {
 
         {/* 6 Subjects Grid */}
         <section id="subjects" className="scroll-mt-32">
-          <h2 className="mb-6 text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
-            Sáu chuyên mục học tập
-          </h2>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-2 border-b-2 border-[var(--border-default)] pb-3">
+            <h2 className="text-[24px] font-bold leading-[1.2] text-[var(--text-primary)]">
+              Sáu chuyên mục học tập
+            </h2>
+            <span className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              INDEX // 01—06
+            </span>
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {SUBJECT_PREVIEWS.map((sub) => {
