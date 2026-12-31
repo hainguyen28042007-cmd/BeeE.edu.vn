@@ -18,8 +18,75 @@ import {
   Type,
   Volume2,
   Wifi,
+  X,
   XCircle,
 } from "lucide-react";
+
+type HighlightColorKey = "yellow" | "green" | "blue" | "pink" | "orange";
+
+const HIGHLIGHT_COLORS: Record<
+  HighlightColorKey,
+  { label: string; dot: string; mark: string; chip: string }
+> = {
+  yellow: {
+    label: "Vàng",
+    dot: "bg-[#FACC15]",
+    mark: "bg-[#FEF08A] text-[#111827] ring-[#FACC15]/70",
+    chip: "border-l-[#FACC15] bg-[#FEF9C3]/70 text-[#111827]",
+  },
+  green: {
+    label: "Xanh lá",
+    dot: "bg-[#34D399]",
+    mark: "bg-[#A7F3D0] text-[#064E3B] ring-[#10B981]/60",
+    chip: "border-l-[#10B981] bg-[#ECFDF5] text-[#064E3B]",
+  },
+  blue: {
+    label: "Xanh dương",
+    dot: "bg-[#60A5FA]",
+    mark: "bg-[#BFDBFE] text-[#1E3A8A] ring-[#3B82F6]/60",
+    chip: "border-l-[#3B82F6] bg-[#EFF6FF] text-[#1E3A8A]",
+  },
+  pink: {
+    label: "Hồng",
+    dot: "bg-[#F472B6]",
+    mark: "bg-[#FBCFE8] text-[#831843] ring-[#EC4899]/60",
+    chip: "border-l-[#EC4899] bg-[#FDF2F8] text-[#831843]",
+  },
+  orange: {
+    label: "Cam",
+    dot: "bg-[#FB923C]",
+    mark: "bg-[#FED7AA] text-[#7C2D12] ring-[#F97316]/60",
+    chip: "border-l-[#F97316] bg-[#FFF7ED] text-[#7C2D12]",
+  },
+};
+
+const HIGHLIGHT_COLOR_LIST: HighlightColorKey[] = [
+  "yellow",
+  "green",
+  "blue",
+  "pink",
+  "orange",
+];
+
+function parseHighlightMeta(rawNote: string): {
+  color: HighlightColorKey;
+  textNote: string;
+} {
+  const m = rawNote.match(/^\[c:(yellow|green|blue|pink|orange)\]\s*/);
+  if (m) {
+    return {
+      color: m[1] as HighlightColorKey,
+      textNote: rawNote.slice(m[0].length),
+    };
+  }
+  return { color: "yellow", textNote: rawNote };
+}
+
+function encodeHighlightNote(color: HighlightColorKey, textNote: string): string {
+  const clean = textNote.trim();
+  if (color === "yellow" && !clean) return "";
+  return clean ? `[c:${color}] ${clean}` : `[c:${color}]`;
+}
 import SpeakingRecorder from "@/components/SpeakingRecorder";
 import {
   groupReadingQuestions,
@@ -85,6 +152,24 @@ function TakeTestInner() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
   const [highlights, setHighlights] = useState<HighlightItem[]>([]);
+  const [highlightColor, setHighlightColor] = useState<HighlightColorKey>("yellow");
+  const [selPopover, setSelPopover] = useState<{
+    groupId: string;
+    text: string;
+    x: number;
+    y: number;
+    noteOpen: boolean;
+    noteDraft: string;
+  } | null>(null);
+  const [activeHighlightMenu, setActiveHighlightMenu] = useState<{
+    id: string;
+    groupId: string;
+    text: string;
+    color: HighlightColorKey;
+    textNote: string;
+    x: number;
+    y: number;
+  } | null>(null);
   const [audioPlayCounts, setAudioPlayCounts] = useState<Record<string, number>>({});
   const [checkedFeedback, setCheckedFeedback] = useState<Record<string, CheckFeedback>>({});
   const [textSize, setTextSize] = useState<"sm" | "base" | "lg">("base");
@@ -114,6 +199,10 @@ function TakeTestInner() {
     try {
       const saved = Number(localStorage.getItem("beee_passage_split_pct"));
       if (saved >= 35 && saved <= 80) setPassageWidthPct(saved);
+      const savedHl = localStorage.getItem("beee_hl_color") as HighlightColorKey | null;
+      if (savedHl && HIGHLIGHT_COLOR_LIST.includes(savedHl)) {
+        setHighlightColor(savedHl);
+      }
     } catch {
       // ignore storage errors
     }
@@ -488,28 +577,109 @@ function TakeTestInner() {
     }));
   }
 
-  async function handleHighlightSelection(groupId: string) {
+  async function createHighlight(
+    groupId: string,
+    text: string,
+    color: HighlightColorKey,
+    textNote = ""
+  ) {
     if (!attemptId) return;
-    const selected = window.getSelection()?.toString().trim();
-    if (!selected || selected.length < 2) {
-      alert("Hãy bôi đen một đoạn chữ trong bài đọc trước khi bấm Highlight.");
-      return;
-    }
-    const note = window.prompt("Ghi chú cho đoạn highlight (bỏ trống nếu không cần):") ?? "";
-    const res = await fetch(`/api/attempts/${attemptId}/highlights`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ groupId, text: selected, note }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setHighlights((prev) => [...prev, data.highlight]);
-    }
+    const cleanText = text.trim();
+    if (cleanText.length < 2) return;
+
+    const encodedNote = encodeHighlightNote(color, textNote);
+    const tempId = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    setHighlights((prev) => [
+      ...prev,
+      { id: tempId, groupId, text: cleanText, note: encodedNote },
+    ]);
+    setSelPopover(null);
     window.getSelection()?.removeAllRanges();
+
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/highlights`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ groupId, text: cleanText, note: encodedNote }),
+      });
+      const data = await res.json();
+      if (res.ok && data.highlight) {
+        setHighlights((prev) =>
+          prev.map((h) => (h.id === tempId ? data.highlight : h))
+        );
+      }
+    } catch {
+      setHighlights((prev) => prev.filter((h) => h.id !== tempId));
+    }
+  }
+
+  function handlePassageSelection(groupId: string) {
+    setTimeout(() => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) {
+        setSelPopover(null);
+        return;
+      }
+      const selected = sel.toString().trim();
+      if (selected.length < 2 || selected.length > 500) {
+        setSelPopover(null);
+        return;
+      }
+      try {
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        const clampedX = Math.min(Math.max(rect.left + rect.width / 2, 130), window.innerWidth - 130);
+        const clampedY = Math.max(rect.top - 10, 64);
+        setActiveHighlightMenu(null);
+        setSelPopover({
+          groupId,
+          text: selected,
+          x: clampedX,
+          y: clampedY,
+          noteOpen: false,
+          noteDraft: "",
+        });
+      } catch {
+        setSelPopover(null);
+      }
+    }, 10);
+  }
+
+  async function handleDeleteSingleHighlight(highlightId: string) {
+    if (!attemptId) return;
+    const prevList = highlights;
+    setHighlights((prev) => prev.filter((h) => h.id !== highlightId));
+    setActiveHighlightMenu(null);
+    if (highlightId.startsWith("tmp_")) return;
+    try {
+      await fetch(
+        `/api/attempts/${attemptId}/highlights?highlightId=${encodeURIComponent(highlightId)}`,
+        { method: "DELETE" }
+      );
+    } catch {
+      setHighlights(prevList);
+    }
+  }
+
+  async function handleRecolorHighlight(
+    item: { id: string; groupId: string; text: string; textNote: string },
+    newColor: HighlightColorKey
+  ) {
+    setHighlightColor(newColor);
+    try {
+      localStorage.setItem("beee_hl_color", newColor);
+    } catch {
+      // ignore
+    }
+    await handleDeleteSingleHighlight(item.id);
+    await createHighlight(item.groupId, item.text, newColor, item.textNote);
   }
 
   async function handleClearHighlights(groupId: string) {
     if (!attemptId) return;
+    setActiveHighlightMenu(null);
+    setSelPopover(null);
     await fetch(`/api/attempts/${attemptId}/highlights?groupId=${groupId}`, {
       method: "DELETE",
     });
@@ -630,22 +800,42 @@ function TakeTestInner() {
   function renderHighlightedText(text: string, groupId: string) {
     const groupHighlights = highlights.filter((h) => h.groupId === groupId);
     if (groupHighlights.length === 0) return text;
-    const terms = Array.from(new Set(groupHighlights.map((h) => h.text)));
+    // Match longer phrases first so overlapping shorter words don't split them
+    const terms = Array.from(new Set(groupHighlights.map((h) => h.text))).sort(
+      (a, b) => b.length - a.length
+    );
     const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const regex = new RegExp(`(${escaped.join("|")})`, "g");
     const parts = text.split(regex);
     return parts.map((part, i) => {
       const match = groupHighlights.find((h) => h.text === part);
-      return match ? (
+      if (!match) return part;
+      const meta = parseHighlightMeta(match.note);
+      const style = HIGHLIGHT_COLORS[meta.color];
+      return (
         <mark
-          key={i}
-          title={match.note || undefined}
-          className="rounded bg-[var(--status-flagged)] px-0.5 text-[var(--text-primary)]"
+          key={`${match.id}-${i}`}
+          title={meta.textNote ? `${meta.textNote} (bấm để đổi màu / xóa)` : "Bấm để đổi màu hoặc xóa highlight"}
+          onClick={(e) => {
+            e.stopPropagation();
+            const rect = e.currentTarget.getBoundingClientRect();
+            const clampedX = Math.min(Math.max(rect.left + rect.width / 2, 125), window.innerWidth - 125);
+            const clampedY = Math.max(rect.top - 10, 64);
+            setSelPopover(null);
+            setActiveHighlightMenu({
+              id: match.id,
+              groupId: match.groupId,
+              text: match.text,
+              color: meta.color,
+              textNote: meta.textNote,
+              x: clampedX,
+              y: clampedY,
+            });
+          }}
+          className={`cursor-pointer rounded-[4px] px-0.5 transition-all duration-150 hover:ring-2 ${style.mark}`}
         >
           {part}
         </mark>
-      ) : (
-        part
       );
     });
   }
@@ -660,12 +850,21 @@ function TakeTestInner() {
   // (Must live BEFORE any early return to preserve React hook ordering.)
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setSelPopover(null);
+        setActiveHighlightMenu(null);
+        return;
+      }
       if (!e.altKey || blockCountRef.current <= 1) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
+        setSelPopover(null);
+        setActiveHighlightMenu(null);
         setActiveBlockIdx((prev) => Math.min(blockCountRef.current - 1, prev + 1));
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
+        setSelPopover(null);
+        setActiveHighlightMenu(null);
         setActiveBlockIdx((prev) => Math.max(0, prev - 1));
       }
     }
@@ -1322,26 +1521,46 @@ function TakeTestInner() {
                       ))}
                     </div>
                     {activeBlock.group.passageText && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleHighlightSelection(activeBlock.group!.id)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-flagged)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
-                        >
-                          <Highlighter className="h-3.5 w-3.5" />
-                          Highlight
-                        </button>
+                      <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-page)] px-2 py-1">
+                        <Highlighter className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                        {HIGHLIGHT_COLOR_LIST.map((ck) => (
+                          <button
+                            key={ck}
+                            type="button"
+                            title={`Màu highlight: ${HIGHLIGHT_COLORS[ck].label}`}
+                            onClick={() => {
+                              setHighlightColor(ck);
+                              try {
+                                localStorage.setItem("beee_hl_color", ck);
+                              } catch {
+                                // ignore
+                              }
+                              const sel = window.getSelection()?.toString().trim();
+                              if (sel && sel.length >= 2) {
+                                createHighlight(activeBlock.group!.id, sel, ck);
+                              }
+                            }}
+                            className={`h-4 w-4 rounded-full transition-transform hover:scale-125 ${HIGHLIGHT_COLORS[ck].dot} ${
+                              highlightColor === ck
+                                ? "ring-2 ring-[var(--text-primary)] ring-offset-1 ring-offset-[var(--bg-page)]"
+                                : "opacity-75 hover:opacity-100"
+                            }`}
+                          />
+                        ))}
                         {highlights.some((h) => h.groupId === activeBlock.group!.id) && (
                           <button
                             type="button"
                             onClick={() => handleClearHighlights(activeBlock.group!.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-default)] px-2 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-                            title="Xóa highlight"
+                            className="ml-1 inline-flex items-center gap-1 rounded-md border border-[var(--border-default)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
+                            title="Xóa toàn bộ highlight của bài đọc này"
                           >
-                            <Eraser className="h-3.5 w-3.5" />
+                            <Eraser className="h-3 w-3" />
+                            <span className="tabular-nums">
+                              {highlights.filter((h) => h.groupId === activeBlock.group!.id).length}
+                            </span>
                           </button>
                         )}
-                      </>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1369,32 +1588,56 @@ function TakeTestInner() {
                   </div>
                 )}
 
-                {activeBlock.group.passageText &&
-                  renderFormattedPassage(
-                    activeBlock.group.passageText,
-                    activeBlock.group.id
-                  )}
+                {activeBlock.group.passageText && (
+                  <div
+                    onMouseUp={() => handlePassageSelection(activeBlock.group!.id)}
+                    onTouchEnd={() => handlePassageSelection(activeBlock.group!.id)}
+                    onClick={() => setActiveHighlightMenu(null)}
+                    className="select-text"
+                  >
+                    {renderFormattedPassage(
+                      activeBlock.group.passageText,
+                      activeBlock.group.id
+                    )}
+                  </div>
+                )}
 
-                {highlights.filter(
-                  (h) => h.groupId === activeBlock.group!.id && h.note
-                ).length > 0 && (
+                {highlights.filter((h) => {
+                  if (h.groupId !== activeBlock.group!.id) return false;
+                  return Boolean(parseHighlightMeta(h.note).textNote);
+                }).length > 0 && (
                   <div className="mt-4 space-y-1.5 border-t border-[var(--border-default)] pt-3">
                     <p className="text-xs font-bold text-[var(--text-secondary)]">
                       Ghi chú Highlight:
                     </p>
                     {highlights
-                      .filter((h) => h.groupId === activeBlock.group!.id && h.note)
-                      .map((h) => (
-                        <p
-                          key={h.id}
-                          className="rounded-lg bg-[var(--status-flagged)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
-                        >
-                          <mark className="bg-[var(--status-flagged)] px-0.5">
-                            {h.text}
-                          </mark>
-                          : {h.note}
-                        </p>
-                      ))}
+                      .filter((h) => {
+                        if (h.groupId !== activeBlock.group!.id) return false;
+                        return Boolean(parseHighlightMeta(h.note).textNote);
+                      })
+                      .map((h) => {
+                        const meta = parseHighlightMeta(h.note);
+                        const style = HIGHLIGHT_COLORS[meta.color];
+                        return (
+                          <div
+                            key={h.id}
+                            className={`flex items-start justify-between gap-2 rounded-lg border-l-4 px-2.5 py-1.5 text-xs ${style.chip}`}
+                          >
+                            <p>
+                              <strong className="font-semibold">{h.text}:</strong>{" "}
+                              {meta.textNote}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSingleHighlight(h.id)}
+                              className="shrink-0 opacity-60 hover:opacity-100"
+                              title="Xóa highlight này"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
                   </div>
                 )}
               </div>
@@ -1636,6 +1879,143 @@ function TakeTestInner() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Floating Highlight Popover when selecting text inside passage */}
+      {selPopover && (
+        <div
+          style={{
+            left: selPopover.x,
+            top: selPopover.y,
+            transform: "translate(-50%, -100%)",
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          className="fixed z-50 flex flex-col gap-1.5 rounded-xl border border-stone-700 bg-[#18181B]/95 px-2.5 py-2 text-white shadow-2xl backdrop-blur-sm"
+        >
+          <div className="flex items-center gap-1.5">
+            <Highlighter className="h-3.5 w-3.5 text-[#FACC15]" />
+            <span className="text-[11px] font-semibold text-stone-300">
+              Highlight:
+            </span>
+            {HIGHLIGHT_COLOR_LIST.map((ck) => (
+              <button
+                key={ck}
+                type="button"
+                title={`Bôi màu ${HIGHLIGHT_COLORS[ck].label}`}
+                onClick={() => {
+                  setHighlightColor(ck);
+                  try {
+                    localStorage.setItem("beee_hl_color", ck);
+                  } catch {
+                    // ignore
+                  }
+                  createHighlight(
+                    selPopover.groupId,
+                    selPopover.text,
+                    ck,
+                    selPopover.noteDraft
+                  );
+                }}
+                className={`h-5 w-5 rounded-full transition-transform hover:scale-125 ${HIGHLIGHT_COLORS[ck].dot} ${
+                  highlightColor === ck ? "ring-2 ring-white" : ""
+                }`}
+              />
+            ))}
+            <button
+              type="button"
+              onClick={() =>
+                setSelPopover((prev) =>
+                  prev ? { ...prev, noteOpen: !prev.noteOpen } : null
+                )
+              }
+              className="ml-1 rounded-md border border-stone-600 px-1.5 py-0.5 text-[10px] font-semibold text-stone-200 hover:border-[#FACC15] hover:text-[#FACC15]"
+            >
+              + Ghi chú
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelPopover(null)}
+              className="rounded-md p-0.5 text-stone-400 hover:text-white"
+              title="Bỏ qua"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          {selPopover.noteOpen && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                createHighlight(
+                  selPopover.groupId,
+                  selPopover.text,
+                  highlightColor,
+                  selPopover.noteDraft
+                );
+              }}
+              className="flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                autoFocus
+                value={selPopover.noteDraft}
+                onChange={(e) =>
+                  setSelPopover((prev) =>
+                    prev ? { ...prev, noteDraft: e.target.value } : null
+                  )
+                }
+                placeholder="Nhập ghi chú ngắn..."
+                className="w-48 rounded-md border border-stone-600 bg-stone-900 px-2 py-1 text-[11px] text-white outline-none focus:border-[#FACC15]"
+              />
+              <button
+                type="submit"
+                className="rounded-md bg-[#FACC15] px-2 py-1 text-[11px] font-bold text-[#18181B]"
+              >
+                Lưu
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+
+      {/* Floating Edit / Delete Popover when clicking an existing highlight */}
+      {activeHighlightMenu && (
+        <div
+          style={{
+            left: activeHighlightMenu.x,
+            top: activeHighlightMenu.y,
+            transform: "translate(-50%, -100%)",
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          className="fixed z-50 flex items-center gap-1.5 rounded-xl border border-stone-700 bg-[#18181B]/95 px-2.5 py-1.5 text-white shadow-2xl backdrop-blur-sm"
+        >
+          <span className="text-[10px] font-semibold text-stone-300">Đổi màu:</span>
+          {HIGHLIGHT_COLOR_LIST.map((ck) => (
+            <button
+              key={ck}
+              type="button"
+              title={`Đổi sang màu ${HIGHLIGHT_COLORS[ck].label}`}
+              onClick={() => handleRecolorHighlight(activeHighlightMenu, ck)}
+              className={`h-4 w-4 rounded-full transition-transform hover:scale-125 ${HIGHLIGHT_COLORS[ck].dot} ${
+                activeHighlightMenu.color === ck ? "ring-2 ring-white" : ""
+              }`}
+            />
+          ))}
+          <button
+            type="button"
+            onClick={() => handleDeleteSingleHighlight(activeHighlightMenu.id)}
+            className="ml-1 inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-red-700"
+          >
+            <Eraser className="h-3 w-3" />
+            Xóa
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveHighlightMenu(null)}
+            className="rounded-md p-0.5 text-stone-400 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
