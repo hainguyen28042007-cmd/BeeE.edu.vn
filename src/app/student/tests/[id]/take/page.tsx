@@ -11,6 +11,8 @@ import {
   Eraser,
   Flag,
   Highlighter,
+  Maximize2,
+  Minimize2,
   Send,
   ShieldAlert,
   Type,
@@ -95,6 +97,9 @@ function TakeTestInner() {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [warningModal, setWarningModal] = useState<string | null>(null);
+  const [warningTitle, setWarningTitle] = useState("Cảnh báo rời phòng thi!");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isWindowFocused, setIsWindowFocused] = useState(true);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -325,15 +330,31 @@ function TakeTestInner() {
     };
   }, [loading, attemptId, flushProgress]);
 
-  // Anti-tab-switch monitor (EXAM mode only)
+  // Anti-tab-switch, anti-window-switch & fullscreen monitor (EXAM mode only)
   useEffect(() => {
     if (loading || !attemptId || !test || mode === "PRACTICE") return;
 
-    async function recordTabViolation() {
+    let enteredFullscreen = Boolean(document.fullscreenElement);
+
+    async function recordTabViolation(reason: "TAB" | "WINDOW" | "FULLSCREEN") {
       if (isFinalizingRef.current) return;
       const now = Date.now();
       if (now - lastTabEventRef.current < 1200) return;
       lastTabEventRef.current = now;
+
+      const reasonLabel =
+        reason === "TAB"
+          ? "Chuyển sang tab khác"
+          : reason === "FULLSCREEN"
+            ? "Thoát chế độ toàn màn hình"
+            : "Chuyển sang cửa sổ Chrome / ứng dụng khác";
+
+      const titleLabel =
+        reason === "TAB"
+          ? "Cảnh báo chuyển tab!"
+          : reason === "FULLSCREEN"
+            ? "Cảnh báo thoát toàn màn hình!"
+            : "Cảnh báo rời cửa sổ làm bài!";
 
       try {
         const res = await fetch(`/api/attempts/${attemptId}/tab-switch`, {
@@ -347,12 +368,13 @@ function TakeTestInner() {
         if (data.autoSubmitted) {
           isFinalizingRef.current = true;
           alert(
-            `Bạn đã chuyển tab quá ${test?.maxTabSwitches} lần. Hệ thống đã tự động nộp bài!`
+            `Bạn đã vi phạm (${reasonLabel}) quá ${test?.maxTabSwitches} lần. Hệ thống đã tự động nộp bài!`
           );
           router.replace(`/student/attempts/${attemptId}`);
         } else {
+          setWarningTitle(titleLabel);
           setWarningModal(
-            `Cảnh báo! Không được phép chuyển tab hoặc rời cửa sổ làm bài. Vi phạm lần ${data.tabSwitchCount}/${test?.maxTabSwitches}.`
+            `Phát hiện: ${reasonLabel}. Khi đang làm bài thi, bạn không được phép chuyển tab, đổi cửa sổ Chrome hoặc rời khỏi màn hình làm bài. Vi phạm lần ${data.tabSwitchCount}/${test?.maxTabSwitches}.`
           );
         }
       } catch {
@@ -361,17 +383,57 @@ function TakeTestInner() {
     }
 
     const handleVisibility = () => {
-      if (document.hidden) recordTabViolation();
+      if (document.hidden) {
+        setIsWindowFocused(false);
+        recordTabViolation("TAB");
+      }
     };
-    const handleBlur = () => recordTabViolation();
+    const handleBlur = () => {
+      setIsWindowFocused(false);
+      // Wait briefly to distinguish tab switch (document.hidden) from window switch
+      setTimeout(() => {
+        if (!document.hasFocus()) {
+          recordTabViolation(document.hidden ? "TAB" : "WINDOW");
+        }
+      }, 80);
+    };
+    const handleFocus = () => {
+      setIsWindowFocused(true);
+    };
+    const handleFullscreenChange = () => {
+      const activeFs = Boolean(document.fullscreenElement);
+      setIsFullscreen(activeFs);
+      if (enteredFullscreen && !activeFs) {
+        enteredFullscreen = false;
+        recordTabViolation("FULLSCREEN");
+      } else if (activeFs) {
+        enteredFullscreen = true;
+      }
+    };
 
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("blur", handleBlur);
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("blur", handleBlur);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
     };
   }, [loading, attemptId, test, mode, router]);
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Browser may block fullscreen if not triggered by user gesture
+    }
+  }
 
   function updateAnswer(questionId: string, value: string) {
     dirtyRef.current = true;
@@ -1040,6 +1102,20 @@ function TakeTestInner() {
 
             {mode === "EXAM" && (
               <>
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  title={isFullscreen ? "Thoát toàn màn hình" : "Chế độ toàn màn hình"}
+                  className="hidden items-center gap-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-page)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--color-primary)] hover:text-[var(--text-primary)] sm:inline-flex"
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <Maximize2 className="h-3.5 w-3.5" />
+                  )}
+                  {isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
+                </button>
+
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${
                     tabSwitchCount > 0
@@ -1048,7 +1124,7 @@ function TakeTestInner() {
                   }`}
                 >
                   <ShieldAlert className="h-4 w-4" />
-                  Tab: {tabSwitchCount}/{test.maxTabSwitches}
+                  Vi phạm: {tabSwitchCount}/{test.maxTabSwitches}
                 </span>
 
                 {remainingSeconds !== null && (
@@ -1561,21 +1637,54 @@ function TakeTestInner() {
         </div>
       )}
 
-      {/* Anti-Tab-Switch Warning Modal */}
+      {/* Blur shield when Chrome window loses focus (prevents side-by-side peeking) */}
+      {mode === "EXAM" && !isWindowFocused && !warningModal && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-md">
+          <div className="mx-4 max-w-sm rounded-2xl border border-[var(--status-wrong-border)] bg-[var(--bg-surface)] p-6 text-center shadow-2xl">
+            <ShieldAlert className="mx-auto h-10 w-10 text-[var(--status-wrong-text)]" />
+            <h3 className="mt-3 text-base font-bold text-[var(--text-primary)]">
+              Cửa sổ làm bài đã mất tiêu điểm
+            </h3>
+            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              Nội dung đề thi tạm ẩn để đảm bảo công bằng. Vui lòng quay lại cửa sổ này để tiếp tục làm bài.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Anti-Tab / Anti-Window-Switch Warning Modal */}
       {warningModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[var(--status-wrong-border)] bg-[var(--bg-surface)] p-6 text-center shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-2xl border-2 border-[var(--status-wrong-border)] bg-[var(--bg-surface)] p-6 text-center shadow-2xl">
             <ShieldAlert className="mx-auto h-12 w-12 text-[var(--status-wrong-text)]" />
             <h3 className="mt-3 text-lg font-bold text-[var(--text-primary)]">
-              Cảnh báo chuyển tab!
+              {warningTitle}
             </h3>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">{warningModal}</p>
-            <button
-              onClick={() => setWarningModal(null)}
-              className="mt-5 w-full rounded-xl bg-[var(--color-accent-danger)] py-2.5 text-sm font-semibold text-white hover:bg-red-700"
-            >
-              Tôi đã hiểu, quay lại làm bài
-            </button>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {warningModal}
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              {!isFullscreen && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await toggleFullscreen();
+                    setWarningModal(null);
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  Bật toàn màn hình & quay lại làm bài
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setWarningModal(null)}
+                className="w-full rounded-xl bg-[var(--color-accent-danger)] py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+              >
+                Tôi đã hiểu, quay lại làm bài
+              </button>
+            </div>
           </div>
         </div>
       )}
