@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   FileText,
+  Folder,
   Layers,
   Plus,
   Sparkles,
@@ -40,8 +41,15 @@ interface Flashcard {
   example: string;
 }
 
+interface CourseFolder {
+  id: string;
+  name: string;
+  order: number;
+}
+
 interface Test {
   id: string;
+  folderId?: string | null;
   title: string;
   description: string;
   durationMinutes: number;
@@ -68,6 +76,7 @@ interface Props {
     title: string;
     description: string;
     subject: { name: string; slug: string };
+    folders?: CourseFolder[];
     materials: Material[];
     flashcards: Flashcard[];
     dictationItems?: DictationItem[];
@@ -85,6 +94,10 @@ export default function TeacherCourseClient({ course }: Props) {
   const [materials, setMaterials] = useState<Material[]>(course.materials);
   const [flashcards, setFlashcards] = useState<Flashcard[]>(course.flashcards);
   const [dictations, setDictations] = useState<DictationItem[]>(course.dictationItems ?? []);
+  const [folders, setFolders] = useState<CourseFolder[]>(course.folders ?? []);
+  const [activeFolderId, setActiveFolderId] = useState<string>("ALL");
+  const [newFolderName, setNewFolderName] = useState("");
+  const [testFolderId, setTestFolderId] = useState<string>("");
   const [tests, setTests] = useState<Test[]>(course.tests);
   const [fcCsv, setFcCsv] = useState("");
   const [dicSentence, setDicSentence] = useState("");
@@ -219,6 +232,7 @@ export default function TeacherCourseClient({ course }: Props) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         courseId: course.id,
+        folderId: testFolderId || (activeFolderId !== "ALL" && activeFolderId !== "NONE" ? activeFolderId : null),
         title: testTitle,
         description: testDesc,
         format: testFormat,
@@ -257,6 +271,64 @@ export default function TeacherCourseClient({ course }: Props) {
       alert(data.error || "Lỗi tạo bài kiểm tra");
     }
   }
+
+  async function handleCreateFolder(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = newFolderName.trim();
+    if (!trimmed) return;
+    const res = await fetch(`/api/courses/${course.id}/folders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: trimmed, order: folders.length + 1 }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.folder) {
+      setFolders((prev) => [...prev, data.folder]);
+      setNewFolderName("");
+    } else {
+      alert(data.error || "Không thể tạo thư mục");
+    }
+  }
+
+  async function handleDeleteFolder(folderId: string, name: string) {
+    if (!confirm(`Xóa thư mục "${name}"? Các bài kiểm tra bên trong sẽ không bị xóa.`)) return;
+    const res = await fetch(`/api/courses/${course.id}/folders/${folderId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setFolders((prev) => prev.filter((f) => f.id !== folderId));
+      setTests((prev) =>
+        prev.map((t) => (t.folderId === folderId ? { ...t, folderId: null } : t))
+      );
+      if (activeFolderId === folderId) setActiveFolderId("ALL");
+    } else {
+      alert("Không thể xóa thư mục");
+    }
+  }
+
+  async function handleMoveTestFolder(testId: string, nextFolderId: string) {
+    const res = await fetch(`/api/tests/${testId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ folderId: nextFolderId || null }),
+    });
+    if (res.ok) {
+      setTests((prev) =>
+        prev.map((t) =>
+          t.id === testId ? { ...t, folderId: nextFolderId || null } : t
+        )
+      );
+    } else {
+      alert("Không thể chuyển thư mục");
+    }
+  }
+
+  const visibleTests =
+    activeFolderId === "ALL"
+      ? tests
+      : activeFolderId === "NONE"
+        ? tests.filter((t) => !t.folderId)
+        : tests.filter((t) => t.folderId === activeFolderId);
 
   async function handleDeleteTest(id: string) {
     if (!confirm("Xóa bài kiểm tra này?")) return;
@@ -468,6 +540,25 @@ export default function TeacherCourseClient({ course }: Props) {
                 placeholder="Tiêu đề bài kiểm tra"
                 className="w-full rounded-xl border border-[var(--border-strong)] px-3.5 py-2 outline-none focus:border-[var(--color-primary)]"
               />
+              {folders.length > 0 && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                    Thư mục trong khóa học
+                  </label>
+                  <select
+                    value={testFolderId}
+                    onChange={(e) => setTestFolderId(e.target.value)}
+                    className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]"
+                  >
+                    <option value="">Không phân thư mục</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <textarea
                 rows={2}
                 value={testDesc}
@@ -626,12 +717,92 @@ export default function TeacherCourseClient({ course }: Props) {
           </div>
 
           <div className="space-y-3 lg:col-span-7">
-            {tests.length === 0 ? (
+            {/* Folder filter & management bar */}
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3.5 shadow-xs space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                  <Folder className="h-4 w-4 text-[var(--color-primary)]" />
+                  Thư mục con ({folders.length})
+                </span>
+                <form onSubmit={handleCreateFolder} className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={newFolderName}
+                    onChange={(e) => setNewFolderName(e.target.value)}
+                    placeholder="Tên thư mục mới..."
+                    className="h-8 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs outline-none focus:border-[var(--color-primary)]"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--color-primary)] px-2.5 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Thêm
+                  </button>
+                </form>
+              </div>
+              {folders.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveFolderId("ALL")}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      activeFolderId === "ALL"
+                        ? "border border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                        : "border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    Tất cả ({tests.length})
+                  </button>
+                  {folders.map((f) => {
+                    const count = tests.filter((t) => t.folderId === f.id).length;
+                    return (
+                      <div key={f.id} className="inline-flex items-center">
+                        <button
+                          type="button"
+                          onClick={() => setActiveFolderId(f.id)}
+                          className={`rounded-l-lg px-2.5 py-1 text-xs font-semibold transition ${
+                            activeFolderId === f.id
+                              ? "border border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                              : "border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {f.name} ({count})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFolder(f.id, f.name)}
+                          title={`Xóa thư mục ${f.name}`}
+                          className="rounded-r-lg border border-l-0 border-[var(--border-default)] bg-[var(--bg-surface)] px-1.5 py-1 text-[var(--text-muted)] hover:bg-[var(--status-wrong-bg)] hover:text-[var(--status-wrong-text)]"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    );
+                  })}
+                  {tests.some((t) => !t.folderId) && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveFolderId("NONE")}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                        activeFolderId === "NONE"
+                          ? "border border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                          : "border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      Chưa phân loại ({tests.filter((t) => !t.folderId).length})
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {visibleTests.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
-                Chưa có bài kiểm tra nào trong khóa học này.
+                Chưa có bài kiểm tra nào trong mục này.
               </div>
             ) : (
-              tests.map((t) => (
+              visibleTests.map((t) => (
                 <div
                   key={t.id}
                   className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs"
@@ -653,6 +824,21 @@ export default function TeacherCourseClient({ course }: Props) {
                           <span className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]">
                             Full Length ({t._count.questionGroups} Passage)
                           </span>
+                        )}
+                        {folders.length > 0 && (
+                          <select
+                            value={t.folderId ?? ""}
+                            onChange={(e) => handleMoveTestFolder(t.id, e.target.value)}
+                            title="Chuyển thư mục"
+                            className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] outline-none"
+                          >
+                            <option value="">Chưa phân loại</option>
+                            {folders.map((f) => (
+                              <option key={f.id} value={f.id}>
+                                {f.name}
+                              </option>
+                            ))}
+                          </select>
                         )}
                       </div>
                       {t.description && (

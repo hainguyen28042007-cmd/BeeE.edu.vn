@@ -101,6 +101,10 @@ export async function PATCH(
     data.isPublished = body.isPublished;
   }
 
+  if (body?.folderId !== undefined) {
+    data.folderId = body.folderId ? String(body.folderId) : null;
+  }
+
   if (body?.alwaysOpen === true) {
     data.openAt = new Date(ALWAYS_OPEN_DATE_ISO);
     data.closeAt = null;

@@ -31,6 +31,7 @@ export async function POST(req: Request) {
     const test = await prisma.test.create({
       data: {
         courseId: parsed.data.courseId,
+        folderId: parsed.data.folderId || null,
         title: parsed.data.title.trim(),
         description: parsed.data.description.trim(),
         mode: parsed.data.mode,

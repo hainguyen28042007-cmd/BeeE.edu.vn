@@ -100,7 +100,21 @@ model Course {
   flashcards Flashcard[]
   dictationItems DictationItem[]
   tests          Test[]
+  folders        CourseFolder[]
   studentCourses StudentCourse[]
+}
+
+model CourseFolder {
+  id        String   @id @default(cuid())
+  courseId  String
+  name      String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  tests  Test[]
+
+  @@index([courseId])
 }
 
 model Material {
@@ -216,6 +230,7 @@ model Assignment {
 model Test {
   id               String    @id @default(cuid())
   courseId         String
+  folderId         String?
   title            String
   description      String    @default("")
   mode             String    @default("EXAM") // "EXAM" | "PRACTICE"
@@ -233,6 +248,7 @@ model Test {
   createdAt          DateTime  @default(now())
 
   course         Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  folder         CourseFolder?    @relation(fields: [folderId], references: [id], onDelete: SetNull)
   createdBy      User             @relation(fields: [createdById], references: [id])
   questionGroups QuestionGroup[]
   questions      Question[]

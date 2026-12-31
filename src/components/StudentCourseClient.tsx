@@ -8,7 +8,11 @@ import {
   Clock,
   Eye,
   FileText,
+  Folder,
+  FolderOpen,
   Headphones,
+  Mic,
+  PenTool,
   Play,
   ShieldAlert,
   Sparkles,
@@ -51,8 +55,15 @@ interface Attempt {
   submittedAt: string | null;
 }
 
+interface CourseFolder {
+  id: string;
+  name: string;
+  order: number;
+}
+
 interface Test {
   id: string;
+  folderId?: string | null;
   title: string;
   description: string;
   durationMinutes: number;
@@ -71,6 +82,7 @@ interface Props {
     title: string;
     description: string;
     subject: { name: string; slug: string };
+    folders?: CourseFolder[];
     materials: Material[];
     flashcards: FlashcardWithProgress[];
     dictationItems: DictationItemClient[];
@@ -78,10 +90,35 @@ interface Props {
   };
 }
 
+function getFolderIcon(name: string) {
+  const lower = name.toLowerCase();
+  if (lower.includes("reading")) return BookOpen;
+  if (lower.includes("listening")) return Headphones;
+  if (lower.includes("writing")) return PenTool;
+  if (lower.includes("speaking")) return Mic;
+  return Folder;
+}
+
 export default function StudentCourseClient({ course }: Props) {
   const [tab, setTab] = useState<"tests" | "materials" | "flashcards" | "dictation">("tests");
+  const folders = course.folders ?? [];
+  const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
 
   const now = new Date();
+  const hasFolders = folders.length > 0;
+  const activeFolder = hasFolders
+    ? folders.find((f) => f.id === activeFolderId) ?? null
+    : null;
+  const uncategorizedTests = hasFolders
+    ? course.tests.filter((t) => !t.folderId || !folders.some((f) => f.id === t.folderId))
+    : [];
+  const visibleTests = hasFolders
+    ? activeFolderId === "__other__"
+      ? uncategorizedTests
+      : activeFolderId
+        ? course.tests.filter((t) => t.folderId === activeFolderId)
+        : []
+    : course.tests;
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-6">
@@ -161,17 +198,113 @@ export default function StudentCourseClient({ course }: Props) {
       {/* Test List Area — Strictly follows STYLE.md */}
       {tab === "tests" && (
         <section className="space-y-4">
-          <h2 className="text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
-            Danh sách bài kiểm tra
-          </h2>
-
-          {course.tests.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center text-[15px] text-[var(--text-secondary)]">
-              Chưa có bài kiểm tra nào trong khóa học này.
-            </div>
+          {hasFolders && !activeFolderId ? (
+            <>
+              <h2 className="text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
+                Chọn thư mục luyện tập
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {folders.map((folder) => {
+                  const Icon = getFolderIcon(folder.name);
+                  const count = course.tests.filter((t) => t.folderId === folder.id).length;
+                  return (
+                    <button
+                      key={folder.id}
+                      type="button"
+                      onClick={() => setActiveFolderId(folder.id)}
+                      className="academic-card flex flex-col items-start gap-3 p-6 text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-[18px] font-bold text-[var(--text-primary)]">
+                          {folder.name}
+                        </h3>
+                        <p className="text-[13px] font-medium text-[var(--text-secondary)] tabular-nums">
+                          {count} bài kiểm tra
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+                {uncategorizedTests.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveFolderId("__other__")}
+                    className="academic-card flex flex-col items-start gap-3 p-6 text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)] text-[var(--text-primary)]">
+                      <FolderOpen className="h-6 w-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-[18px] font-bold text-[var(--text-primary)]">
+                        Khác
+                      </h3>
+                      <p className="text-[13px] font-medium text-[var(--text-secondary)] tabular-nums">
+                        {uncategorizedTests.length} bài kiểm tra
+                      </p>
+                    </div>
+                  </button>
+                )}
+              </div>
+            </>
           ) : (
-            <div className="space-y-4">
-              {course.tests.map((t) => {
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  {hasFolders && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveFolderId(null)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-[13px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Tất cả thư mục
+                    </button>
+                  )}
+                  <h2 className="text-[24px] font-bold leading-[1.3] text-[var(--text-primary)]">
+                    {activeFolder
+                      ? activeFolder.name
+                      : activeFolderId === "__other__"
+                        ? "Bài kiểm tra khác"
+                        : "Danh sách bài kiểm tra"}
+                  </h2>
+                </div>
+                {hasFolders && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {folders.map((folder) => {
+                      const isActive = activeFolderId === folder.id;
+                      const count = course.tests.filter((t) => t.folderId === folder.id).length;
+                      return (
+                        <button
+                          key={folder.id}
+                          type="button"
+                          onClick={() => setActiveFolderId(folder.id)}
+                          className={cn(
+                            "rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer tabular-nums",
+                            isActive
+                              ? "border border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                              : "border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                          )}
+                        >
+                          {folder.name} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {visibleTests.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center text-[15px] text-[var(--text-secondary)]">
+                  {activeFolder
+                    ? `Chưa có bài kiểm tra nào trong thư mục ${activeFolder.name}.`
+                    : "Chưa có bài kiểm tra nào trong khóa học này."}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {visibleTests.map((t) => {
                 const openAt = new Date(t.openAt);
                 const closeAt = t.closeAt ? new Date(t.closeAt) : null;
                 const notOpenYet = now < openAt;
@@ -327,7 +460,9 @@ export default function StudentCourseClient({ course }: Props) {
                   </article>
                 );
               })}
-            </div>
+                </div>
+              )}
+            </>
           )}
         </section>
       )}

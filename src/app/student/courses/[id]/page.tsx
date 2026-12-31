@@ -22,6 +22,7 @@ export default async function StudentCoursePage({
     where: { id },
     include: {
       subject: true,
+      folders: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
       materials: { orderBy: { createdAt: "desc" } },
       flashcards: {
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
@@ -76,6 +77,11 @@ export default async function StudentCoursePage({
 
   const serializedCourse = {
     ...course,
+    folders: course.folders.map((f) => ({
+      id: f.id,
+      name: f.name,
+      order: f.order,
+    })),
     flashcards: course.flashcards.map((fc) => ({
       id: fc.id,
       word: fc.word,

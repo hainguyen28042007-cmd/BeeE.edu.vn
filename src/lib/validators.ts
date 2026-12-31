@@ -49,8 +49,14 @@ export const flashcardSchema = z.object({
   order: z.number().int().default(0),
 });
 
+export const courseFolderSchema = z.object({
+  name: z.string().min(1, "Tên thư mục không được trống").max(80),
+  order: z.number().int().default(0),
+});
+
 export const testSchema = z.object({
   courseId: z.string().min(1),
+  folderId: z.string().nullable().optional(),
   title: z.string().min(2, "Tên bài kiểm tra tối thiểu 2 ký tự"),
   description: z.string().default(""),
   mode: z.enum(["EXAM", "PRACTICE"]).default("EXAM"),
