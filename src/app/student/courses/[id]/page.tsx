@@ -32,15 +32,6 @@ export default async function StudentCoursePage({
           },
         },
       },
-      dictationItems: {
-        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-        include: {
-          progress: {
-            where: { studentId: user.id },
-            take: 1,
-          },
-        },
-      },
       tests: {
         where: { isPublished: true },
         orderBy: { createdAt: "desc" },
@@ -96,12 +87,7 @@ export default async function StudentCoursePage({
         ? fc.progress[0].nextReviewAt.toISOString()
         : null,
     })),
-    dictationItems: course.dictationItems.map((d) => ({
-      id: d.id,
-      audioUrl: d.audioUrl,
-      sentence: d.sentence,
-      bestAccuracy: d.progress[0]?.accuracy,
-    })),
+    dictationItems: [] as { id: string; audioUrl: string | null; sentence: string; bestAccuracy?: number }[],
     tests: course.tests.map((t) => ({
       ...t,
       openAt: t.openAt.toISOString(),

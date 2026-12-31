@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -797,18 +797,41 @@ function TakeTestInner() {
     );
   }
 
+  // Precompute highlight lookup + regex per group so the 1s countdown timer
+  // doesn't recompile regexes on every tick.
+  const highlightIndexByGroup = useMemo(() => {
+    const map = new Map<
+      string,
+      { regex: RegExp; byText: Map<string, HighlightItem> }
+    >();
+    const grouped = new Map<string, HighlightItem[]>();
+    for (const h of highlights) {
+      const list = grouped.get(h.groupId);
+      if (list) list.push(h);
+      else grouped.set(h.groupId, [h]);
+    }
+    for (const [groupId, list] of grouped.entries()) {
+      const byText = new Map<string, HighlightItem>();
+      for (const h of list) {
+        if (!byText.has(h.text)) byText.set(h.text, h);
+      }
+      const terms = Array.from(byText.keys()).sort((a, b) => b.length - a.length);
+      if (terms.length === 0) continue;
+      const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      map.set(groupId, {
+        regex: new RegExp(`(${escaped.join("|")})`, "g"),
+        byText,
+      });
+    }
+    return map;
+  }, [highlights]);
+
   function renderHighlightedText(text: string, groupId: string) {
-    const groupHighlights = highlights.filter((h) => h.groupId === groupId);
-    if (groupHighlights.length === 0) return text;
-    // Match longer phrases first so overlapping shorter words don't split them
-    const terms = Array.from(new Set(groupHighlights.map((h) => h.text))).sort(
-      (a, b) => b.length - a.length
-    );
-    const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    const regex = new RegExp(`(${escaped.join("|")})`, "g");
-    const parts = text.split(regex);
+    const entry = highlightIndexByGroup.get(groupId);
+    if (!entry) return text;
+    const parts = text.split(entry.regex);
     return parts.map((part, i) => {
-      const match = groupHighlights.find((h) => h.text === part);
+      const match = entry.byText.get(part);
       if (!match) return part;
       const meta = parseHighlightMeta(match.note);
       const style = HIGHLIGHT_COLORS[meta.color];
