@@ -108,6 +108,7 @@ function TakeTestInner() {
   const attemptIdRef = useRef<string | null>(null);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const isFinalizingRef = useRef(false);
+  const blockCountRef = useRef(0);
 
   useEffect(() => {
     try {
@@ -655,6 +656,23 @@ function TakeTestInner() {
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
+  // Keyboard shortcuts: Alt + ArrowLeft/ArrowRight to switch Passages/Parts
+  // (Must live BEFORE any early return to preserve React hook ordering.)
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (!e.altKey || blockCountRef.current <= 1) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setActiveBlockIdx((prev) => Math.min(blockCountRef.current - 1, prev + 1));
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setActiveBlockIdx((prev) => Math.max(0, prev - 1));
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-[var(--text-secondary)]">
@@ -712,25 +730,9 @@ function TakeTestInner() {
     test.questionGroups.some((g) => Boolean(g.passageText.trim()));
   const hasWriting = test.questions.some((q) => q.type === "WRITING");
   const hasSpeaking = test.questions.some((q) => q.type === "SPEAKING");
+  blockCountRef.current = blocks.length;
   const safeBlockIdx = Math.min(activeBlockIdx, Math.max(0, blocks.length - 1));
   const activeBlock = blocks[safeBlockIdx];
-
-  // Keyboard shortcuts: Alt + ArrowLeft/ArrowRight to switch Passages/Parts
-  useEffect(() => {
-    if (loading || blocks.length <= 1) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (!e.altKey) return;
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        setActiveBlockIdx((prev) => Math.min(blocks.length - 1, prev + 1));
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        setActiveBlockIdx((prev) => Math.max(0, prev - 1));
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [loading, blocks.length]);
 
   const widthCap = passageWidthPct > 55 ? "max-w-none" : "max-w-[68ch]";
   const textSizeClass =
