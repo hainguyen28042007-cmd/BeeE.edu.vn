@@ -58,13 +58,13 @@ export default function Navbar({ user }: NavbarProps) {
           <img
             src="/beee-logo.png"
             alt="BeeE Logo"
-            className="h-11 w-11 rounded-xl border-2 border-[#1A1814] bg-white object-cover shadow-[2px_2px_0px_#FACC15]"
+            className="h-11 w-11 rounded-[6px] border-2 border-[#1A1814] bg-white object-cover shadow-[3px_3px_0px_#FFD23F]"
           />
           <div className="leading-tight">
-            <span className="block text-[20px] font-bold tracking-tight text-[var(--text-primary)]">
+            <span className="font-pixel block text-[19px] font-bold tracking-wider text-[var(--text-primary)]">
               BeeE
             </span>
-            <span className="hidden text-[12px] text-[var(--text-secondary)] sm:block">
+            <span className="hidden text-[11px] font-medium text-[var(--text-secondary)] sm:block">
               Chance favors the prepared mind
             </span>
           </div>
@@ -133,7 +133,7 @@ export default function Navbar({ user }: NavbarProps) {
       {/* Tier 2: BeeE Black Horizontal Subject Bar with Honey Yellow Accent */}
       <nav
         aria-label="Chuyên mục học tập"
-        className="w-full border-b-2 border-[#FACC15] bg-[#18181B] text-white"
+        className="w-full border-b-[3px] border-[#FFD23F] bg-[#1A1814] text-white"
       >
         <div className="mx-auto flex max-w-[1280px] items-center justify-between overflow-x-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center">
@@ -164,16 +164,16 @@ export default function Navbar({ user }: NavbarProps) {
                   className={cn(
                     "relative flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap px-4 text-[14px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
                     sub.featured
-                      ? "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-[#111827] hover:brightness-105"
+                      ? "bg-[#FFD23F] text-[#1A1814] hover:bg-[#FFE066]"
                       : isActive
-                        ? "bg-[#FACC15]/15 text-[#FACC15] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#FACC15]"
-                        : "text-white/90 hover:bg-white/10 hover:text-[#FACC15]"
+                        ? "bg-[#FFD23F]/20 text-[#FFD23F] after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-[#FFD23F]"
+                        : "text-white/90 hover:bg-white/10 hover:text-[#FFD23F]"
                   )}
                 >
                   <span>{sub.label}</span>
                   {sub.featured && (
-                    <span className="rounded bg-[#111827] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FACC15]">
-                      Mở
+                    <span className="font-pixel rounded-[3px] bg-[#1A1814] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FFD23F]">
+                      OPEN
                     </span>
                   )}
                 </Link>

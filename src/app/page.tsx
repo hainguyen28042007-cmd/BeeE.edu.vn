@@ -86,69 +86,90 @@ export default async function HomePage() {
       <Navbar user={null} />
 
       <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Retro Editorial Hero */}
-        <section className="animate-fade-up relative overflow-hidden rounded-2xl border-2 border-[var(--border-default)] bg-[#1A1814] px-6 py-14 text-center text-[#FAF3E0] shadow-[6px_6px_0px_#EAB308] sm:px-12 sm:py-16">
+        {/* Youthful Pixel Arcade Hero */}
+        <section className="animate-fade-up pixel-frame relative overflow-hidden bg-[#1A1814] px-6 py-14 text-center text-[#FAF3E0] sm:px-12 sm:py-16">
+          {/* Decorative pixel corner squares */}
+          <span aria-hidden="true" className="absolute left-3 top-3 h-3 w-3 bg-[#FFD23F]" />
+          <span aria-hidden="true" className="absolute left-7 top-3 h-2 w-2 bg-[#5BE39C]" />
+          <span aria-hidden="true" className="absolute right-3 top-3 h-3 w-3 bg-[#FF8577]" />
+          <span aria-hidden="true" className="absolute right-7 top-3 h-2 w-2 bg-[#60CFFF]" />
+          <span aria-hidden="true" className="animate-pixel-float absolute left-8 bottom-8 hidden h-4 w-4 border-2 border-[#FFD23F] bg-[#FFD23F]/20 sm:block" />
+          <span aria-hidden="true" className="animate-pixel-float absolute right-10 bottom-10 hidden h-3 w-3 bg-[#60CFFF] sm:block" />
+
           <div className="relative mx-auto max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#FACC15] bg-[#29241D] px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FACC15]">
-              ★ Chance favors the prepared mind
+            <span className="font-pixel inline-flex items-center gap-2 rounded-[4px] border-2 border-[#FFD23F] bg-[#29241D] px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FFD23F] shadow-[3px_3px_0px_#000000]">
+              <span className="animate-pixel-blink text-[#5BE39C]">●</span>
+              Chance favors the prepared mind
             </span>
-            <h1 className="mx-auto mt-6 max-w-[24ch] text-[34px] font-bold leading-[1.15] tracking-tight text-[#FFFDF7] sm:text-[46px]">
+            <h1 className="mx-auto mt-6 max-w-[24ch] text-[34px] font-bold leading-[1.2] tracking-tight text-[#FFFDF7] sm:text-[46px]">
               Học &amp; Luyện Thi{" "}
-              <span className="inline-block -rotate-1 rounded-lg border-2 border-[#1A1814] bg-[#FACC15] px-3 py-0.5 text-[#1A1814] shadow-[3px_3px_0px_#C84B31]">
+              <span className="inline-block -rotate-1 rounded-[4px] border-2 border-[#1A1814] bg-[#FFD23F] px-3 py-0.5 text-[#1A1814] shadow-[4px_4px_0px_#FF5D5D]">
                 Tiếng Anh
               </span>{" "}
               Chuẩn Thực Chiến
             </h1>
-            <p className="mx-auto mt-5 max-w-[56ch] text-[15px] leading-[1.65] text-[#D4CBB8] sm:text-[16px]">
-              Phong cách tập trung, rõ nét như bản in. Chọn chuyên mục trên thanh điều hướng để vào kho 50+ đề IELTS Reading, flashcard từ vựng và phòng thi tính giờ.
+            <p className="mx-auto mt-5 max-w-[56ch] text-[15px] leading-[1.65] text-[#E6DEC8] sm:text-[16px]">
+              Phong cách retro pixel tươi trẻ, chữ đọc vẫn cực kỳ rõ nét. Chọn chuyên mục để chinh phục kho 50+ đề IELTS Reading, flashcard từ vựng và phòng thi tính giờ.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/login"
-                className="retro-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#FACC15] px-7 text-[15px] font-bold text-[#1A1814] hover:bg-[#FDE047]"
+                className="retro-btn inline-flex h-12 items-center justify-center gap-2 bg-[#FFD23F] px-7 text-[15px] font-bold text-[#1A1814] hover:bg-[#FFE066]"
               >
-                Đăng nhập vào học
+                <span className="font-pixel text-[11px]">▶</span>
+                Bắt đầu học ngay
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#subjects"
-                className="retro-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[#FAF3E0] bg-[#29241D] px-7 text-[15px] font-bold text-[#FAF3E0] hover:bg-[#3A3329]"
+                className="retro-btn inline-flex h-12 items-center justify-center gap-2 border-[#FAF3E0] bg-[#29241D] px-7 text-[15px] font-bold text-[#FAF3E0] hover:bg-[#3A3329]"
               >
                 Khám phá 6 chuyên mục
               </a>
+            </div>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-pixel uppercase text-[#FAF3E0]">
+              <span className="rounded-[3px] border border-[#5BE39C] bg-[#5BE39C]/15 px-2.5 py-1 text-[#5BE39C]">
+                50+ READING
+              </span>
+              <span className="rounded-[3px] border border-[#60CFFF] bg-[#60CFFF]/15 px-2.5 py-1 text-[#60CFFF]">
+                120+ FLASHCARD
+              </span>
+              <span className="rounded-[3px] border border-[#FF8577] bg-[#FF8577]/15 px-2.5 py-1 text-[#FF8577]">
+                LIVE TIMER
+              </span>
             </div>
           </div>
         </section>
 
         {/* 6 Subjects Grid */}
         <section id="subjects" className="scroll-mt-32">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-2 border-b-2 border-[var(--border-default)] pb-3">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-2 border-b-[3px] border-[var(--border-default)] pb-3">
             <h2 className="text-[24px] font-bold leading-[1.2] text-[var(--text-primary)]">
               Sáu chuyên mục học tập
             </h2>
-            <span className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              INDEX // 01—06
+            <span className="font-pixel text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              STAGE 01—06
             </span>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SUBJECT_PREVIEWS.map((sub) => {
+            {SUBJECT_PREVIEWS.map((sub, idx) => {
               const theme = getSubjectTheme(sub.slug);
               return (
                 <Link
                   key={sub.slug}
                   href={`/subjects/${sub.slug}`}
-                  className={`academic-card group relative flex flex-col justify-between overflow-hidden p-6 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg ${theme.hoverBorder} ${theme.glow} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]`}
+                  className={`academic-card group relative flex flex-col justify-between overflow-hidden p-6 ${theme.hoverBorder} ${theme.glow} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.accentBar}`}
+                    className={`absolute inset-x-0 top-0 h-2 bg-gradient-to-r ${theme.accentBar}`}
                   />
                   <div>
                     <div className="flex items-center justify-between gap-2 pt-1">
                       <span className="flex items-center gap-2.5 text-[18px] font-bold leading-[1.4] text-[var(--text-primary)]">
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${theme.iconBg} ${theme.iconText}`}
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] border-2 border-[var(--border-default)] transition-transform duration-150 group-hover:scale-110 ${theme.iconBg} ${theme.iconText}`}
                         >
                           {sub.isPublic ? (
                             <Sparkles className="h-4 w-4" />
@@ -166,9 +187,14 @@ export default async function HomePage() {
                       {sub.desc}
                     </p>
                   </div>
-                  <div className="mt-4 flex items-center gap-1 text-[13px] font-semibold text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]">
-                    Khám phá chuyên mục
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                  <div className="mt-4 flex items-center justify-between text-[13px] font-semibold text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]">
+                    <span className="inline-flex items-center gap-1">
+                      Khám phá chuyên mục
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
+                    </span>
+                    <span className="font-pixel text-[10px] opacity-60">
+                      0{idx + 1}
+                    </span>
                   </div>
                 </Link>
               );
@@ -192,7 +218,7 @@ export default async function HomePage() {
               <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                 IELTS Reading Practice 01
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--color-primary-soft)] px-2.5 py-1 font-mono text-[13px] font-semibold text-[var(--color-primary)] tabular-nums">
+              <span className="font-pixel inline-flex items-center gap-1.5 rounded-[4px] border-2 border-[var(--border-default)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-primary)] tabular-nums">
                 <Clock className="h-3.5 w-3.5" />
                 14:45
               </span>

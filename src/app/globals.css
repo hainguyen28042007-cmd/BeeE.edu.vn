@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  /* Brand & Accent (BeeE Retro Mustard & Ink Black) */
+  /* Brand & Accent (BeeE Youthful Pixel Honey & Ink Black) */
   --color-primary: #1A1814;
   --color-primary-hover: #000000;
-  --color-primary-soft: #FCE588;
-  --color-accent: #EAB308;
-  --color-accent-danger: #C84B31;
+  --color-primary-soft: #FFE87C;
+  --color-accent: #FFD23F;
+  --color-accent-danger: #FF5D5D;
 
-  /* Neutral & Surfaces (Warm Vintage Cream Paper) */
-  --bg-page: #F7F0DE;
+  /* Youthful Pixel Pop Accents */
+  --pop-mint: #5BE39C;
+  --pop-sky: #60CFFF;
+  --pop-coral: #FF8577;
+  --pop-lavender: #C4B5FD;
+
+  /* Neutral & Surfaces (Fresh Warm Cream Canvas) */
+  --bg-page: #FFF8E6;
   --bg-surface: #FFFDF7;
-  --bg-subtle: #EFE5CC;
+  --bg-subtle: #F7ECCD;
   --border-default: #1A1814;
   --border-strong: #1A1814;
   --shadow-ink: #1A1814;
@@ -21,45 +27,51 @@
   --text-secondary: #4B4338;
   --text-muted: #766B5B;
 
-  /* Semantic / Grading Colors (Muted Retro Print) */
-  --status-correct-bg: #DCEFE3;
-  --status-correct-text: #1B5E3A;
-  --status-correct-border: #2D7D52;
-  --status-wrong-bg: #FADBD4;
-  --status-wrong-text: #8E2816;
-  --status-wrong-border: #C84B31;
-  --status-flagged: #FDE68A;
+  /* Semantic / Grading Colors (Crisp Pixel Print) */
+  --status-correct-bg: #D5F5E3;
+  --status-correct-text: #145A32;
+  --status-correct-border: #27AE60;
+  --status-wrong-bg: #FFDAD6;
+  --status-wrong-text: #8C1D18;
+  --status-wrong-border: #E04F44;
+  --status-flagged: #FFE87C;
 }
 
 [data-theme="dark"] {
-  /* Brand & Accent (BeeE Retro Warm Darkroom & Amber) */
-  --color-primary: #F0B429;
-  --color-primary-hover: #D99B16;
-  --color-primary-soft: #3A2E10;
-  --color-accent: #FACC15;
-  --color-accent-danger: #E05A40;
+  /* Brand & Accent (BeeE Arcade Night & Honey Gold) */
+  --color-primary: #FFD23F;
+  --color-primary-hover: #F5B800;
+  --color-primary-soft: #3B2E0D;
+  --color-accent: #FFD23F;
+  --color-accent-danger: #FF6B6B;
 
-  /* Neutral & Surfaces (Warm Vintage Charcoal) */
-  --bg-page: #14120F;
-  --bg-surface: #1E1B16;
-  --bg-subtle: #29241D;
-  --border-default: #4A4034;
-  --border-strong: #736552;
+  /* Youthful Pixel Pop Accents (Dark mode) */
+  --pop-mint: #34D399;
+  --pop-sky: #38BDF8;
+  --pop-coral: #FB7185;
+  --pop-lavender: #A78BFA;
+
+  /* Neutral & Surfaces (Warm Arcade Charcoal) */
+  --bg-page: #141210;
+  --bg-surface: #1F1C18;
+  --bg-subtle: #2B2620;
+  --border-default: #52483B;
+  --border-strong: #80725E;
   --shadow-ink: #070604;
 
   /* Typography Colors */
-  --text-primary: #F5EFE0;
-  --text-secondary: #D4CBB8;
-  --text-muted: #9E9380;
+  --text-primary: #FAF4E6;
+  --text-secondary: #D9CFBD;
+  --text-muted: #A69A86;
 
   /* Semantic / Grading Colors */
-  --status-correct-bg: #173626;
-  --status-correct-text: #A4E5C0;
-  --status-correct-border: #3A9C68;
-  --status-wrong-bg: #4A1E16;
-  --status-wrong-text: #F9B8AC;
-  --status-wrong-border: #E05A40;
-  --status-flagged: #443309;
+  --status-correct-bg: #153825;
+  --status-correct-text: #86EFAC;
+  --status-correct-border: #34D399;
+  --status-wrong-bg: #4A1C19;
+  --status-wrong-text: #FCA5A5;
+  --status-wrong-border: #F87171;
+  --status-flagged: #47360A;
 }
 
 @theme inline {
@@ -92,6 +104,7 @@
   --font-reading: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-mono: var(--font-retro-mono), "JetBrains Mono", ui-monospace,
     SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-pixel: var(--font-pixel), "Silkscreen", ui-monospace, monospace;
 }
 
 html {
@@ -100,10 +113,12 @@ html {
 
 body {
   background-color: var(--bg-page);
+  /* Subtle pixel dot-matrix grid for youthful retro game feel */
   background-image:
-    linear-gradient(to right, rgba(26, 24, 20, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(26, 24, 20, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
+    radial-gradient(rgba(26, 24, 20, 0.14) 1.5px, transparent 1.5px),
+    linear-gradient(to right, rgba(26, 24, 20, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 24, 20, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 24px 24px;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -113,22 +128,28 @@ body {
 
 [data-theme="dark"] body {
   background-image:
-    linear-gradient(to right, rgba(240, 180, 41, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(240, 180, 41, 0.04) 1px, transparent 1px);
+    radial-gradient(rgba(255, 210, 63, 0.12) 1.5px, transparent 1.5px),
+    linear-gradient(to right, rgba(255, 210, 63, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 210, 63, 0.03) 1px, transparent 1px);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Retro Neo-Brutalist Card */
+.font-pixel {
+  font-family: var(--font-pixel), "Silkscreen", ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
+
+/* Signature Pixel Neo-Brutalist Card */
 .academic-card {
   background-color: var(--bg-surface);
-  border: 2px solid var(--border-default);
-  border-radius: 12px;
+  border: 2.5px solid var(--border-default);
+  border-radius: 6px;
   box-shadow: 4px 4px 0px var(--shadow-ink);
-  transition: transform 0.16s ease, box-shadow 0.16s ease,
-    border-color 0.16s ease;
+  transition: transform 0.12s steps(2), box-shadow 0.12s steps(2),
+    border-color 0.12s ease;
 }
 
 a.academic-card:hover,
@@ -139,30 +160,70 @@ button.academic-card:hover {
 
 a.academic-card:active,
 button.academic-card:active {
-  transform: translate(1px, 1px);
+  transform: translate(2px, 2px);
   box-shadow: 2px 2px 0px var(--shadow-ink);
 }
 
+/* Chunky Arcade Pixel Button */
 .retro-btn {
-  border: 2px solid var(--border-default);
-  box-shadow: 3px 3px 0px var(--shadow-ink);
-  transition: transform 0.14s ease, box-shadow 0.14s ease,
-    background-color 0.14s ease;
+  border: 2.5px solid var(--border-default);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0px var(--shadow-ink);
+  transition: transform 0.1s steps(2), box-shadow 0.1s steps(2),
+    background-color 0.1s ease;
 }
 
 .retro-btn:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px var(--shadow-ink);
+  box-shadow: 5px 5px 0px var(--shadow-ink);
 }
 
 .retro-btn:active {
-  transform: translate(2px, 2px);
+  transform: translate(3px, 3px);
   box-shadow: 1px 1px 0px var(--shadow-ink);
 }
 
 .retro-badge {
-  border: 1.5px solid var(--border-default);
+  border: 2px solid var(--border-default);
+  border-radius: 4px;
   box-shadow: 2px 2px 0px var(--shadow-ink);
+}
+
+/* Stepped pixel corner frame for hero / showcase boxes */
+.pixel-frame {
+  position: relative;
+  border: 3px solid var(--border-default);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 2px var(--bg-page),
+    6px 6px 0 0 #FFD23F,
+    9px 9px 0 0 #1A1814;
+}
+
+@keyframes pixelFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-pixel-float {
+  animation: pixelFloat 2.6s steps(4, end) infinite;
+}
+
+@keyframes pixelBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.25;
+  }
+}
+
+.animate-pixel-blink {
+  animation: pixelBlink 1.1s steps(1, end) infinite;
 }
 
 @keyframes fadeUp {
@@ -177,13 +238,13 @@ button.academic-card:active {
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Clean custom scrollbar */
+/* Crisp pixel-style scrollbar */
 ::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-subtle);
@@ -191,14 +252,14 @@ button.academic-card:active {
 ::-webkit-scrollbar-thumb {
   background: var(--text-muted);
   border: 2px solid var(--bg-subtle);
-  border-radius: 6px;
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px dashed var(--color-accent);
   outline-offset: 2px;
 }
 

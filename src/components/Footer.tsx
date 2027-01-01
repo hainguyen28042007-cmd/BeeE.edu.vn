@@ -8,9 +8,9 @@ export default function Footer() {
           <img
             src="/beee-logo.png"
             alt="BeeE Logo"
-            className="h-8 w-8 rounded-lg border-2 border-[#1A1814] bg-white object-cover shadow-[2px_2px_0px_#FACC15]"
+            className="h-8 w-8 rounded-[5px] border-2 border-[#1A1814] bg-white object-cover shadow-[2px_2px_0px_#FFD23F]"
           />
-          <span className="font-bold text-[var(--text-primary)]">BeeE</span>
+          <span className="font-pixel text-[14px] font-bold text-[var(--text-primary)]">BeeE</span>
           <span className="font-mono text-[12px] text-[var(--text-muted)]">
             — Chance favors the prepared mind
           </span>
