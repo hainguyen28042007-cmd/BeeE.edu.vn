@@ -124,7 +124,9 @@ export default function TeacherCourseClient({ course }: Props) {
   const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const [testTitle, setTestTitle] = useState("");
   const [testDesc, setTestDesc] = useState("");
-  const [testFormat, setTestFormat] = useState<"MINI_TEST" | "FULL_LENGTH">("MINI_TEST");
+  const [testFormat, setTestFormat] = useState<
+    "MINI_TEST" | "FULL_LENGTH" | "WRITING_SINGLE" | "WRITING_FULL"
+  >("MINI_TEST");
   const [durationMinutes, setDurationMinutes] = useState("20");
   const [alwaysOpen, setAlwaysOpen] = useState(false);
   const [openAt, setOpenAt] = useState(toLocalInputValue(now));
@@ -528,6 +530,40 @@ export default function TeacherCourseClient({ course }: Props) {
                     <div className="text-xs font-bold">Full Length (3 Passage)</div>
                     <div className="mt-0.5 text-[11px] opacity-80">
                       Tự tạo sẵn 3 Passage • 60 phút
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTestFormat("WRITING_SINGLE");
+                      setDurationMinutes("40");
+                    }}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      testFormat === "WRITING_SINGLE"
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    <div className="text-xs font-bold">Writing (1 Task)</div>
+                    <div className="mt-0.5 text-[11px] opacity-80">
+                      Đề cố định bên trái • 40 phút
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTestFormat("WRITING_FULL");
+                      setDurationMinutes("60");
+                    }}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      testFormat === "WRITING_FULL"
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    <div className="text-xs font-bold">Writing Full (2 Task)</div>
+                    <div className="mt-0.5 text-[11px] opacity-80">
+                      Task 1 (150w) + Task 2 (250w) • 60p
                     </div>
                   </button>
                 </div>

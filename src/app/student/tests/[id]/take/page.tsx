@@ -88,6 +88,7 @@ function encodeHighlightNote(color: HighlightColorKey, textNote: string): string
   return clean ? `[c:${color}] ${clean}` : `[c:${color}]`;
 }
 import SpeakingRecorder from "@/components/SpeakingRecorder";
+import IeltsWritingPane from "@/components/IeltsWritingPane";
 import {
   groupReadingQuestions,
   IeltsSectionHeader,
@@ -1448,7 +1449,39 @@ function TakeTestInner() {
         )}
 
         {activeBlock && activeBlock.group ? (
-          activeBlock.group.audioUrl && !activeBlock.group.passageText.trim() ? (
+          activeBlock.items.length === 1 &&
+          activeBlock.items[0].q.type === "WRITING" ? (
+            /* WRITING: Fixed Prompt Left + Distraction-Free Editor Right */
+            <IeltsWritingPane
+              attemptId={attemptId}
+              group={activeBlock.group}
+              question={activeBlock.items[0].q}
+              taskIndex={safeBlockIdx}
+              totalTasks={blocks.length}
+              value={answers[activeBlock.items[0].q.id] ?? ""}
+              onChange={(val) => updateAnswer(activeBlock.items[0].q.id, val)}
+              leftWidthPct={passageWidthPct}
+              onSetWidth={applySplitPreset}
+              isResizing={isResizing}
+              onStartResize={() => setIsResizing(true)}
+              fontSizeClass={
+                textSize === "sm"
+                  ? "text-[14px]"
+                  : textSize === "lg"
+                    ? "text-[18px]"
+                    : "text-[16px]"
+              }
+              isExamMode={mode === "EXAM"}
+              onPrevTask={() => {
+                setActiveBlockIdx((p) => Math.max(0, p - 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              onNextTask={() => {
+                setActiveBlockIdx((p) => Math.min(blocks.length - 1, p + 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          ) : activeBlock.group.audioUrl && !activeBlock.group.passageText.trim() ? (
             /* LISTENING: Audio-First sticky bar + Full-width questions */
             <div className="mx-auto max-w-4xl space-y-5">
               <div className="sticky top-[72px] z-20 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-soft)] p-4 shadow-xs">

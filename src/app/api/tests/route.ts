@@ -28,6 +28,10 @@ export async function POST(req: Request) {
       );
     }
 
+    const isFullReading = parsed.data.format === "FULL_LENGTH";
+    const isWritingSingle = parsed.data.format === "WRITING_SINGLE";
+    const isWritingFull = parsed.data.format === "WRITING_FULL";
+
     const test = await prisma.test.create({
       data: {
         courseId: parsed.data.courseId,
@@ -41,11 +45,11 @@ export async function POST(req: Request) {
         closeAt,
         maxTabSwitches: parsed.data.maxTabSwitches,
         allowRetake: parsed.data.allowRetake,
-        shuffleQuestions: parsed.data.shuffleQuestions,
-        shuffleOptions: parsed.data.shuffleOptions,
+        shuffleQuestions: isWritingSingle || isWritingFull ? false : parsed.data.shuffleQuestions,
+        shuffleOptions: isWritingSingle || isWritingFull ? false : parsed.data.shuffleOptions,
         reviewPolicy: parsed.data.reviewPolicy,
         createdById: user.id,
-        ...(parsed.data.format === "FULL_LENGTH"
+        ...(isFullReading
           ? {
               questionGroups: {
                 create: [
@@ -61,6 +65,69 @@ export async function POST(req: Request) {
         _count: { select: { questions: true, attempts: true, questionGroups: true } },
       },
     });
+
+    if (isWritingSingle || isWritingFull) {
+      const taskSpecs = isWritingFull
+        ? [
+            {
+              order: 1,
+              title: "Writing Task 1",
+              prompt:
+                "Summarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+              points: 1,
+              skillTag: "Task 1",
+            },
+            {
+              order: 2,
+              title: "Writing Task 2",
+              prompt:
+                "Write about the following topic. Give reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+              points: 2,
+              skillTag: "Task 2",
+            },
+          ]
+        : [
+            {
+              order: 1,
+              title: "Writing Task 1",
+              prompt:
+                "Write your response to the task prompt below. Give clear structure, relevant details, and accurate language.",
+              points: 1,
+              skillTag: "Task 1",
+            },
+          ];
+
+      for (const spec of taskSpecs) {
+        const grp = await prisma.questionGroup.create({
+          data: {
+            testId: test.id,
+            order: spec.order,
+            title: spec.title,
+            passageText: spec.prompt,
+          },
+        });
+        await prisma.question.create({
+          data: {
+            testId: test.id,
+            groupId: grp.id,
+            order: spec.order,
+            type: "WRITING",
+            prompt: spec.title,
+            correctAnswer: "",
+            points: spec.points,
+            skillTag: spec.skillTag,
+          },
+        });
+      }
+
+      const refreshed = await prisma.test.findUnique({
+        where: { id: test.id },
+        include: {
+          _count: { select: { questions: true, attempts: true, questionGroups: true } },
+        },
+      });
+      return NextResponse.json({ test: refreshed ?? test }, { status: 201 });
+    }
 
     return NextResponse.json({ test }, { status: 201 });
   } catch (err) {
