@@ -948,11 +948,15 @@ function TakeTestInner() {
   const isAudioOnlyTest =
     test.questionGroups.length > 0 &&
     test.questionGroups.every((g) => Boolean(g.audioUrl) && !g.passageText.trim());
-  const isReadingTest =
-    test.questionGroups.length > 0 &&
-    test.questionGroups.some((g) => Boolean(g.passageText.trim()));
   const hasWriting = test.questions.some((q) => q.type === "WRITING");
   const hasSpeaking = test.questions.some((q) => q.type === "SPEAKING");
+  const isWritingOnlyTest =
+    test.questions.length > 0 &&
+    test.questions.every((q) => q.type === "WRITING");
+  const isReadingTest =
+    !isWritingOnlyTest &&
+    test.questionGroups.length > 0 &&
+    test.questionGroups.some((g) => Boolean(g.passageText.trim()));
   blockCountRef.current = blocks.length;
   const safeBlockIdx = Math.min(activeBlockIdx, Math.max(0, blocks.length - 1));
   const activeBlock = blocks[safeBlockIdx];
